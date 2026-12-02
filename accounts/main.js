@@ -181,3 +181,16 @@ document.querySelectorAll('.sf-test').forEach((el) => new IntersectionObserver((
     if (m) navigator.sendBeacon('/m', JSON.stringify({ mal: m, p: location.pathname }));
   }, true);
 })();
+
+// Människokontroll: första gången någon rör musen, rullar hjulet, trycker eller skriver skickas en signal, en gång per sida.
+// Robotar laddar bara sidan, så besök utan signal räknas som troliga robotar i rapporten. Inget om besökaren skickas.
+(() => {
+  if (!/^(download\.)?adraze\.app$/.test(location.hostname) || !navigator.sendBeacon) return;
+  const typer = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'wheel'];
+  const signal = (e) => {
+    if (e.isTrusted === false) return;
+    typer.forEach((t) => removeEventListener(t, signal, true));
+    navigator.sendBeacon('/m', JSON.stringify({ mal: 'manniska', p: location.pathname }));
+  };
+  typer.forEach((t) => addEventListener(t, signal, { capture: true, passive: true }));
+})();
