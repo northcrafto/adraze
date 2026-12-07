@@ -1,12 +1,13 @@
-/* Första-gången-introt i AdRaze (förslag E: A + B, ritat i ~/adraze-intro/e-a-plus-b).
+/* Första-gången-introt i Säkerkoll (förslag E: A + B).
  *
- *   Öppningen: reklamlapparna smäller upp över startsidan och gorillan ur loggan slukar dem en efter en, tills den sista
- *     gula AD-lappen fastnar i käften och han blir loggan. Räknarpillret tickar en gång per tugga upp till 14. Det är en
+ *   Öppningen: reklamlapparna smäller upp över startsidan och Säkerkolls sigill stämplar bort dem en efter en: en liten
+ *     stämpel flyger ut ur sigillet, slår ner på lappen (sigillet sitter kvar som ett avtryck) och lappen faller bort.
+ *     Den sista gula AD-lappen dras in i sigillet. Räknarpillret tickar en gång per stämpel upp till 14. Det är en
  *     show: lapparna är på låtsas och den riktiga statistiken (startsidan, adressfältet) rörs aldrig.
- *   Kortet: gorillan hoppar in i kortets scen, med pillret efter sig. Sedan stegen Välkommen › Flytta hit › Utseende ›
+ *   Kortet: sigillet hoppar in i kortets scen, med pillret efter sig. Sedan stegen Välkommen › Flytta hit › Utseende ›
  *     Huvudwebbläsare › Klart. Stegen gör det riktiga: importen från en annan webbläsare (samma som Inställningar ›
  *     Lösenord), temat (Anpassa › Tema) och huvudwebbläsaren (samma som notisen). Steg som inte behövs visas inte:
- *     Flytta hit bara när det finns en annan webbläsare på datorn, Huvudwebbläsare bara när AdRaze inte redan är det.
+ *     Flytta hit bara när det finns en annan webbläsare på datorn, Huvudwebbläsare bara när Säkerkoll inte redan är det.
  *   Esc, krysset och Hoppa över stänger direkt. Klick eller Enter under öppningen spolar fram till kortet.
  *
  * shell.js laddar filen bara när introt ska visas och anropar AdrazeIntro.starta(). Stilen ligger i intro.css, ritkoden
@@ -57,8 +58,8 @@
   const WB_ORDNING = ['edge', 'chrome', 'firefox', 'brave', 'vivaldi', 'chromium'];
   const WB_BILD = { edge: 'intro/webblasare/edge.png', chrome: 'intro/webblasare/chrome.png', firefox: 'intro/webblasare/firefox.png', brave: 'intro/webblasare/brave.png' };
   const LAGEN = [['ljust', 'Ljust'], ['morkt', 'Mörkt'], ['system', 'Automatiskt']];
-  const STANDARD_ACCENT = '#ff4b1f';
-  const accenter = () => (AT() && AT().ACCENTER) || [[STANDARD_ACCENT, 'AdRaze']];
+  const STANDARD_ACCENT = '#c2643f';
+  const accenter = () => (AT() && AT().ACCENTER) || [[STANDARD_ACCENT, 'Säkerkoll']];
 
   /* ═════════ Öppningen (A): reklamlapparna ═════════
      x/y = mitten i % av webbytan, w = bredd i em (scenens grundmått), r = lutning. Kakrutan står en bit högre än i A,
@@ -102,6 +103,7 @@
   const ANKOMST = [1.36, 1.455, 1.543, 1.625, 1.701, 1.772, 1.839, 1.902, 1.962, 2.02, 2.076, 2.131, 2.185];
   const SLAG0 = .04, SLAG_STEG = .024, SLAG_DUR = .2, RYCK = .07, SCEN = 1.3, HOPP = .1;
   const ink = '#1b1916', papper = '#fffaf0';
+  const SIGILL = 'intro/sigill.svg';   // Säkerkolls sigill (SK + ringtext, banor utan typsnitt)
 
   const kl = (v) => Math.max(0, Math.min(1, v));
   const utKub = (p) => 1 - Math.pow(1 - p, 3);
@@ -150,7 +152,7 @@
     return true;
   }
 
-  // Vad finns på datorn? Bara snabba frågor här (inga databaser läses): webbläsarna och om AdRaze redan är standard
+  // Vad finns på datorn? Bara snabba frågor här (inga databaser läses): webbläsarna och om Säkerkoll redan är standard
   async function forbered() {
     const med = (p, std) => Promise.race([Promise.resolve().then(p).catch(() => std), vanta(2500).then(() => std)]);
     const [kallor, std] = await Promise.all([
@@ -188,11 +190,11 @@
     const chip = (v, text, pa) => '<button type="button" class="chip" role="checkbox" aria-checked="' + pa + '" data-v="' + v + '"><span class="ci">' + ik('check', 'ja') + ik('plus', 'nej') + '</span><span>' + esc(text) + '</span></button>';
     const mini = (cls) => '<span class="mf ' + cls + '"><i class="mf-flikar"></i><i class="mf-rad"></i><i class="mf-sida"></i></span>';
     const pillerText = T('annonser stoppade');
-    const pillerBild = lugn() ? 'adraze-mark.png' : 'intro/gorilla-levande.svg';
+    const pillerBild = 'adraze-mark.png';
 
     const sidor = {
       valkommen: '<h1 class="rubrik" id="ix-r-valkommen"></h1>'
-        + '<p class="text">' + esc(T('Så där gör AdRaze på varje sida: annonser, spårare och popup-fönster åker ut innan de hinner ladda.')) + ' ' + esc(valText) + '</p>'
+        + '<p class="text">' + esc(T('Så där gör Säkerkoll på varje sida: annonser, spårare och popup-fönster åker ut innan de hinner ladda.')) + ' ' + esc(valText) + '</p>'
         + '<ul class="fakta"><li>' + ik('check') + '<span>' + esc(T('Gratis för alltid')) + '</span></li><li>' + ik('check') + '<span>' + esc(T('Öppen källkod')) + '</span></li><li>' + ik('check') + '<span>' + esc(T('Samlar ingen data')) + '</span></li></ul>',
       flytt: '<h2 class="rubrik" id="ix-r-flytt">' + esc(T('Ta med dig allt. Utom reklamen.')) + '</h2>'
         + '<p class="text">' + esc(T('Bokmärken och historik flyttar hit på några sekunder. Inget lämnar datorn.')) + '</p>'
@@ -208,14 +210,14 @@
         + '</div><div class="farg"><div class="farg-topp"><span class="etikett" id="ix-farg">' + esc(T('Färg')) + '</span><span class="farg-namn"></span></div>'
         + '<div class="farger" role="radiogroup" aria-labelledby="ix-farg"></div></div>',
       standard: '<h2 class="rubrik" id="ix-r-standard">' + esc(T('Alla länkar. Noll reklam.')) + '</h2>'
-        + '<p class="text">' + esc(T('Gör AdRaze till din huvudwebbläsare, så öppnas länkar från mejl, chattar och dokument här, med gorillan i dörren.')) + '</p>'
+        + '<p class="text">' + esc(T('Gör Säkerkoll till din huvudwebbläsare, så öppnas länkar från mejl, chattar och dokument här, med skyddet på från första klicket.')) + '</p>'
         + '<div class="flode" aria-hidden="true"><span class="app">' + ik('mejl') + '</span><span class="app">' + ik('chat') + '</span><span class="app">' + ik('dok') + '</span><span class="pil"></span>'
-        + '<span class="mal"><img src="adraze-mark.png" alt=""><span translate="no">AdRaze</span></span></div>'
-        + (plattform === 'win32' ? '<div class="tips"><span class="win" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>' + esc(T('Windows frågar en gång till i sina egna inställningar. Välj AdRaze där, sen är det klart.')) + '</p></div>'
-          : plattform === 'darwin' ? '<div class="tips"><p>' + esc(T('macOS frågar en gång till. Svara att du vill använda AdRaze, sen är det klart.')) + '</p></div>' : '')
+        + '<span class="mal"><img src="adraze-mark.png" alt=""><span translate="no">Säkerkoll</span></span></div>'
+        + (plattform === 'win32' ? '<div class="tips"><span class="win" aria-hidden="true"><i></i><i></i><i></i><i></i></span><p>' + esc(T('Windows frågar en gång till i sina egna inställningar. Välj Säkerkoll där, sen är det klart.')) + '</p></div>'
+          : plattform === 'darwin' ? '<div class="tips"><p>' + esc(T('macOS frågar en gång till. Svara att du vill använda Säkerkoll, sen är det klart.')) + '</p></div>' : '')
         + '<p class="resultat" aria-live="polite">' + ik('info') + '<span></span></p>',
       klart: '<h2 class="rubrik" id="ix-r-klart">' + esc(T('Klart. Luta dig tillbaka.')) + '</h2>'
-        + '<p class="text">' + esc(T('Gorillan sköter dörren från och med nu. Allt du valt kan du ändra när du vill under Inställningar.')) + '</p>'
+        + '<p class="text">' + esc(T('Säkerkoll håller vakt från och med nu. Allt du valt kan du ändra när du vill under Inställningar.')) + '</p>'
         + '<ul class="summa"></ul>',
     };
 
@@ -235,7 +237,7 @@
       + '<div class="sloja"></div><div class="lappar"></div>'
       + '<div class="kortlager"><article class="kort" tabindex="-1" inert><div class="kort-bak"></div>'
       + '<div class="scen" aria-hidden="true"><div class="bana">'
-      + '<figure class="bild b-gorilla nu"><span class="stage"></span><svg class="gor" viewBox="2 6 196 196" aria-hidden="true" focusable="false"></svg>'
+      + '<figure class="bild b-gorilla nu"><span class="stage"></span><svg class="gor" viewBox="2 6 196 196" aria-hidden="true" focusable="false"><image href="' + SIGILL + '" x="5" y="9" width="190" height="190"/></svg>'
       + '<div class="rakna dockad"><img src="' + pillerBild + '" alt=""><b><span>' + esc(tal(14)) + '</span></b><span>' + esc(pillerText) + '</span></div></figure>'
       + steg.filter((s) => s.illu).map((s) => '<figure class="bild" data-illu="' + s.illu + '"><span class="sol"></span></figure>').join('')
       + '</div><span class="korn"></span></div>'
@@ -254,7 +256,7 @@
       + '<button class="hoppa knapp sek" type="button"><span>' + esc(T('Hoppa över')) + '</span><kbd>Esc</kbd></button>';
     intro.setAttribute('role', 'dialog');
     intro.setAttribute('aria-modal', 'true');
-    intro.setAttribute('aria-label', T('Välkommen till AdRaze'));
+    intro.setAttribute('aria-label', T('Välkommen till Säkerkoll'));
     intro.tabIndex = -1;
     intro.classList.remove('kortfas', 'stanger', 'utan-oppning', 'frys');
 
@@ -294,8 +296,14 @@
       el.setAttribute('aria-hidden', 'true');
       if (d.form) el.dataset.form = d.form;
       el.innerHTML = d.sticker ? adLappSvg(3) : (d.ad ? '<i class="ad-bricka' + (d.ad === 'h' ? ' h' : '') + '">' + adLappSvg(3 + i * 3) + '</i>' : '') + d.html();
+      let av = null, st = null;
+      if (!d.sticker) {
+        // Avtrycket som sitter kvar på lappen, och stämpeln som flyger dit från sigillet
+        av = document.createElement('img'); av.className = 'avtryck'; av.src = SIGILL; av.alt = ''; el.appendChild(av);
+        st = document.createElement('img'); st.className = 'stampel'; st.src = SIGILL; st.alt = ''; D.smulor.appendChild(st);
+      }
       D.lappar.appendChild(el);
-      return { ...d, el, i, slag: SLAG0 + SLAG_ORDN.indexOf(i) * SLAG_STEG };
+      return { ...d, el, av, st, i, slag: SLAG0 + SLAG_ORDN.indexOf(i) * SLAG_STEG, avr: (i % 2 ? 1 : -1) * (8 + (i * 7) % 14) };
     });
     D.nedrakning = q('.l-tid');
     // Små handritade detaljer: kryss, play, pil
@@ -313,10 +321,9 @@
         + '<path d="' + linje([[3.5, 15.5], [8, 20], [12.2, 25], [16.5, 20], [21, 15.5]], 84, .7) + '" fill="none" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     });
 
-    /* Pappersbitar: fyra per lapp, i lappens färg (en svart). De sprätter ut ur mungiporna och faller. */
+    /* (Gorillans pappersbitar finns inte längre: lapparna stämplas och faller hela) */
     k.smulor = [];
-    k.lappar.forEach((d, i) => {
-      if (d.sticker) return;
+    [].forEach((d, i) => {
       for (let j = 0; j < 4; j++) {
         const el = document.createElement('i'); el.className = 'smula';
         const f = j === 3 ? ink : d.f, sida = (j + i) % 2 ? 1 : -1, h = (n) => Math.abs(R.H(i * 13 + j * 7 + n, 21 + n));
@@ -327,30 +334,11 @@
       }
     });
 
-    /* Gorillan i öppningen: klicken + huvudet i fyra lägen, fyra kokande bildrutor var */
-    (function byggGorilla() {
-      const ST = [3, 6, 9, 12];
-      const lagen = { stangd: R.gorillaLager('stangd'), gap: R.gorillaLager('gap'), logo: R.gorillaLager('logo'), blink: R.gorillaLager('blink') };
-      let klick = '', huvud = '';
-      ST.forEach((st, j) => { klick += '<g class="ruta" data-r="' + j + '">' + R.lagerPath(lagen.logo[0], 0, st) + '</g>'; });
-      for (const [namn, L] of Object.entries(lagen)) {
-        huvud += '<g class="lage" data-lage="' + namn + '">';
-        ST.forEach((st, j) => { huvud += '<g class="ruta" data-r="' + j + '">' + L.slice(1).map((l, x) => R.lagerPath(l, x + 1, st)).join('') + '</g>'; });
-        huvud += '</g>';
-      }
-      const hal = R.smooth(R.jit(R.blob(100, 104, 95, 9, 16, .06), 3, 3, 2.2), true);
-      D.gsvg.innerHTML = '<defs><clipPath id="ix-hal"><path d="' + hal + '"/></clipPath></defs><g class="klick">' + klick + '</g><g clip-path="url(#ix-hal)"><g class="huvud">' + huvud + '</g></g>';
-    })();
+    /* Sigillet i öppningen (klicken = sigillet; huvudet finns inte längre men gruppen behålls för tidslinjen) */
+    D.gsvg.innerHTML = '<g class="klick"><image href="' + SIGILL + '" x="5" y="9" width="190" height="190"/></g><g class="huvud"></g>';
     D.klick = D.gsvg.querySelector('.klick'); D.huvud = D.gsvg.querySelector('.huvud');
 
-    /* Samma gorilla i kortets scen, ritad med samma kod och frön, så att bytet i landningen inte syns.
-       Här kokar bläcket med CSS och han blinkar ibland. */
-    (function byggKortGorilla() {
-      const ST = [3, 6, 9, 12];
-      const grupp = (lage) => { const L = R.gorillaLager(lage);
-        return ST.map((st, j) => '<g class="gk gk' + (j + 1) + '">' + R.lagerPath(L[0], 0, st) + L.slice(1).map((l, x) => R.lagerPath(l, x + 1, st)).join('') + '</g>').join(''); };
-      D.kgor.innerHTML = '<g class="kg-logo">' + grupp('logo') + '</g><g class="kg-blink">' + grupp('blink') + '</g>';
-    })();
+    /* Samma sigill i kortets scen (lagt i figurens svg ovan), så att bytet i landningen inte syns. */
 
     /* Sajtens gubbar i scenen */
     intro.querySelectorAll('.bild[data-illu]').forEach((el) => el.insertAdjacentHTML('beforeend', (window.IntroIllu || {})[el.dataset.illu] || ''));
@@ -513,7 +501,7 @@
       valkommen: T('Kom igång'),
       flytt: S.flyttVidare || !nagot || !w ? T('Fortsätt') : T('Flytta från {namn}', { namn: w.kort }),
       utseende: T('Fortsätt'),
-      standard: S.standardVidare ? T('Fortsätt') : T('Gör AdRaze till standard'),
+      standard: S.standardVidare ? T('Fortsätt') : T('Gör Säkerkoll till standard'),
       klart: T('Börja surfa'),
     }[id];
     etikett(D.prim, prim);
@@ -586,7 +574,7 @@
     const lage = (LAGEN.find(([v]) => v === S.lage) || LAGEN[0])[1];
     const farg = (accenter().find(([h]) => h === S.accent) || [])[1];
     rad(farg ? T('{lage} läge och färgen {farg}', { lage: T(lage), farg: T(farg) }) : T('{lage} läge', { lage: T(lage) }));
-    if (S.arStandard || S.standard) rad(T('AdRaze är din huvudwebbläsare'));
+    if (S.arStandard || S.standard) rad(T('Säkerkoll är din huvudwebbläsare'));
     else rad(T('Huvudwebbläsare kan du välja senare under Inställningar'), true);
   }
   function flyttDelar(f, medFlikar = true) {
@@ -675,7 +663,7 @@
   }
 
   /* Huvudwebbläsare: samma väg som notisen (window.defaultBrowser). Linux sätter direkt; Windows öppnar sina
-     inställningar (svarar manual) och macOS frågar själv, så där väntar knappen tills AdRaze är vald eller man går vidare. */
+     inställningar (svarar manual) och macOS frågar själv, så där väntar knappen tills Säkerkoll är vald eller man går vidare. */
   async function gorStandard(k) {
     const { S } = k;
     S.avbrytStandard = false;
@@ -687,7 +675,7 @@
     if (K !== k) return;
     let ok = !!(r && r.ok);
     if (!ok && ((r && r.manual) || plattform === 'darwin')) {
-      resultat(k, 'standard', 'info', plattform === 'darwin' ? T('Svara i rutan som macOS visar.') : T('Välj AdRaze i systeminställningarna som öppnades.'));
+      resultat(k, 'standard', 'info', plattform === 'darwin' ? T('Svara i rutan som macOS visar.') : T('Välj Säkerkoll i systeminställningarna som öppnades.'));
       k.D.prim.style.setProperty('--p', .5);
       // Fråga systemet då och då (högst två minuter). "Inte nu" avbryter väntan.
       for (let i = 0; i < 80 && !ok && !S.avbrytStandard && K === k; i++) {
@@ -700,7 +688,7 @@
     if (!ok) {
       slutaJobba(k); uppdateraFot(k);
       if (S.avbrytStandard) return;
-      resultat(k, 'standard', 'fel', T('Kunde inte sätta AdRaze som standard.'));
+      resultat(k, 'standard', 'fel', T('Kunde inte sätta Säkerkoll som standard.'));
       S.standardVidare = true; uppdateraFot(k);
       return;
     }
@@ -752,9 +740,9 @@
   function mat(k) {
     const { D } = k, ir = k.intro.getBoundingClientRect(), gr = D.gorilla.getBoundingClientRect();
     const M = k.M = { W: ir.width, H: ir.height, gx: gr.left - ir.left, gy: gr.top - ir.top, G: gr.width };
-    const mun0 = gPunkt(k, 100, 154, { s: SCEN, sx: 1, sy: 1, r: 0 });
+    const mun0 = gPunkt(k, 100, 104, { s: SCEN, sx: 1, sy: 1, r: 0 });   // sigillets mitt
     k.lappar.forEach((d) => { d.hx = d.x / 100 * M.W; d.hy = d.y / 100 * M.H; d.bw = d.el.offsetWidth; d.dist = Math.hypot(mun0[0] - d.hx, mun0[1] - d.hy); });
-    // Gorillan äter de närmaste först. AD-lappen sparas till sist och blir loggans lapp.
+    // Sigillet stämplar de närmaste först. AD-lappen sparas till sist och dras in i sigillet.
     const vanliga = k.lappar.filter((d) => !d.sticker).sort((a, b) => a.dist - b.dist);
     const diag = Math.hypot(M.W, M.H);
     vanliga.forEach((d, n) => { d.a = ANKOMST[n]; d.f = .3 + .32 * d.dist / diag; d.e = d.a - d.f - RYCK; d.vrid = (n % 2 ? 1 : -1) * (90 + (n * 37) % 80); d.bage = (n % 2 ? -1 : 1) * .16; d.slutS = .1; });
@@ -834,39 +822,59 @@
     const ruta = lugn() ? 0 : Math.floor(tKok / .11) % 4;
     if (ruta !== k.senastRuta) { D.gsvg.dataset.r = ruta; k.senastRuta = ruta; }
 
-    // lapparna
-    const mun = gPunkt(k, 100, 154, h), lappMitt = gPunkt(k, 101, 151, h);
+    // lapparna: stämpeln flyger ut ur sigillet, slår ner på lappen och lappen faller bort med avtrycket
+    const mitt = gPunkt(k, 100, 104, h), kf = M.G / 190;
     let antal = 0;
     for (const d of k.lappar) {
       let x = 0, y = 0, rot2 = d.r, s = 1, o = 1, flyger = false;
       if (t < d.slag) o = 0;
       else if (t < d.slag + SLAG_DUR) { const q = (t - d.slag) / SLAG_DUR; s = 1.32 - .32 * utBak(q, 2); o = Math.min(1, q * 3.2); rot2 = d.r + 7 * (1 - utKub(q)); }
-      if (t >= d.slag + SLAG_DUR && t < d.e) {           // reklam är jobbig: den blinkar, skakar och vickar
+      if (t >= d.slag + SLAG_DUR && t < d.a) {           // reklam är jobbig: den blinkar, skakar och vickar
         if (d.id === 'vinn') s *= 1 + .035 * Math.max(0, Math.sin(2 * Math.PI * 2.6 * t));
         if (d.id === 'rea') rot2 += 5 * Math.sin(2 * Math.PI * 2.2 * t);
         if (d.id === 'virus') x += 2.2 * Math.sin(2 * Math.PI * 11 * t) * (Math.sin(2 * Math.PI * 1.3 * t) > .2 ? 1 : 0);
       }
-      if (t >= d.e) {
-        const tx = d.sticker ? lappMitt[0] : mun[0], ty = d.sticker ? lappMitt[1] : mun[1];
-        const dx = tx - d.hx, dy = ty - d.hy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
-        if (t < d.e + RYCK) {                             // ryck: lappen slits loss
-          const q = (t - d.e) / RYCK;
-          x = -ux * 9 * Math.sin(q * Math.PI / 2); y = -uy * 9 * Math.sin(q * Math.PI / 2); s = 1 + .07 * q; rot2 = d.r + (d.vrid >= 0 ? 4 : -4) * q;
-        } else if (t < d.a) {                             // sugs in i käften i en båge
-          const q = (t - d.e - RYCK) / d.f, e = Math.pow(q, 2.1);
-          const sx0 = d.hx - ux * 9, sy0 = d.hy - uy * 9;
-          const bx = -uy * d.bage * L * Math.sin(Math.PI * q), by = ux * d.bage * L * Math.sin(Math.PI * q);
-          x = sx0 + (tx - sx0) * e + bx - d.hx; y = sy0 + (ty - sy0) * e + by - d.hy;
-          if (d.sticker) {
-            const slutS = (74 / 196) * M.G * h.s * h.sx / d.bw;
-            s = 1.07 + (slutS - 1.07) * utKub(q); rot2 = d.r + 4 + (0 - d.r - 4) * utKub(q);
-          } else {
-            s = 1.07 + (d.slutS - 1.07) * Math.pow(e, .75); rot2 = d.r + 4 * Math.sign(d.vrid) + d.vrid * e;
-            const kvar = Math.hypot(tx - (d.hx + x), ty - (d.hy + y));          // tonar bort de sista centimetrarna in i käften
-            o = Math.min(1, kvar / (.16 * M.G * h.s));
-          }
-          flyger = true;
-        } else { o = 0; antal++; }
+      if (d.sticker) {
+        // AD-lappen: sigillet drar in den till sig, sista "stämpeln"
+        if (t >= d.e) {
+          const dx = mitt[0] - d.hx, dy = mitt[1] - d.hy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+          if (t < d.e + RYCK) {
+            const q = (t - d.e) / RYCK;
+            x = -ux * 9 * Math.sin(q * Math.PI / 2); y = -uy * 9 * Math.sin(q * Math.PI / 2); s = 1 + .07 * q; rot2 = d.r + 4 * q;
+          } else if (t < d.a) {
+            const q = (t - d.e - RYCK) / d.f, e = Math.pow(q, 2.1);
+            const sx0 = d.hx - ux * 9, sy0 = d.hy - uy * 9;
+            const bx = -uy * d.bage * L * Math.sin(Math.PI * q), by = ux * d.bage * L * Math.sin(Math.PI * q);
+            x = sx0 + (mitt[0] - sx0) * e + bx - d.hx; y = sy0 + (mitt[1] - sy0) * e + by - d.hy;
+            s = 1.07 - .8 * utKub(q); rot2 = d.r + 4 - (d.r + 4) * utKub(q);
+            o = Math.min(1, Math.hypot(mitt[0] - (d.hx + x), mitt[1] - (d.hy + y)) / (.12 * M.G * h.s));
+            flyger = true;
+          } else { o = 0; antal++; }
+        }
+      } else {
+        // Stämpeln: från sigillets mitt till lappen i en båge, krymper till avtryckets storlek
+        const stor = Math.min(d.bw * .62, .5 * M.G), start = d.e + RYCK;
+        if (t >= start && t < d.a) {
+          const q = (t - start) / (d.a - start), e = inUt(q);
+          const dx = d.hx - mitt[0], dy = d.hy - mitt[1], L = Math.hypot(dx, dy) || 1;
+          const bx = -dy / L * d.bage * L * Math.sin(Math.PI * q), by = dx / L * d.bage * L * Math.sin(Math.PI * q);
+          const px = mitt[0] + dx * e + bx, py = mitt[1] + dy * e + by - 40 * kf * Math.sin(Math.PI * q);
+          const sz = (.42 * M.G * SCEN) + (stor * 1.18 - .42 * M.G * SCEN) * e;
+          d.st.style.width = sz.toFixed(1) + 'px';
+          d.st.style.transform = 'translate(' + px.toFixed(1) + 'px,' + py.toFixed(1) + 'px) translate(-50%,-50%) rotate(' + (d.avr * e).toFixed(1) + 'deg)';
+          d.st.style.opacity = Math.min(1, q * 6).toFixed(3); d.stVis = true;
+        } else if (d.stVis) { d.st.style.opacity = 0; d.stVis = false; }
+        if (t >= d.a) {
+          antal++;
+          const q = t - d.a, tryck = q < .09 ? Math.sin(Math.PI * q / .09) : 0, f = Math.max(0, q - .07);
+          s = 1 - .07 * tryck;                                   // stämpeln slår ner
+          x = d.bage * 260 * kf * f; y = .5 * 2600 * kf * f * f - 30 * kf * f;   // och lappen faller bort
+          rot2 = d.r + d.vrid * .3 * utKub(kl(f / .45));
+          o = 1 - kl((q - .16) / .2);
+          if (!d.avVis) { d.av.style.opacity = 1; d.avVis = true; }
+          d.av.style.width = stor.toFixed(1) + 'px';
+          d.av.style.transform = 'translate(-50%,-50%) rotate(' + d.avr + 'deg) scale(' + (1 + .18 * (1 - utKub(kl(q / .08)))).toFixed(3) + ')';
+        } else if (d.avVis) { d.av.style.opacity = 0; d.avVis = false; }
       }
       if (flyger !== d.flyger) { d.el.classList.toggle('flyger', flyger); d.flyger = flyger; }
       d.el.style.transform = 'translate(-50%,-50%) translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + rot2.toFixed(2) + 'deg) scale(' + s.toFixed(4) + ')';
@@ -874,8 +882,8 @@
     }
     if (D.nedrakning) D.nedrakning.textContent = t < 1.0 ? '00:59' : '00:58';
 
-    // pappersbitar (från där han stod och åt). De tonar bort när kortet kommer, så de inte regnar över texten.
-    const kf = M.G / 190, smulOp = 1 - utKub(kl(p / .2));
+    // (inga pappersbitar längre; listan är tom)
+    const smulOp = 1 - utKub(kl(p / .2)), mun = mitt;
     for (const c of k.smulor) {
       const dd = t - c.d.a;
       if (dd < 0 || dd > .62) { if (c.vis) { c.el.style.opacity = 0; c.vis = false; } continue; }

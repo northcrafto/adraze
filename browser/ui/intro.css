@@ -1,6 +1,6 @@
 /* Första-gången-introt (förslag E: A + B). Laddas bara när introt ska visas (ui/intro.js lägger in den).
    Allt gäller inuti #hxintro, så att klassnamnen (.kort, .knapp, .steg …) aldrig krockar med skalets.
-   Ordningen i djupled: slöja 0 · lappar 1 · kortet 2 · gorillan 3 · lapp på väg in i käften 4 · smulor 5 · räknaren 6 · hoppa över 7.
+   Ordningen i djupled: slöja 0 · lappar 1 · kortet 2 · sigillet 3 · AD-lappen på väg in i sigillet 4 · stämplar 5 · räknaren 6 · hoppa över 7.
    Bara transform och opacity animeras. */
 
 /* Familjen Grotesk (OFL, fonts/OFL-Familjen-Grotesk.txt). Tre delar som i Google Fonts: latin laddas alltid,
@@ -20,7 +20,7 @@
   --ease-ut: cubic-bezier(.16, 1, .3, 1);
 
   /* Varumärket: loggan, AD-lappen och reklamen byter aldrig färg */
-  --o: #ff4b1f; --o2: #ff6a43; --blck: #1b1916;
+  --o: #c2643f; --o2: #d47b57; --blck: #1b1916;
 
   /* Startsidans ton (Hoppa över-knappens papper) */
   --sida: #f2f1ec;
@@ -34,7 +34,7 @@
   --sloja: rgb(236 234 227 / .5);
 
   /* Accenten = webbläsarens (Inställningar › Anpassa › Tema). intro.js sätter -l/-d när färgen byts. */
-  --acc-l: #ff4b1f; --acc-d: #ff4b1f; --acc-ink-l: #c93b15; --acc-ink-d: #ff6a43; --acc-on-l: #13110e; --acc-on-d: #13110e;
+  --acc-l: #c2643f; --acc-d: #c2643f; --acc-ink-l: #9a4a2c; --acc-ink-d: #d47b57; --acc-on-l: #13110e; --acc-on-d: #13110e;
   --acc: var(--acc-l); --acc-ink: var(--acc-ink-l); --acc-on: var(--acc-on-l);
   --acc-topp: color-mix(in oklab, var(--acc), #fff 20%);
 
@@ -123,6 +123,9 @@
 #hxintro .lapp.sticker svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 .35em .5em var(--lapp-skugga)); }
 
 #hxintro .smulor { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+/* Stämplarna: Säkerkolls sigill flyger ut till varje lapp och sitter kvar som ett avtryck när lappen faller bort */
+#hxintro .stampel { position: absolute; left: 0; top: 0; width: 40px; height: auto; opacity: 0; will-change: transform, opacity; filter: drop-shadow(0 .4em .6em rgb(14 42 71 / .35)); }
+#hxintro .lapp .avtryck { position: absolute; left: 50%; top: 50%; z-index: 3; width: 40px; height: auto; opacity: 0; pointer-events: none; filter: drop-shadow(0 1px 0 rgb(255 255 255 / .35)); }
 #hxintro .smula { position: absolute; left: 0; top: 0; width: .92em; height: .8em; opacity: 0; will-change: transform, opacity; }
 #hxintro .smula svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
@@ -403,7 +406,7 @@
 :root.ix-vt::view-transition-old(root), :root.ix-vt::view-transition-new(root) { animation-duration: .32s; animation-timing-function: ease; }
 :root.ix-vt::view-transition { pointer-events: none; }   /* klick under övergången når knapparna (annars fastnar de i övergångens lager) */
 
-/* ═════════ Minskade rörelser (systemet eller AdRazes egen body.reduce-motion) ═════════ */
+/* ═════════ Minskade rörelser (systemet eller Säkerkolls egen body.reduce-motion) ═════════ */
 @media (prefers-reduced-motion: reduce) {
   #hxintro *, #hxintro *::before, #hxintro *::after { transition-duration: .01s !important; transition-delay: 0s !important; }
   #hxintro :is(.gk, .kg-blink) { animation: none !important; }
