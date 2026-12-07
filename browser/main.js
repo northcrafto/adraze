@@ -2097,10 +2097,18 @@ function walletKey() {
     }
   }
   if (!raw) {
+    // Finns en nyckelfil som inte gick att läsa (nyckelringen svarar men avkrypteringen misslyckas, t.ex. efter
+    // byte av nyckelring eller flyttad datamapp) är valvet LÅST. Skapa aldrig en ny nyckel ovanpå den gamla:
+    // då blir korten, lösenorden och kakvalven oläsbara för alltid. Bara en helt tom fil får ersättas.
+    let finns = false;
+    try { finns = fs.statSync(WALLET_KEY_FILE).size > 0; } catch {}
+    if (finns) throw new Error('wallet-locked');
     // Skapa aldrig en klartextnyckel bredvid valven. Utan nyckelring är valvet låst tills den går att nå.
     if (!safe) throw new Error('wallet-locked');
-    raw = crypto.randomBytes(32);
-    try { fs.writeFileSync(WALLET_KEY_FILE, safeStorage.encryptString(raw.toString('base64')), { mode: 0o600 }); } catch {}
+    const ny = crypto.randomBytes(32);
+    // Nyckeln används bara om den gick att spara; annars krypteras data med en nyckel som är borta efter omstart.
+    try { fs.writeFileSync(WALLET_KEY_FILE, safeStorage.encryptString(ny.toString('base64')), { mode: 0o600 }); } catch { throw new Error('wallet-locked'); }
+    raw = ny;
   }
   _walletKey = raw;
   return raw;
