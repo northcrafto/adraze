@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Falk: menyn bakom plusknappen (Ladda upp filer, Ladda upp mapp, Projekt) ska öppnas precis ovanför knappen,
+// Krypto: menyn bakom plusknappen (Ladda upp filer, Ladda upp mapp, Projekt) ska öppnas precis ovanför knappen,
 // inte ovanför hela sidfoten. Osynligt (egen Xvfb). Användning (från browser/): node tools/test/falk-meny-plats.js [--bild <fil.png>]
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -20,8 +20,8 @@ const BILD = argv.includes('--bild') ? path.resolve(argv[argv.indexOf('--bild') 
     await s.kor(`(() => { try { window.AdrazeIntro && window.AdrazeIntro.stang(); } catch {} return 1; })()`);
     await s.kor(`account = { email: 'test@adraze.test', token: 'test-token', pro: true, name: 'Test' }; openKrypto(true); 1`);
     const falkT = await H.mal(cdp, (t) => t.url.includes('/ui/krypto.html'), 10000);
-    R.ok('Falk-panelen öppnades', !!falkT);
-    if (!falkT) throw new Error('ingen Falk-panel');
+    R.ok('Krypto-panelen öppnades', !!falkT);
+    if (!falkT) throw new Error('ingen Krypto-panel');
     f = await H.anslut(falkT.webSocketDebuggerUrl); await f.skicka('Runtime.enable'); await H.sov(1500);
     const m = await f.kor(`(() => { document.getElementById('attach').click(); const a = document.getElementById('attach').getBoundingClientRect(), r = document.getElementById('attmenu').getBoundingClientRect();
       return { synlig: document.getElementById('attmenu').classList.contains('on'), glipa: Math.round(a.top - r.bottom), vanster: Math.round(r.left - a.left), topp: Math.round(r.top), bredd: innerWidth, hoger: Math.round(r.right) }; })()`);

@@ -1,5 +1,5 @@
-// Falk ändrar Anpassa-inställningar med vanligt språk. Laddas i Falk-panelen (krypto.html) och ger:
-//   FalkAnpassa.instruktioner()  – hur Falk gör, med exempel (läggs i Falks instruktioner)
+// Krypto ändrar Anpassa-inställningar med vanligt språk. Laddas i Krypto-panelen (krypto.html) och ger:
+//   FalkAnpassa.instruktioner()  – hur Krypto gör, med exempel (läggs i Kryptos instruktioner)
 //   await FalkAnpassa.lista()     – nycklarna som finns just nu, med värden (läses vid varje fråga: alla områden som
 //                                   registrerats syns, inget är hårdkodat)
 //   FalkAnpassa.ar(a)            – är taggen en Anpassa-tagg?
@@ -37,7 +37,7 @@
     '• "återställ utseendet" → [[gör:anpassa_aterstall=tema]]\n' +
     'Ändra bara det användaren ber om. Står det "frågar först" (t.ex. egen CSS) får användaren godkänna i en ruta. ' +
     'Står det "låst i barnläge" går den inte att ändra nu – säg det i stället för att lägga taggen. Står det "ändras i Inställningar" ' +
-    'kan du inte ändra den: säg att den finns under Inställningar → Anpassa. Finns inställningen inte i listan finns den inte i AdRaze ' +
+    'kan du inte ändra den: säg att den finns under Inställningar → Anpassa. Finns inställningen inte i listan finns den inte i Säkerkoll ' +
     'ännu: säg det och hitta aldrig på nycklar eller värden. Bekräfta kort vad du ändrade och att det går att ångra.\n';
   // i18n-hoppa-slut
 

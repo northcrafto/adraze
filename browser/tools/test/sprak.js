@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Språktest: startar AdRaze osynligt (egen Xvfb, egen profil, CDP på en port i 9591–9599), byter språk och går igenom
-// gränssnittet: nya fliken, varje inställningskategori, Anpassa (alla delar), Falks inställningar, kontot och
-// Vänner & chatt (med ett låtsat konto), chattpanelen, Falk-panelen (låst och olåst), menyerna (huvudprocessens
+// Språktest: startar Säkerkoll osynligt (egen Xvfb, egen profil, CDP på en port i 9591–9599), byter språk och går igenom
+// gränssnittet: nya fliken, varje inställningskategori, Anpassa (alla delar), Kryptos inställningar, kontot och
+// Vänner & chatt (med ett låtsat konto), chattpanelen, Krypto-panelen (låst och olåst), menyerna (huvudprocessens
 // Menu-mallar: appmenyn, flikmenyn, högerklick i skalet och på en sida), nedladdningsrutan och Sök på sidan.
 // I varje vy samlas all text (textnoder, även dolda, och attributen title/placeholder/aria-label/data-tip/…; inte inom
 // translate="no", script eller style) och letas efter svenska rester: å/ä/ö (i språk där de inte hör hemma) och vanliga
@@ -18,7 +18,7 @@ const H = require('./hjalp');
 
 // Text som får se svensk ut: namn och varumärken (jämförs mot hela texten eller som delsträng med /…/)
 const UNDANTAG = [
-  /Säkerkoll/, /AdRaze/, 'Svenska', 'Norsk', 'Norsk bokmål', 'Dansk', 'Suomi', 'Íslenska', 'Português (BR)', 'Português (PT)', 'Türkçe',
+  /Säkerkoll/i, 'Svenska', 'Norsk', 'Norsk bokmål', 'Dansk', 'Suomi', 'Íslenska', 'Português (BR)', 'Português (PT)', 'Türkçe',
   /^Visa\b.*•{2,}/,               // kortmärket Visa
   'Pexels', / · Pexels$/,          // fotografens namn under bakgrundsbilden
 ];
@@ -177,7 +177,7 @@ async function kor(rot, { sprak, bilder, lista }) {
         await vy(s, 'inloggningen', '#login, #login-modal, .login, #acct-modal');
         await s.kor(`try { closeLogin(); } catch {} 1`); await H.sov(300);
 
-        // Falk-panelen: låst (inget Pro) och sedan själva panelen
+        // Krypto-panelen: låst (inget Pro) och sedan själva panelen
         await s.kor(konto);
         await s.kor(`try { openKrypto(true); } catch (e) {} 1`); await H.sov(2500);
         const falkMal = await H.mal(cdp, (m) => m.type === 'page' && /krypto(-lock)?\.html/.test(m.url), 6000);
@@ -197,7 +197,7 @@ async function kor(rot, { sprak, bilder, lista }) {
           await ladda('checkout.html', 'pro_month'); await H.sov(2000);
           await vy(f, 'falk-kassan', null);
           f.stang();
-        } else R.ok(lang + ': Falk-panelen öppnades', false);
+        } else R.ok(lang + ': Krypto-panelen öppnades', false);
         await s.kor(`try { openKrypto(false); } catch (e) {} 1`); await H.sov(500);
 
         // Chattpanelen (hela sidan, även inställningarna som är dolda)

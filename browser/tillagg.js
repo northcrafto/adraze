@@ -1,5 +1,5 @@
 'use strict';
-/* Chrome-tillägg i AdRaze: installera från Chrome Web Store (via tilläggs-id eller butikslänk),
+/* Chrome-tillägg i Säkerkoll: installera från Chrome Web Store (via tilläggs-id eller butikslänk),
  * lista, slå av/på och ta bort. Tilläggen packas upp under userData/adraze-extensions/<id> och
  * läses in i standardsessionen. Electron stöder det mesta av MV3 men inte allt — vi är ärliga om det. */
 const fs = require('fs');

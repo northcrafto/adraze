@@ -1,16 +1,16 @@
 'use strict';
-/* Anpassa → Avancerat: egen CSS per sajt, egen CSS för AdRaze själv (som Firefox userChrome.css) och
+/* Anpassa → Avancerat: egen CSS per sajt, egen CSS för Säkerkoll själv (som Firefox userChrome.css) och
  * användarskript per sajt (som en enkel Tampermonkey). Värdena ligger i Anpassa-butiken (anpassa.js):
  *   avancerat.css      [{ id, mal: 'example.com' | '*', under, css, pa }]          egen CSS för sajter
- *   avancerat.skalcss  { pa, css }                                                egen CSS för AdRazes skal
+ *   avancerat.skalcss  { pa, css }                                                egen CSS för Säkerkolls skal
  *   avancerat.skript   [{ id, namn, match: [], exclude: [], tid, ramar, pa, kod }] användarskript
  * Allt är barnlåst och följer aldrig med i en delningskod (importBar: false). Inget av det gäller i barnläge
- * eller inkognito, och inget körs på AdRazes egna sidor, inloggningssidor eller betalsidor (kanslig()).
+ * eller inkognito, och inget körs på Säkerkolls egna sidor, inloggningssidor eller betalsidor (kanslig()).
  *
  * Sajternas CSS läggs in av huvudprocessen med webContents.insertCSS vid varje sidladdning och byts direkt i
  * öppna flikar när man sparar. Skripten hämtas vid dokumentstart av anpassa-avancerat-preload.js (synkront,
  * så "Tidigt" hinner före sidans egna skript) och körs i en egen isolerad värld: sidan når inte skriptet, och
- * skriptet når varken Node, preloadernas värld eller AdRazes API:er. VILKA skript en ram får avgörs här, från
+ * skriptet når varken Node, preloadernas värld eller Säkerkolls API:er. VILKA skript en ram får avgörs här, från
  * ramens adress som huvudprocessen själv känner till (senderFrame.url) – aldrig från vad sidan påstår.
  *
  * Nödutgång för skalets CSS: Ctrl+Shift+Alt+R i vilket fönster/flik som helst, eller start med --utan-skal-css. */
@@ -18,7 +18,7 @@ const path = require('path');
 const vm = require('vm');
 const { app, ipcMain } = require('electron');
 
-const VARLD = 4100;   // egen isolerad värld för användarskript (999 = preloadernas, 991/992/1001/1990 = AdRazes egna)
+const VARLD = 4100;   // egen isolerad värld för användarskript (999 = preloadernas, 991/992/1001/1990 = Säkerkolls egna)
 const PRELOAD = path.join(__dirname, 'anpassa-avancerat-preload.js');
 const SKAL_URL = require('url').pathToFileURL(path.join(__dirname, 'ui', 'shell.html')).href;
 const FLAGGA = '--utan-skal-css';
@@ -86,7 +86,7 @@ function skriptLista() {
 }
 
 /* ── Var får egen CSS och skript aldrig gälla? ──
- * AdRazes egna sidor (allt som inte är http/https: skalet, adraze://, lokala filer), AdRazes webb (konto,
+ * Säkerkolls egna sidor (allt som inte är http/https: skalet, adraze://, lokala filer), Säkerkolls webb (konto,
  * inloggning, Familj, Pro, sök), andra kontoinloggningar och BankID, samt betalsidor: betaltjänsterna själva
  * (även deras kortfält i kassornas iframes) och kassor/betalsteg på vanliga butiker. */
 const KANSLIGA = /(^|\.)(adraze\.app|stripe\.com|stripe\.network|paypal\.com|paypalobjects\.com|braintreegateway\.com|braintree-api\.com|klarna\.com|klarnaservices\.com|adyen\.com|adyenpayments\.com|swish\.nu|trustly\.com|vipps\.no|mobilepay\.dk|mobilepay\.fi|nets\.eu|dibspayment\.eu|dibspayment\.com|bambora\.com|worldline\.com|payex\.com|checkout\.com|mollie\.com|svea\.com|qliro\.com|walley\.se|payson\.se|zimpler\.com|paysafecard\.com|skrill\.com|cardinalcommerce\.com|3dsecure\.io|arcot\.com|bankid\.com|frejaeid\.com|signicat\.com|criipto\.com|accounts\.google\.com|pay\.google\.com|payments\.google\.com|login\.microsoftonline\.com|login\.microsoft\.com|login\.live\.com|account\.live\.com|appleid\.apple\.com|idmsa\.apple\.com|okta\.com|auth0\.com|onelogin\.com|duosecurity\.com)$/i;
@@ -160,7 +160,7 @@ const OMSLAG_RADER = 6;   // rader före skriptets egen kod (för radnummer i fe
 // i18n-hoppa-start (skriptkod som körs i sidan, inte UI)
 function omslag(kod, namn) {
   return '(function () {\n'
-    + 'var GM_info = ' + JSON.stringify({ script: { name: namn || '' }, scriptHandler: 'AdRaze', version: '1' }) + ';\n'
+    + 'var GM_info = ' + JSON.stringify({ script: { name: namn || '' }, scriptHandler: 'Säkerkoll', version: '1' }) + ';\n'
     + 'function GM_addStyle(css) { var s = document.createElement("style"); s.textContent = String(css); var in_ = function () { (document.head || document.documentElement).appendChild(s); }; if (document.documentElement) in_(); else new MutationObserver(function (_m, o) { if (document.documentElement) { o.disconnect(); in_(); } }).observe(document, { childList: true }); return s; }\n'
     + 'function GM_log() { console.log.apply(console, arguments); }\n'
     + 'var GM = { info: GM_info, addStyle: function (c) { return Promise.resolve(GM_addStyle(c)); }, log: GM_log };\n'
@@ -319,12 +319,12 @@ function nodutgang(tyst) {
   try {
     const v = anpassa.hamta('avancerat.skalcss');
     varPa = !!(v && v.pa);
-    if (varPa) anpassa.satt('avancerat.skalcss', { ...v, pa: false }, { etikett: 'Nödutgång: egen CSS för AdRaze av' });
+    if (varPa) anpassa.satt('avancerat.skalcss', { ...v, pa: false }, { etikett: 'Nödutgång: egen CSS för Säkerkoll av' });
   } catch {}
   for (const wc of skal) {
     if (wc.isDestroyed()) continue;
     skalensCss(wc);
-    if (!tyst && varPa) { try { wc.send('toast', T('Egen CSS för AdRaze är avstängd. Slå på den igen under Inställningar → Anpassa.')); } catch {} }
+    if (!tyst && varPa) { try { wc.send('toast', T('Egen CSS för Säkerkoll är avstängd. Slå på den igen under Inställningar → Anpassa.')); } catch {} }
   }
 }
 const arNodtangent = (i) => !!i && i.type === 'keyDown' && !!(i.control || i.meta) && !!i.shift && !!i.alt && (i.code === 'KeyR' || String(i.key).toLowerCase() === 'r');
@@ -332,7 +332,7 @@ const arNodtangent = (i) => !!i && i.type === 'keyDown' && !!(i.control || i.met
 function registrera(a) {
   for (const [nyckel, standard, etikett] of [
     ['avancerat.css', [], 'Egen CSS för sajter'],
-    ['avancerat.skalcss', { pa: false, css: '' }, 'Egen CSS för AdRaze'],
+    ['avancerat.skalcss', { pa: false, css: '' }, 'Egen CSS för Säkerkoll'],
     ['avancerat.skript', [], 'Användarskript'],
   ]) a.registrera({ nyckel, standard, etikett, barnLast: true, importBar: false });
 }
@@ -372,7 +372,7 @@ function init(o = {}) {
     wc.on('dom-ready', () => {
       if (!arSkal(wc)) return;
       skal.add(wc); skalensCss(wc, true);
-      if (flaggToast) { flaggToast = false; try { wc.send('toast', T('AdRaze startade utan din egen CSS för AdRaze (--utan-skal-css).')); } catch {} }
+      if (flaggToast) { flaggToast = false; try { wc.send('toast', T('Säkerkoll startade utan din egen CSS för Säkerkoll (--utan-skal-css).')); } catch {} }
     });
     wc.once('destroyed', () => { skal.delete(wc); barnKoll(); });
   });

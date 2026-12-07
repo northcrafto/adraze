@@ -1,14 +1,14 @@
-// Falk ändrar Anpassa-inställningar (färger, ljust/mörkt, densitet, flikar, verktygsfält …) med vanligt språk.
-// Falk lägger [[gör:anpassa=NYCKEL|VÄRDE]], [[gör:anpassa_angra]] eller [[gör:anpassa_aterstall=OMRÅDE]] sist i svaret;
-// Falk-panelen (ui/anpassa-falk.js) skickar taggen hit och visar vad som hände.
+// Krypto ändrar Anpassa-inställningar (färger, ljust/mörkt, densitet, flikar, verktygsfält …) med vanligt språk.
+// Krypto lägger [[gör:anpassa=NYCKEL|VÄRDE]], [[gör:anpassa_angra]] eller [[gör:anpassa_aterstall=OMRÅDE]] sist i svaret;
+// Krypto-panelen (ui/anpassa-falk.js) skickar taggen hit och visar vad som hände.
 //
 // Allt avgörs HÄR, aldrig i panelen:
 //  • bara nycklar som finns i registret (anpassa.js) – läses vid varje anrop, så alla områden som registrerats syns
 //  • bara giltiga värden: ett av nyckelns val (registreringens val), på/av, en färg – eller egen CSS för en sajt.
-//    Listor, objekt och värden utan känt format ändrar du själv i Inställningar (Falk kan inte veta vad som är giltigt)
+//    Listor, objekt och värden utan känt format ändrar du själv i Inställningar (Krypto kan inte veta vad som är giltigt)
 //  • barnlåsta nycklar ändras aldrig i barnläge (grunden spärrar också)
 //  • allt som kan köra kod, ladda webbsidor eller ändra sökningen (avancerat.*, barnlåsta och icke importerbara nycklar)
-//    ändras först när du godkänt i en ruta, med "Avbryt" förvalt – Falks svar kan bygga på text från en webbsida
+//    ändras först när du godkänt i en ruta, med "Avbryt" förvalt – Kryptos svar kan bygga på text från en webbsida
 const { ipcMain, dialog } = require('electron');
 const { fyll } = require('./i18n-fyll');
 const anpassa = require('./anpassa');
@@ -36,10 +36,10 @@ const KANDA = {
   'verktyg.adress': { val: ['hel', 'doman'], syn: { hela: 'hel', hela_adressen: 'hel', hel_adress: 'hel', full: 'hel', domanen: 'doman', bara_domanen: 'doman', domain: 'doman', kort: 'doman' } },
   'verktyg.bokmarkesfalt': { val: ['alltid', 'nyflik', 'aldrig'], syn: { visa: 'alltid', pa: 'alltid', ny_flik: 'nyflik', bara_pa_ny_flik: 'nyflik', pa_ny_flik: 'nyflik', dolj: 'aldrig', dold: 'aldrig', av: 'aldrig', gom: 'aldrig' } },
 };
-// Färgnamn → hex (för nycklar vars standard är en färg). Falk skriver oftast hex, men "mörkgrön" ska också gå.
+// Färgnamn → hex (för nycklar vars standard är en färg). Krypto skriver oftast hex, men "mörkgrön" ska också gå.
 const FARGER = {
   rod: '#d64b45', rott: '#d64b45', red: '#d64b45', morkrod: '#9b1c1c', vinrod: '#7f1d3a', rosa: '#e0559a', pink: '#e0559a', cerise: '#d6336c',
-  orange: '#ff4b1f', gul: '#e0b100', yellow: '#e0b100', guld: '#c9a227', gold: '#c9a227', senap: '#c98a12',
+  orange: '#c2643f', gul: '#e0b100', yellow: '#e0b100', guld: '#c9a227', gold: '#c9a227', senap: '#c98a12',
   gron: '#2f9e67', green: '#2f9e67', morkgron: '#1f6b3a', darkgreen: '#1f6b3a', skogsgron: '#1f5135', ljusgron: '#5fd08a', lightgreen: '#5fd08a', mint: '#3eb489', mintgron: '#3eb489', oliv: '#6b7a2a', olivgron: '#6b7a2a',
   turkos: '#0f9fb0', teal: '#0f8b8d', petrol: '#0f6b73', bla: '#1d6fd8', blue: '#1d6fd8', morkbla: '#1e3a8a', darkblue: '#1e3a8a', marin: '#0e2a47', marinbla: '#0e2a47', navy: '#0e2a47',
   ljusbla: '#60a5fa', lightblue: '#60a5fa', himmelsbla: '#38bdf8', lila: '#7c3aed', purple: '#7c3aed', violett: '#6d28d9', brun: '#8b5a2b', brown: '#8b5a2b',
@@ -56,8 +56,8 @@ function valFor(nyckel, def) {
   const k = KANDA[nyckel];
   return k && def && k.val.includes(def.standard) ? k.val : undefined;
 }
-/* Hur Falk kan ändra nyckeln: 'val' (ett av värdena), 'tal' (intervall), 'text', 'pa-av', 'farg', 'css' (egen CSS för en
- * sajt) – eller null: listor, objekt och värden utan känt format ändrar du själv i Inställningar (Falk kan inte veta
+/* Hur Krypto kan ändra nyckeln: 'val' (ett av värdena), 'tal' (intervall), 'text', 'pa-av', 'farg', 'css' (egen CSS för en
+ * sajt) – eller null: listor, objekt och värden utan känt format ändrar du själv i Inställningar (Krypto kan inte veta
  * vad som är giltigt, och ett felaktigt värde kan förstöra området). */
 function slag(nyckel, def) {
   if (!def) return null;
@@ -125,7 +125,7 @@ function cssRegler() { const v = anpassa.hamta(CSS_NYCKEL); return Array.isArray
 const nyttId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const sajtNamn = (mal) => (mal === '*' ? 'alla sajter' : mal);
 
-// Falks text → ett värde som nyckeln kan ha. { ok, varde } eller { ok:false, fel }. För egen CSS även { css: { mal, css } }.
+// Kryptos text → ett värde som nyckeln kan ha. { ok, varde } eller { ok:false, fel }. För egen CSS även { css: { mal, css } }.
 function tolka(nyckel, def, text) {
   const t = String(text == null ? '' : text).trim();
   if (/^(standard|aterstall|återställ|default|ursprunglig|ursprungligt)$/i.test(t)) return { ok: true, varde: undefined };
@@ -171,7 +171,7 @@ function visaVarde(v) {
   if (Array.isArray(v) || (v && typeof v === 'object')) return '(…)';
   const s = String(v); return s.length > 60 ? s.slice(0, 57) + '…' : s;
 }
-// Det Falk får se av nuvarande värde. Egen kod (CSS, skript) och annat som frågar först skickas aldrig till AI-tjänsten.
+// Det Krypto får se av nuvarande värde. Egen kod (CSS, skript) och annat som frågar först skickas aldrig till AI-tjänsten.
 function visaNu(nyckel, def) {
   const v = anpassa.hamta(nyckel);
   if (risk(nyckel, def) && typeof v !== 'boolean') {
@@ -181,7 +181,7 @@ function visaNu(nyckel, def) {
   }
   return visaVarde(v);
 }
-// i18n-hoppa-start (Falks instruktioner: värdeformat och listan över inställningar går till AI-modellen, inte UI)
+// i18n-hoppa-start (Kryptos instruktioner: värdeformat och listan över inställningar går till AI-modellen, inte UI)
 function valText(nyckel, def) {
   const s = slag(nyckel, def);
   if (s === 'val') return valFor(nyckel, def).map(String).join(' | ');
@@ -193,7 +193,7 @@ function valText(nyckel, def) {
   return 'ändras i Inställningar';
 }
 
-/* Listan Falk får i sina instruktioner: nyckel, vad den gör, värdet nu och vilka värden som går. Det Falk inte kan ändra
+/* Listan Krypto får i sina instruktioner: nyckel, vad den gör, värdet nu och vilka värden som går. Det Krypto inte kan ändra
  * (listor, objekt, sådant utan känt format) slås ihop per område när det är fler än tre, så listan hålls kort. */
 function lista() {
   const reg = anpassa.registret(); const ut = []; const ovriga = new Map();
@@ -215,15 +215,15 @@ function lista() {
 
 async function fraga(ctx, text, detalj) {
   const win = ctx && ctx.win && !ctx.win.isDestroyed() ? ctx.win : null;
-  const o = { type: 'warning', title: 'Falk', message: text, detail: detalj, buttons: [T('Avbryt'), T('Tillåt')], defaultId: 0, cancelId: 0, noLink: true };
+  const o = { type: 'warning', title: 'Krypto', message: text, detail: detalj, buttons: [T('Avbryt'), T('Tillåt')], defaultId: 0, cancelId: 0, noLink: true };
   try { const r = win ? await dialog.showMessageBox(win, o) : await dialog.showMessageBox(o); return !!(r && r.response === 1); } catch { return false; }
 }
-const VARNING = () => T('Förslaget kommer från Falk (AI) och kan bygga på text från en webbsida, ett mejl eller en sökträff. Godkänn bara om det var du som bad om det.');
+const VARNING = () => T('Förslaget kommer från Krypto (AI) och kan bygga på text från en webbsida, ett mejl eller en sökträff. Godkänn bara om det var du som bad om det.');
 function meddelaSkalet(ctx, d) { try { if (ctx && ctx.win && !ctx.win.isDestroyed()) ctx.win.webContents.send('anpassa-angra:falk', d); } catch {} }
 // Vanliga namn på områdena → nyckelns första del i registret
 const OMRADEN = { utseende: 'tema', utseendet: 'tema', farger: 'tema', fargerna: 'tema', temat: 'tema', flikarna: 'flikar', verktygsfalt: 'verktyg', verktygsfaltet: 'verktyg', knappar: 'verktyg', knapparna: 'verktyg', startsidan: 'startsida', sidopanelen: 'sidopanel', sokmotor: 'sok', sokmotorer: 'sok', sokmotorerna: 'sok', arbetsytorna: 'arbetsytor', kortkommando: 'kortkommandon', tangentbordet: 'kortkommandon', musgester: 'gester', gesterna: 'gester', egencss: 'avancerat', skript: 'avancerat', skripten: 'avancerat', sajter: 'sajt', sajterna: 'sajt', galleriet: 'galleri', temagalleriet: 'galleri' };
 
-/* Verktyget. a = { name, value } precis som i Falks tagg. opt.bekrafta(text, detalj) och opt.meddela(d) kan bytas ut i test.
+/* Verktyget. a = { name, value } precis som i Kryptos tagg. opt.bekrafta(text, detalj) och opt.meddela(d) kan bytas ut i test.
  * Svar: { ok:true, vad, … } eller { ok:false, fel, stoppad?, last? } */
 async function gor(ctx, a, opt = {}) {
   const namn = fold(a && a.name).replace(/\s+/g, '_');
@@ -237,7 +237,7 @@ async function gor(ctx, a, opt = {}) {
     if (!n) return { ok: false, fel: 'Det finns inget att ångra.' };
     const senaste = anpassa.historik().filter((x) => x && !anpassa.last(x.nyckel)).slice(-n);
     const riskabla = senaste.filter((x) => { const h = hittaDef(x.nyckel, reg); return h && risk(h.nyckel, h.def); });
-    if (riskabla.length && !(await bekrafta(T('Falk vill ångra en ändring av "{x}".', { x: T(angra.etikettFor(riskabla[0].nyckel, riskabla[0].etikett)) }), VARNING()))) return { ok: false, fel: 'Du stoppade ändringen.', stoppad: true };
+    if (riskabla.length && !(await bekrafta(T('Krypto vill ångra en ändring av "{x}".', { x: T(angra.etikettFor(riskabla[0].nyckel, riskabla[0].etikett)) }), VARNING()))) return { ok: false, fel: 'Du stoppade ändringen.', stoppad: true };
     const r = angra.angraGrupp();
     if (!r.ok) return { ok: false, fel: 'Det finns inget att ångra.' };
     meddela({ angrat: true, etiketter: r.etiketter });
@@ -257,7 +257,7 @@ async function gor(ctx, a, opt = {}) {
     const berors = Object.keys(anpassa.alla() || {}).filter((k) => (allt || k.startsWith(o + '.')) && !anpassa.last(k));
     if (!berors.length) return { ok: true, vad, antal: 0, redan: true };
     const farlig = berors.some((k) => { const h = hittaDef(k, reg); return risk(k, h && h.def); });
-    const fragan = allt ? T('Falk vill återställa alla dina anpassningar till standard.') : T('Falk vill återställa "{x}" till standard.', { x: o });
+    const fragan = allt ? T('Krypto vill återställa alla dina anpassningar till standard.') : T('Krypto vill återställa "{x}" till standard.', { x: o });
     if ((allt || farlig) && !(await bekrafta(fragan, T('Det går att ångra efteråt.') + '\n\n' + VARNING()))) return { ok: false, fel: 'Du stoppade ändringen.', stoppad: true };
     const r = anpassa.aterstall(allt ? undefined : o + '.');
     if (r.antal) meddela({ aterstallt: true, etiketter: [allt ? 'Allt' : vad.charAt(0).toUpperCase() + vad.slice(1)] });
@@ -275,7 +275,7 @@ async function gor(ctx, a, opt = {}) {
   if (!kanAndras(nyckel, def)) return { ok: false, fel: 'Den ändrar du själv i Inställningar → Anpassa.', etikett };
   const t = tolka(nyckel, def, text.slice(i + 1));
   if (!t.ok) return { ok: false, fel: t.fel, etikett };
-  // Rutan du godkänner visar bara de första 600 tecknen av CSS:en. Vägra längre CSS från Falk, annars kan
+  // Rutan du godkänner visar bara de första 600 tecknen av CSS:en. Vägra längre CSS från Krypto, annars kan
   // beständig CSS du aldrig sett (dolda element, falska varningar) läggas på sajten efter ett Tillåt-klick.
   if (t.css && t.css.css && t.css.css.length > 600) return { ok: false, fel: 'CSS:en är för lång för att visas i rutan. Lägg kortare CSS, eller lägg till den själv i Inställningar, Anpassa, Avancerat.', etikett };
   const nu = anpassa.hamta(nyckel), blir = t.varde === undefined ? (def ? def.standard : undefined) : t.varde;
@@ -283,21 +283,21 @@ async function gor(ctx, a, opt = {}) {
   const vad = etikett + ': ' + (t.css ? sajtNamn(t.css.mal) + (t.css.css ? '' : ' (borttagen)') : visaVarde(blir));
   if (JSON.stringify(nu) === JSON.stringify(blir)) return { ok: true, nyckel, etikett, varde: blir, redan: true, vad };
   if (risk(nyckel, def)) {
-    let fragan = T('Falk vill ändra "{x}".', { x: T(etikett) }), detalj;
+    let fragan = T('Krypto vill ändra "{x}".', { x: T(etikett) }), detalj;
     if (t.css && t.css.css) detalj = T('Sajt: {x}', { x: T(sajtNamn(t.css.mal)) }) + '\nCSS: ' + t.css.css.slice(0, 600) + (t.css.css.length > 600 ? '…' : '');
-    else if (t.css) { fragan = T('Falk vill ta bort din egna CSS för {x}.', { x: T(sajtNamn(t.css.mal)) }); detalj = ''; }
+    else if (t.css) { fragan = T('Krypto vill ta bort din egna CSS för {x}.', { x: T(sajtNamn(t.css.mal)) }); detalj = ''; }
     else if (t.varde === undefined) detalj = T('Nytt värde: {x}', { x: T('standard') });
     else detalj = T('Nytt värde: {x}', { x: typeof t.varde === 'string' ? t.varde.slice(0, 400) : T(visaVarde(t.varde)) });
     const ja = await bekrafta(fragan, (detalj ? detalj + '\n\n' : '') + VARNING());
     if (!ja) return { ok: false, fel: 'Du stoppade ändringen.', stoppad: true, etikett };
   }
-  const r = anpassa.satt(nyckel, t.varde, { etikett: 'Falk: ' + etikett });
+  const r = anpassa.satt(nyckel, t.varde, { etikett: 'Krypto: ' + etikett });
   if (!r || !r.ok) return { ok: false, fel: r && r.error === 'barnlast' ? 'Går inte att ändra i barnläge.' : 'Det gick inte att spara.', last: !!(r && r.error === 'barnlast'), etikett };
   meddela({ etiketter: [etikett] });
   return { ok: true, nyckel, etikett, varde: t.varde, vad };
 }
 
-// Bara Falk-panelen i fönstret får använda verktyget (skalet och flikarna når det inte)
+// Bara Krypto-panelen i fönstret får använda verktyget (skalet och flikarna når det inte)
 function franFalk(e) { const ctx = e && e.sender && e.sender.__ctx; return ctx && ctx.kryptoView && ctx.kryptoView.webContents === e.sender ? ctx : null; }
 function init(o = {}) {
   if (typeof o.T === 'function') T = o.T;

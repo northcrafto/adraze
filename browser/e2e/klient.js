@@ -114,7 +114,7 @@ class E2EKlient {
     this.uppdateraAuth();
   }
 
-  // Den allra första enheten: ny identitet och återställningskod (visas för användaren, finns inte hos AdRaze)
+  // Den allra första enheten: ny identitet och återställningskod (visas för användaren, finns inte hos Säkerkoll)
   skapaIdentitet() {
     return this.lasa(async () => {
       const r = this.k('identitet.skapa', { plattform: this.plattform, namn: this.namn });
@@ -164,7 +164,7 @@ class E2EKlient {
   // Den befintliga enheten skannar QR-koden. `bekrafta(kod)` ska jämföra kontrollkoden med den nya enhetens.
   async lankaSkanna(qr, { bekrafta, tidMs = 5 * 60_000 }) {
     const m = /^adraze-lank:1:([A-Za-z0-9_-]{16,64}):([A-Za-z0-9+/=]{43,44})$/.exec(String(qr).trim());
-    if (!m) throw new E2EFel('format', 'Det är inte en AdRaze-länkkod.');
+    if (!m) throw new E2EFel('format', 'Det är inte en Säkerkoll-länkkod.');
     const [, lank_id, nyckel] = m;
     const s1 = this.k('lank.skanna', { nyckel, lank_id, hej: this.namn });
     await this.api('POST', '/chatt/v2/lank/steg', { lank_id, steg: 1, data: s1.steg1 }, { enhet: false });

@@ -95,7 +95,7 @@ function glomOmStangd(sajt, sess) {
 function fliken(wc) {
   wc.on('did-navigate', (_e, url) => noteraBesok(wc, url));
   // Sessionen hämtas NU: på en förstörd flik kastar wc.session ("Object has been destroyed"),
-  // vilket gav JavaScript-felet när AdRaze stängdes (alla flikar förstörs samtidigt)
+  // vilket gav JavaScript-felet när Säkerkoll stängdes (alla flikar förstörs samtidigt)
   const sess = wc.session;
   wc.once('destroyed', () => { const s = wc.__glomSajt; wc.__glomSajt = null; if (s) glomOmStangd(s, sess); });
 }
@@ -104,7 +104,7 @@ function fliken(wc) {
 const VALJARE = `new Promise(function(klar){
   var ut=false,akt=null;
   var ram=document.createElement('div'),rad=document.createElement('div');
-  ram.style.cssText='position:fixed;z-index:2147483646;pointer-events:none;border:2px solid #ff4b1f;background:rgba(255,75,31,.15);border-radius:3px;transition:all .05s;display:none';
+  ram.style.cssText='position:fixed;z-index:2147483646;pointer-events:none;border:2px solid #c2643f;background:rgba(194,100,63,.15);border-radius:3px;transition:all .05s;display:none';
   rad.style.cssText='position:fixed;z-index:2147483647;left:50%;top:14px;transform:translateX(-50%);background:#17171a;color:#fff;font:600 13px/1.3 system-ui,sans-serif;padding:10px 16px;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);pointer-events:none';
   rad.textContent=%RAD%;
   document.documentElement.appendChild(ram);document.documentElement.appendChild(rad);
@@ -153,14 +153,14 @@ function kanBlockeraElement(wc) {
   return !privat || inst.get().elementPrivat;
 }
 
-/* ── Rapportera trasig sida → AdRazes support (samma ärenden som support.adraze.app) ── */
+/* ── Rapportera trasig sida → Säkerkolls support (samma ärenden som support.adraze.app) ── */
 async function rapportera({ url, text, mejl }) {
   const email = String(mejl || inst.get().kontakt || '').trim();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return { ok: false, fel: 'Skriv din mejladress så vi kan svara.' };
   const p = inst.get();
-  // Ärendet läses av AdRazes support (på svenska) – inte UI, översätts inte. Felen nedan visas på adraze://adblock och översätts där.
+  // Ärendet läses av Säkerkolls support (på svenska) – inte UI, översätts inte. Felen nedan visas på adraze://adblock och översätts där.
   // i18n-hoppa-start
-  const kropp = [String(text || '').trim() || 'Sidan fungerar inte med AdRaze påslagen.', '', 'Sida: ' + String(url || '').slice(0, 500),
+  const kropp = [String(text || '').trim() || 'Sidan fungerar inte med Säkerkoll påslagen.', '', 'Sida: ' + String(url || '').slice(0, 500),
     'Nivå: ' + p.niva + ' · Kakor: ' + p.kakor + ' · Skript: ' + (p.skript ? 'av' : 'på') + ' · Fingeravtryck: ' + (p.fingeravtryck ? 'skydd' : 'av') + ' · Injiceringar: ' + (p.injektioner ? 'blockeras' : 'tillåts')].join('\n');
   try {
     const r = await fetch(opts.apiBas + '/support/nytt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, amne: 'Trasig sida: ' + (String(url || '').replace(/^https?:\/\//, '').slice(0, 80) || 'okänd'), text: kropp, kategori: 'webblasare', sprak: 'sv' }), signal: AbortSignal.timeout(15000) });

@@ -48,7 +48,7 @@ fi
 if [ -z "$ADRAZE_TORR" ] && [ -f "$HOME/Applications/AdRaze.AppImage" ]; then
   cp dist-installer/AdRaze.AppImage "$HOME/Applications/.AdRaze.ny" && chmod +x "$HOME/Applications/.AdRaze.ny" \
     && mv -f "$HOME/Applications/.AdRaze.ny" "$HOME/Applications/AdRaze.AppImage" && echo "Installerad hos Cetto: $V"
-  command -v notify-send >/dev/null && notify-send "AdRaze $V" "Installerad hos dig – starta om AdRaze för att få den" 2>/dev/null || true
+  command -v notify-send >/dev/null && notify-send "Säkerkoll $V" "Installerad hos dig – starta om Säkerkoll för att få den" 2>/dev/null || true
 fi
 # Mac (universell dmg + zip för uppdateringar), byggd och notariserad på MacBooken. Går det inte –
 # Mac:en avstängd eller bygget föll – följer förra versionens Mac-filer med, så att nedladdningslänken
@@ -58,11 +58,11 @@ if [ -n "$ADRAZE_UTAN_MAC" ] || ! tools/release-mac.sh; then
   echo "OBS: ingen ny Mac-version i $V – tar med förra Mac-filerna"
   rm -f $MAC_FILER
   gh release download -R northcrafto/adraze-dl -D dist-installer -p AdRaze.dmg -p AdRaze-mac.zip -p AdRaze-mac.zip.blockmap -p latest-mac.yml 2>/dev/null || true
-  command -v notify-send >/dev/null && notify-send "AdRaze $V" "Mac-bygget gjordes inte – förra Mac-versionen följer med" 2>/dev/null || true
+  command -v notify-send >/dev/null && notify-send "Säkerkoll $V" "Mac-bygget gjordes inte – förra Mac-versionen följer med" 2>/dev/null || true
 fi
 MAC_FILER=$(for f in $MAC_FILER; do [ -f "$f" ] && echo "$f"; done)
 if [ -n "$ADRAZE_TORR" ]; then git checkout -q package.json package-lock.json; echo "Torrkörning: $V byggd och testad, släpps inte"; exit 0; fi
-gh release create "v$V" -R northcrafto/adraze-dl --title "AdRaze $V" --notes "$NOTES" \
+gh release create "v$V" -R northcrafto/adraze-dl --title "Säkerkoll $V" --notes "$NOTES" \
   dist-installer/AdRaze.AppImage dist-installer/latest-linux.yml $MAC_FILER
 # Windows: byggs och läggs till i släppet först när kodsigneringen är inställd (build/signera-win.js).
 # Misslyckas Windows-bygget släpps resten ändå – Windows-användarna får då ingen uppdatering just den här gången.

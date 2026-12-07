@@ -1,5 +1,5 @@
 // Fönstrets sida av anpassningsbutiken (se ../anpassa.js). Laddas före shell.js.
-//   Anpassa.get('tema.accent', '#ff4b1f')   → värdet (synkront, från fönstrets kopia)
+//   Anpassa.get('tema.accent', '#c2643f')   → värdet (synkront, från fönstrets kopia)
 //   await Anpassa.set('tema.accent', '#2f9e67', 'Accentfärg')   → { ok } (ok:false, error:'barnlast' i barnläge)
 //   Anpassa.on('tema.', (nyckel, värde) => ...)   → lyssna på en nyckel eller ett prefix (slutar med '.'); '*' = allt
 //   Anpassa.angra(), Anpassa.aterstall('tema.'), Anpassa.historik(), Anpassa.exportera('tema.'), Anpassa.importera(kod, 'tema.')

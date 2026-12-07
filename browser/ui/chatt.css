@@ -1,9 +1,9 @@
-/* AdRaze-chatten (ui/chatt.html). Samma tokens som skalet: ljust = navy/papper, mörkt = grafit. Accent #ff4b1f. */
+/* Säkerkoll-chatten (ui/chatt.html). Samma tokens som skalet: ljust = navy/papper, mörkt = grafit. Accent #c2643f. */
 :root {
   --bg: #ffffff; --bg-alt: #f2f1ec; --bg-deep: #e4ebf3; --paper: #ffffff;
   --ink: #1f1e1b; --ink-soft: #3d5670; --ink-mute: #6f6d66; --ink-faint: #a3b1c0;
   --line: #e1dfd8; --line-strong: #bccad8;
-  --accent: #ff4b1f; --accent-deep: #d93a12; --accent-ink: #ffffff;
+  --accent: #c2643f; --accent-deep: #a9532f; --accent-ink: #ffffff;
   --safe: #2f9e67; --warn: #cf9128; --danger: #d64b45;
   --field: #fbf8f4; --shadow: rgba(14, 42, 71, .28); --overlay: rgba(14, 42, 71, .45);
   --them: #f4f2ed; --them-line: rgba(31, 30, 27, .06); --quote-them: rgba(31, 30, 27, .055);
@@ -16,7 +16,7 @@
   --bg: #151413; --bg-alt: #262523; --bg-deep: #1c1b19; --paper: #1f1e1c;
   --ink: #eeede8; --ink-soft: #c8c5c1; --ink-mute: #918e8a; --ink-faint: #5d5b58;
   --line: #2e2d2a; --line-strong: #3f3e3a;
-  --accent: #ff4b1f; --accent-deep: #ff6a43;
+  --accent: #c2643f; --accent-deep: #d47b57;
   --field: #262523; --shadow: rgba(0, 0, 0, .6); --overlay: rgba(0, 0, 0, .6);
   --them: #262422; --them-line: rgba(255, 255, 255, .05); --quote-them: rgba(255, 255, 255, .06);
   --me-bg: color-mix(in oklab, var(--accent) 86%, #000);
@@ -32,7 +32,7 @@ html, body { height: 100%; }
 body { font-family: var(--sans); font-size: 14px; color: var(--ink); background: var(--bg); overflow: hidden; -webkit-font-smoothing: antialiased; }
 button, input, textarea { font: inherit; color: inherit; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-::selection { background: rgba(255, 75, 31, .25); }
+::selection { background: rgba(194, 100, 63, .25); }
 #app { height: 100%; display: flex; flex-direction: column; border-left: 1px solid var(--line); }
 html.full #app { border-left: none; }
 .grow { flex: 1; }
@@ -68,7 +68,7 @@ html.full .tb-btn .fs-off { display: block; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .lbl { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
 input[type="text"], input[type="password"], textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--field); color: var(--ink); outline: none; font-size: 14px; }
-input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 75, 31, .15); }
+input[type="text"]:focus, input[type="password"]:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(194, 100, 63, .15); }
 input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .mono-in { font-family: var(--mono); letter-spacing: .08em; }
 .msg-error { color: var(--danger); font-size: 12.5px; min-height: 1em; }
@@ -97,7 +97,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .link-btn { background: none; border: none; color: var(--accent-deep); font-size: 12.5px; cursor: pointer; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
 .link-btn:hover { color: var(--ink); }
 .link-btn.danger { color: var(--danger); }
-.mini-btn { background: transparent; color: var(--accent-deep); border: 1px solid rgba(255, 75, 31, .4); border-radius: 999px; font-size: 11.5px; font-weight: 650; padding: 3px 10px; cursor: pointer; }
+.mini-btn { background: transparent; color: var(--accent-deep); border: 1px solid rgba(194, 100, 63, .4); border-radius: 999px; font-size: 11.5px; font-weight: 650; padding: 3px 10px; cursor: pointer; }
 .mini-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 .icon-btn { background: transparent; border: 1px solid var(--line-strong); border-radius: 8px; padding: 5px 10px; cursor: pointer; font-size: 12px; color: var(--ink-soft); }
 .icon-btn:hover { background: var(--bg-alt); color: var(--ink); }
@@ -130,7 +130,7 @@ input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 .add-row input { padding: 8px 10px; font-size: 13px; }
 .contact { display: flex; align-items: center; gap: 10px; padding: 8px 8px; border-radius: 10px; cursor: pointer; }
 .contact:hover { background: var(--bg-alt); }
-.contact.active { background: rgba(255, 75, 31, .1); }
+.contact.active { background: rgba(194, 100, 63, .1); }
 .contact .cname, .req-item .cname { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 550; }
 .badge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; display: inline-grid; place-items: center; }
 .req-item { display: flex; align-items: center; gap: 8px; padding: 6px 4px; }
@@ -369,7 +369,7 @@ a.c-link { color: inherit; text-decoration: underline; text-decoration-thickness
 .mm-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .mm-av { width: 48px; height: 48px; border-radius: 50%; border: none; background: var(--accent); color: #fff; font-size: 18px; font-weight: 700; display: grid; place-items: center; overflow: hidden; cursor: pointer; flex-shrink: 0; }
 .mm-av:disabled { cursor: default; }
-.mm-av:not(:disabled):hover { box-shadow: 0 0 0 3px rgba(255, 75, 31, .3); }
+.mm-av:not(:disabled):hover { box-shadow: 0 0 0 3px rgba(194, 100, 63, .3); }
 .member-row { display: flex; align-items: center; gap: 8px; padding: 8px 2px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .member-row:last-child { border-bottom: none; }
 .member-row .cname { flex: 1; min-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -382,7 +382,7 @@ a.c-link { color: inherit; text-decoration: underline; text-decoration-thickness
 
 /* Profil */
 .modal.profile { padding: 0; max-width: 440px; }
-.pf-cover { height: 70px; background: linear-gradient(120deg, var(--accent), #ff8a5c); position: relative; border-radius: 15px 15px 0 0; }
+.pf-cover { height: 70px; background: linear-gradient(120deg, var(--accent), #e09a7c); position: relative; border-radius: 15px 15px 0 0; }
 .pf-close { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(0, 0, 0, .25); color: #fff; display: grid; place-items: center; cursor: pointer; }
 .pf-close svg { width: 15px; height: 15px; }
 .pf-body { padding: 0 20px 22px; }
@@ -482,7 +482,7 @@ a.c-link { color: inherit; text-decoration: underline; text-decoration-thickness
 .danger-zone { margin-top: 18px; padding: 12px 14px; border: 1px solid rgba(214, 75, 69, .35); border-radius: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .danger-zone .acc-form { width: 100%; }
 
-/* Designlagret (2026-11-08): rubriker i AdRaze Display (Fraunces, fonts/), som i inställningarna och Falk */
+/* Designlagret (2026-11-08): rubriker i AdRaze Display (Fraunces, fonts/), som i inställningarna och Krypto */
 @font-face { font-family: "AdRaze Display"; src: url("fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 .auth-card h2 { font-family: "AdRaze Display", Charter, Georgia, serif; font-size: 24px; font-weight: 520; letter-spacing: -.02em; font-variation-settings: "opsz" 28; }
 
@@ -678,7 +678,7 @@ html.mini #app, html.mini .call-ov, html.mini .modal-overlay, html.mini .toast, 
 /* ===== Nytt utseende (2026-11-17) =====
  * Chattrutan får en egen tapet med små streckteckningar, bubblorna får pip och mjuk skugga, dagen står på en
  * bricka, och skrivfältet är en rund ruta med en rund skicka-knapp. Listan med vänner har större bilder och
- * tunna skiljelinjer. Färgerna är AdRazes egna; bubblor med egen stil (colored/skin) rörs inte. */
+ * tunna skiljelinjer. Färgerna är Säkerkolls egna; bubblor med egen stil (colored/skin) rörs inte. */
 :root { --wall: #efeae2; --bar: #f4f2ee; --chip: rgba(255, 255, 255, .92); --chip-ink: #5c5a54; --them: #ffffff; --them-line: transparent;
   --bub-shadow: 0 1px .5px rgba(31, 30, 27, .16); --wall-img: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22280%22 height=%22280%22 viewBox=%220 0 280 280%22 fill=%22none%22 stroke=%22%233b2f25%22 stroke-opacity=%22.075%22 stroke-width=%221.6%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M30 22l12 4v9c0 7-5 12-12 15-7-3-12-8-12-15v-9z%22/%3E%3Cpath d=%22M25 34l4 4 7-8%22/%3E%3Cpath d=%22M96 30h30a6 6 0 0 1 6 6v14a6 6 0 0 1-6 6h-16l-9 8v-8h-5a6 6 0 0 1-6-6V36a6 6 0 0 1 6-6z%22 transform=%22rotate%28-8 108 46%29%22/%3E%3Cpath d=%22M196 18l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1z%22/%3E%3Ccircle cx=%22248%22 cy=%2262%22 r=%2213%22/%3E%3Cpath d=%22M239 71l18-18%22/%3E%3Cpath d=%22M58 96l-10 18h10l-4 16 16-22H60l6-12z%22 transform=%22rotate%2810 58 113%29%22/%3E%3Cpath d=%22M140 100v26l7-6 5 11 5-2-5-11h9z%22 transform=%22rotate%28-14 150 116%29%22/%3E%3Crect x=%22208%22 y=%22118%22 width=%2226%22 height=%2220%22 rx=%224%22 transform=%22rotate%286 221 128%29%22/%3E%3Cpath d=%22M213 118v-6a8 8 0 0 1 16 0v6%22 transform=%22rotate%286 221 128%29%22/%3E%3Cpath d=%22M30 176c0-8 12-10 14-2 2-8 14-6 14 2 0 10-14 18-14 18s-14-8-14-18z%22 transform=%22rotate%28-10 44 184%29%22/%3E%3Crect x=%22100%22 y=%22170%22 width=%2234%22 height=%2224%22 rx=%225%22 transform=%22rotate%288 117 182%29%22/%3E%3Cpath d=%22M108 178h18M108 186h11%22 transform=%22rotate%288 117 182%29%22/%3E%3Ccircle cx=%22182%22 cy=%22186%22 r=%224%22/%3E%3Ccircle cx=%22198%22 cy=%22186%22 r=%224%22/%3E%3Ccircle cx=%22214%22 cy=%22186%22 r=%224%22/%3E%3Cpath d=%22M250 200l6 6-6 6-6-6z%22/%3E%3Cpath d=%22M20 244h22M31 233v22%22/%3E%3Cpath d=%22M86 236a14 14 0 1 1 6 12l-8 3z%22/%3E%3Cpath d=%22M150 232l16 8-16 8 4-8z%22 transform=%22rotate%28-20 158 240%29%22/%3E%3Cpath d=%22M216 240c6-8 16-8 22 0s16 8 22 0%22 /%3E%3C/svg%3E"); }
 :root[data-theme="dark"] { --wall: #0f0e0d; --bar: #1c1b19; --chip: rgba(38, 37, 35, .94); --chip-ink: #a5a29c; --them: #25231f; --them-line: transparent;

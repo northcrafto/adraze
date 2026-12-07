@@ -1,10 +1,10 @@
-# Contributing to AdRaze
+# Contributing to Säkerkoll
 
-Thanks for wanting to help. AdRaze is a small project with a big goal: a browser that protects ordinary people by default, without spying on them. Every contribution counts, whether it is a bug report, a translation fix or a new feature.
+Thanks for wanting to help. Säkerkoll is a small project with a big goal: a browser that protects ordinary people by default, without spying on them. Every contribution counts, whether it is a bug report, a translation fix or a new feature.
 
 ## Ways to contribute
 
-- **Report bugs** — open an issue with the bug template. Include your OS, AdRaze version (Settings → About) and steps to reproduce.
+- **Report bugs** — open an issue with the bug template. Include your OS, Säkerkoll version (Settings → About) and steps to reproduce.
 - **Suggest features** — open an issue with the feature template. Explain the problem before the solution.
 - **Improve translations** — the UI ships in 54 languages under `ui/locales/`. Swedish strings are the source keys; `tools/gen_i18n.js` regenerates the dictionaries.
 - **Fix site breakage** — blocking rules live in the extension (`../extension`); fix them there and the browser picks them up with `npm run sync`.
@@ -38,7 +38,7 @@ Useful flags while developing:
 | `scanner.js` | Dangerous-site checks and content analysis. |
 | `auth.js` | Account session handling. |
 | `ui/` | The browser shell (`shell.html`, `shell.js`, `input.css` → `tailwind.css`), Krypto panel, checkout, settings. |
-| `adblock-adraze.js` | The AdRaze engine: network rules, cosmetic CSS, cookie banners, danger checks. |
+| `adblock-adraze.js` | The Säkerkoll engine: network rules, cosmetic CSS, cookie banners, danger checks. |
 | `adraze-preload.js` | Runs the extension's page scripts inside tabs. |
 | `tools/` | Rule sync, translations, release and MSIX scripts. |
 | `build/` | Icons and packaging hooks. |

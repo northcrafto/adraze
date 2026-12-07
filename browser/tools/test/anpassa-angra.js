@@ -1,6 +1,6 @@
-// Test: Anpassa › Ångra-panelen och Falk ändrar inställningar. Kör: node tools/test/anpassa-angra.js [mapp för skärmdumpar]
+// Test: Anpassa › Ångra-panelen och Krypto ändrar inställningar. Kör: node tools/test/anpassa-angra.js [mapp för skärmdumpar]
 // Startar dev-appen OSYNLIGT (egen Xvfb, egen profil). Huvudprocessen nås via inspektorn (--inspect på en ledig port,
-// bara i testet). Falk testas UTAN riktigt AI-anrop: dels anropas verktyget direkt, dels byts chattsvaret ut i
+// bara i testet). Krypto testas UTAN riktigt AI-anrop: dels anropas verktyget direkt, dels byts chattsvaret ut i
 // huvudprocessen mot ett färdigt svar med taggar – resten (panelen, taggarna, rutan som frågar) är det riktiga.
 const fs = require('fs');
 const os = require('os');
@@ -339,120 +339,120 @@ const CSS1 = [{ id: 'test1', mal: 'example.com', under: true, css: 'body { outli
       await H.sov(500);
     } finally { srv.close(); }
 
-    /* ───────── Falk ändrar inställningar (verktyget direkt, utan AI) ───────── */
+    /* ───────── Krypto ändrar inställningar (verktyget direkt, utan AI) ───────── */
     const gor = (a, svar = true) => m.kor(`(async () => { const fragor = [], med = [];
       const r = await __T.F.gor({ win: __T.fonster() }, ${JSON.stringify(a)}, { bekrafta: async (m, d) => { fragor.push({ m, d }); return ${!!svar}; }, meddela: (d) => med.push(d) });
       return JSON.stringify({ r, fragor, med }); })()`).then(JSON.parse);
     await A(`A.aterstall()`);
     const lista = await m.kor(`JSON.stringify(__T.F.lista())`).then(JSON.parse);
     const rad = (k) => lista.find((x) => x.nyckel === k) || {};
-    res.ok('Falk: listan läses ur registret', rad('flikar.lage').val === 'upptill | vertikal | dolda' && rad('tema.accent').val === 'färg (#rrggbb)' && rad('tema.accent').nu === '#ff4b1f', lista.slice(0, 4));
-    res.ok('Falk: listan har områdenas egna val', rad('tema.typsnitt').val === 'system | klassisk | tydlig | serif | mono' && rad('flikar.sova').val === '0 | 15 | 30 | 60 | 120' && rad('flikar.vertikalBredd').val === 'tal 170–420', [rad('tema.typsnitt'), rad('flikar.sova'), rad('flikar.vertikalBredd')]);
-    res.ok('Falk: egen CSS "frågar först", arbetsytorna och sajterna ändras i Inställningar', rad('avancerat.css').fraga === true && rad('avancerat.css').nu === '(tomt)' && rad('arbetsytor.lista').val === 'ändras i Inställningar' && rad('sajt.<namn>').val === 'ändras i Inställningar' && rad('verktyg.knappar').val === 'ändras i Inställningar');
-    res.ok('Falk: listan hålls kort (kortkommandona i en rad)', lista.length < 70 && !!rad('kortkommandon.…').nyckel && !lista.some((x) => /^kortkommandon\.[a-z]/.test(x.nyckel)), lista.length);
+    res.ok('Krypto: listan läses ur registret', rad('flikar.lage').val === 'upptill | vertikal | dolda' && rad('tema.accent').val === 'färg (#rrggbb)' && rad('tema.accent').nu === '#c2643f', lista.slice(0, 4));
+    res.ok('Krypto: listan har områdenas egna val', rad('tema.typsnitt').val === 'system | klassisk | tydlig | serif | mono' && rad('flikar.sova').val === '0 | 15 | 30 | 60 | 120' && rad('flikar.vertikalBredd').val === 'tal 170–420', [rad('tema.typsnitt'), rad('flikar.sova'), rad('flikar.vertikalBredd')]);
+    res.ok('Krypto: egen CSS "frågar först", arbetsytorna och sajterna ändras i Inställningar', rad('avancerat.css').fraga === true && rad('avancerat.css').nu === '(tomt)' && rad('arbetsytor.lista').val === 'ändras i Inställningar' && rad('sajt.<namn>').val === 'ändras i Inställningar' && rad('verktyg.knappar').val === 'ändras i Inställningar');
+    res.ok('Krypto: listan hålls kort (kortkommandona i en rad)', lista.length < 70 && !!rad('kortkommandon.…').nyckel && !lista.some((x) => /^kortkommandon\.[a-z]/.test(x.nyckel)), lista.length);
 
     let r = await gor({ name: 'anpassa', value: 'flikar.lage|vertikala' });
-    res.ok('Falk: "gör flikarna vertikala"', r.r.ok && (await A(`A.hamta('flikar.lage')`)) === 'vertikal' && r.med[0].etiketter[0] === 'Flikarnas placering', r);
+    res.ok('Krypto: "gör flikarna vertikala"', r.r.ok && (await A(`A.hamta('flikar.lage')`)) === 'vertikal' && r.med[0].etiketter[0] === 'Flikarnas placering', r);
     r = await gor({ name: 'anpassa', value: 'tema.accent|mörkgrön' });
-    res.ok('Falk: "mörkgrön accentfärg"', r.r.ok && (await A(`A.hamta('tema.accent')`)) === '#1f6b3a', r.r);
+    res.ok('Krypto: "mörkgrön accentfärg"', r.r.ok && (await A(`A.hamta('tema.accent')`)) === '#1f6b3a', r.r);
     r = await gor({ name: 'anpassa', value: 'tema.accent|#1F6B3A' });
-    res.ok('Falk: samma värde igen = redan inställt', r.r.ok && r.r.redan === true, r.r);
+    res.ok('Krypto: samma värde igen = redan inställt', r.r.ok && r.r.redan === true, r.r);
     r = await gor({ name: 'anpassa', value: 'tema.densitet|kompaktare' });
-    res.ok('Falk: "kompaktare"', r.r.ok && (await A(`A.hamta('tema.densitet')`)) === 'kompakt', r.r);
+    res.ok('Krypto: "kompaktare"', r.r.ok && (await A(`A.hamta('tema.densitet')`)) === 'kompakt', r.r);
     r = await gor({ name: 'anpassa', value: 'Tema.Läge = mörkt' });
-    res.ok('Falk: "mörkt läge" (stavning med å/ä/ö och versaler)', r.r.ok && (await A(`A.hamta('tema.lage')`)) === 'morkt', r.r);
+    res.ok('Krypto: "mörkt läge" (stavning med å/ä/ö och versaler)', r.r.ok && (await A(`A.hamta('tema.lage')`)) === 'morkt', r.r);
     r = await gor({ name: 'anpassa', value: 'verktyg.knappar|bakat, ladda' });
-    res.ok('Falk: verktygsfältets knappar (ett objekt) ändras bara i Inställningar', !r.r.ok && /Inställningar/.test(r.r.fel) && (await A(`JSON.stringify(A.hamta('verktyg.knappar'))`)) === 'null', r.r);
+    res.ok('Krypto: verktygsfältets knappar (ett objekt) ändras bara i Inställningar', !r.r.ok && /Inställningar/.test(r.r.fel) && (await A(`JSON.stringify(A.hamta('verktyg.knappar'))`)) === 'null', r.r);
     r = await gor({ name: 'anpassa', value: 'arbetsytor.vaxlare|av' });
-    res.ok('Falk: på/av', r.r.ok && (await A(`A.hamta('arbetsytor.vaxlare')`)) === false, r.r);
+    res.ok('Krypto: på/av', r.r.ok && (await A(`A.hamta('arbetsytor.vaxlare')`)) === false, r.r);
     r = await gor({ name: 'anpassa', value: 'tema.blinkande|ja' });
-    res.ok('Falk: okänd nyckel nekas', !r.r.ok && /finns inte/.test(r.r.fel), r.r);
+    res.ok('Krypto: okänd nyckel nekas', !r.r.ok && /finns inte/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'tema.typsnitt|Comic Sans' });
-    res.ok('Falk: bara områdets egna värden (typsnitt)', !r.r.ok && /Tillåtna värden: system, klassisk, tydlig, serif, mono/.test(r.r.fel) && (await A(`A.hamta('tema.typsnitt')`)) === 'system', r.r);
+    res.ok('Krypto: bara områdets egna värden (typsnitt)', !r.r.ok && /Tillåtna värden: system, klassisk, tydlig, serif, mono/.test(r.r.fel) && (await A(`A.hamta('tema.typsnitt')`)) === 'system', r.r);
     r = await gor({ name: 'anpassa', value: 'tema.typsnitt|Serif' });
-    res.ok('Falk: "serif" går', r.r.ok && (await A(`A.hamta('tema.typsnitt')`)) === 'serif', r.r);
+    res.ok('Krypto: "serif" går', r.r.ok && (await A(`A.hamta('tema.typsnitt')`)) === 'serif', r.r);
     r = await gor({ name: 'anpassa', value: 'flikar.sova|1 timme' });
-    res.ok('Falk: sovande flikar "1 timme" → 60', r.r.ok && (await A(`A.hamta('flikar.sova')`)) === 60, r.r);
+    res.ok('Krypto: sovande flikar "1 timme" → 60', r.r.ok && (await A(`A.hamta('flikar.sova')`)) === 60, r.r);
     r = await gor({ name: 'anpassa', value: 'flikar.sova|45' });
-    res.ok('Falk: sovande flikar 45 nekas', !r.r.ok && /Tillåtna värden: 0, 15, 30, 60, 120/.test(r.r.fel), r.r);
+    res.ok('Krypto: sovande flikar 45 nekas', !r.r.ok && /Tillåtna värden: 0, 15, 30, 60, 120/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'flikar.vertikalBredd|1000 px' });
-    res.ok('Falk: panelens bredd utanför intervallet nekas', !r.r.ok && /från 170 till 420/.test(r.r.fel), r.r);
+    res.ok('Krypto: panelens bredd utanför intervallet nekas', !r.r.ok && /från 170 till 420/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'flikar.vertikalBredd|300 px' });
-    res.ok('Falk: panelens bredd 300', r.r.ok && (await A(`A.hamta('flikar.vertikalBredd')`)) === 300, r.r);
+    res.ok('Krypto: panelens bredd 300', r.r.ok && (await A(`A.hamta('flikar.vertikalBredd')`)) === 300, r.r);
     r = await gor({ name: 'anpassa', value: 'tema.lage|lila' });
-    res.ok('Falk: fel värde nekas med tillåtna värden', !r.r.ok && /Tillåtna värden: ljust, morkt, system/.test(r.r.fel), r.r);
+    res.ok('Krypto: fel värde nekas med tillåtna värden', !r.r.ok && /Tillåtna värden: ljust, morkt, system/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'tema.accent|blåaktig' });
-    res.ok('Falk: okänd färg nekas', !r.r.ok && /hex/.test(r.r.fel), r.r);
+    res.ok('Krypto: okänd färg nekas', !r.r.ok && /hex/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'arbetsytor.lista|Skola' });
-    res.ok('Falk: arbetsytornas lista ändras inte av Falk', !r.r.ok && /Inställningar/.test(r.r.fel), r.r);
+    res.ok('Krypto: arbetsytornas lista ändras inte av Krypto', !r.r.ok && /Inställningar/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'tema.densitet|standard' });
-    res.ok('Falk: "standard" återställer en inställning', r.r.ok && (await A(`A.hamta('tema.densitet')`)) === 'normal', r.r);
+    res.ok('Krypto: "standard" återställer en inställning', r.r.ok && (await A(`A.hamta('tema.densitet')`)) === 'normal', r.r);
     r = await gor({ name: 'formatera_disken', value: 'ja' });
-    res.ok('Falk: okänd handling nekas', !r.r.ok, r.r);
+    res.ok('Krypto: okänd handling nekas', !r.r.ok, r.r);
 
-    // "ångra det": ett Falk-svar ångras på en gång, inget annat
+    // "ångra det": ett Krypto-svar ångras på en gång, inget annat
     await A(`A.satt('tema.lage', 'ljust', { etikett: 'Ljust eller mörkt' }) && 1`);
-    await H.sov(3200);   // ett nytt svar från Falk
+    await H.sov(3200);   // ett nytt svar från Krypto
     await gor({ name: 'anpassa', value: 'tema.accent|orange' });
     await gor({ name: 'anpassa', value: 'flikar.lage|dolda' });
     r = await gor({ name: 'anpassa_angra' });
     const efterF = await A(`[A.hamta('tema.accent'), A.hamta('flikar.lage'), A.hamta('tema.lage')].join('|')`);
-    res.ok('Falk: "ångra det" ångrar hela svaret', r.r.ok && r.r.antal === 2 && efterF === '#1f6b3a|vertikal|ljust' && r.med[0].angrat === true, { r: r.r, efterF });
+    res.ok('Krypto: "ångra det" ångrar hela svaret', r.r.ok && r.r.antal === 2 && efterF === '#1f6b3a|vertikal|ljust' && r.med[0].angrat === true, { r: r.r, efterF });
 
     // Egen CSS för en sajt: "sajt: css", bara efter "Tillåt" i en ruta – med sajten, CSS:en och varningen i rutan
     r = await gor({ name: 'anpassa', value: 'avancerat.css|body{background:red}' }, true);
-    res.ok('Falk: egen CSS utan sajt nekas (ingen ruta)', !r.r.ok && /sajten/.test(r.r.fel) && r.fragor.length === 0 && (await css()) === '[]', r);
+    res.ok('Krypto: egen CSS utan sajt nekas (ingen ruta)', !r.r.ok && /sajten/.test(r.r.fel) && r.fragor.length === 0 && (await css()) === '[]', r);
     r = await gor({ name: 'anpassa', value: 'avancerat.css|example.com: body{background:red}' }, false);
-    res.ok('Falk: egen CSS frågar först – Avbryt stoppar', !r.r.ok && r.r.stoppad && r.fragor.length === 1 && (await css()) === '[]', r);
-    res.ok('Falk: rutan visar sajten, CSS:en och varnar', /Egen CSS/.test(r.fragor[0].m) && /example\.com/.test(r.fragor[0].d) && /body\{background:red\}/.test(r.fragor[0].d) && /webbsida/.test(r.fragor[0].d), r.fragor);
+    res.ok('Krypto: egen CSS frågar först – Avbryt stoppar', !r.r.ok && r.r.stoppad && r.fragor.length === 1 && (await css()) === '[]', r);
+    res.ok('Krypto: rutan visar sajten, CSS:en och varnar', /Egen CSS/.test(r.fragor[0].m) && /example\.com/.test(r.fragor[0].d) && /body\{background:red\}/.test(r.fragor[0].d) && /webbsida/.test(r.fragor[0].d), r.fragor);
     r = await gor({ name: 'anpassa', value: 'avancerat.css|https://www.Example.com/sida: body{background:red}' }, true);
     const regel = JSON.parse(await css())[0] || {};
-    res.ok('Falk: egen CSS efter Tillåt, i områdets format', r.r.ok && JSON.parse(await css()).length === 1 && regel.mal === 'example.com' && regel.css === 'body{background:red}' && regel.pa === true && regel.under === true && typeof regel.id === 'string' && regel.id.length > 4, { r: r.r, regel });
+    res.ok('Krypto: egen CSS efter Tillåt, i områdets format', r.r.ok && JSON.parse(await css()).length === 1 && regel.mal === 'example.com' && regel.css === 'body{background:red}' && regel.pa === true && regel.under === true && typeof regel.id === 'string' && regel.id.length > 4, { r: r.r, regel });
     r = await gor({ name: 'anpassa', value: 'avancerat.css|example.com: body{background:blue}' }, true);
-    res.ok('Falk: samma sajt igen byter CSS:en (ingen ny regel)', r.r.ok && JSON.parse(await css()).length === 1 && JSON.parse(await css())[0].css === 'body{background:blue}' && JSON.parse(await css())[0].id === regel.id, await css());
+    res.ok('Krypto: samma sajt igen byter CSS:en (ingen ny regel)', r.r.ok && JSON.parse(await css()).length === 1 && JSON.parse(await css())[0].css === 'body{background:blue}' && JSON.parse(await css())[0].id === regel.id, await css());
     const listan2 = await m.kor(`JSON.stringify(__T.F.lista())`);
-    res.ok('Falk: CSS-innehållet skickas aldrig till AI:n', JSON.parse(listan2).find((x) => x.nyckel === 'avancerat.css').nu === '(1 st)' && !/background|example\.com/.test(listan2), JSON.parse(listan2).find((x) => x.nyckel === 'avancerat.css'));
+    res.ok('Krypto: CSS-innehållet skickas aldrig till AI:n', JSON.parse(listan2).find((x) => x.nyckel === 'avancerat.css').nu === '(1 st)' && !/background|example\.com/.test(listan2), JSON.parse(listan2).find((x) => x.nyckel === 'avancerat.css'));
     r = await gor({ name: 'anpassa_angra' }, false);
-    res.ok('Falk: ångra egen CSS frågar också först', !r.r.ok && r.r.stoppad && /background:blue/.test(await css()), r.r);
+    res.ok('Krypto: ångra egen CSS frågar också först', !r.r.ok && r.r.stoppad && /background:blue/.test(await css()), r.r);
     r = await gor({ name: 'anpassa_aterstall', value: 'avancerat' }, false);
-    res.ok('Falk: återställa egen kod frågar först', !r.r.ok && r.r.stoppad && r.fragor.length === 1, r);
+    res.ok('Krypto: återställa egen kod frågar först', !r.r.ok && r.r.stoppad && r.fragor.length === 1, r);
     r = await gor({ name: 'anpassa', value: 'avancerat.css|annan.se:' }, true);
-    res.ok('Falk: ta bort CSS som inte finns', !r.r.ok && /ingen egen CSS för annan\.se/.test(r.r.fel), r.r);
+    res.ok('Krypto: ta bort CSS som inte finns', !r.r.ok && /ingen egen CSS för annan\.se/.test(r.r.fel), r.r);
     r = await gor({ name: 'anpassa', value: 'avancerat.skript|alert(1)' }, true);
-    res.ok('Falk: användarskript ändras aldrig av Falk', !r.r.ok && r.fragor.length === 0 && /Inställningar/.test(r.r.fel) && (await A(`JSON.stringify(A.hamta('avancerat.skript'))`)) === '[]', r);
+    res.ok('Krypto: användarskript ändras aldrig av Krypto', !r.r.ok && r.fragor.length === 0 && /Inställningar/.test(r.r.fel) && (await A(`JSON.stringify(A.hamta('avancerat.skript'))`)) === '[]', r);
     r = await gor({ name: 'anpassa', value: 'sajt.exempel.se|{"js":false}' }, true);
-    res.ok('Falk: per-sajt-inställningar ändras i Inställningar', !r.r.ok && r.fragor.length === 0 && /Inställningar/.test(r.r.fel), r.r);
+    res.ok('Krypto: per-sajt-inställningar ändras i Inställningar', !r.r.ok && r.fragor.length === 0 && /Inställningar/.test(r.r.fel), r.r);
     const spNu = (await A(`A.hamta('sidopanel.visa')`)) === true, spNytt = spNu ? 'av' : 'på';   // tvärtom mot nu (standard: av tills första appen)
     r = await gor({ name: 'anpassa', value: 'sidopanel.visa|' + spNytt }, false);
-    res.ok('Falk: barnlåst på/av (sidopanelen) frågar först', !r.r.ok && r.r.stoppad && r.fragor.length === 1 && new RegExp('Nytt värde: ' + spNytt).test(r.fragor[0].d) && (await A(`A.hamta('sidopanel.visa')`)) === spNu, r);
+    res.ok('Krypto: barnlåst på/av (sidopanelen) frågar först', !r.r.ok && r.r.stoppad && r.fragor.length === 1 && new RegExp('Nytt värde: ' + spNytt).test(r.fragor[0].d) && (await A(`A.hamta('sidopanel.visa')`)) === spNu, r);
 
     // "återställ utseendet" (tema) – frågar inte; "återställ allt" frågar
     r = await gor({ name: 'anpassa_aterstall', value: 'utseendet' });
-    res.ok('Falk: "återställ utseendet" → tema', r.r.ok && r.r.vad === 'tema' && r.fragor.length === 0 && (await A(`A.hamta('tema.accent') + A.hamta('tema.lage')`)) === '#ff4b1f' + (await std('tema.lage')) && (await A(`A.hamta('flikar.lage')`)) === 'vertikal', r);
+    res.ok('Krypto: "återställ utseendet" → tema', r.r.ok && r.r.vad === 'tema' && r.fragor.length === 0 && (await A(`A.hamta('tema.accent') + A.hamta('tema.lage')`)) === '#c2643f' + (await std('tema.lage')) && (await A(`A.hamta('flikar.lage')`)) === 'vertikal', r);
     r = await gor({ name: 'anpassa_aterstall', value: 'allt' }, false);
-    res.ok('Falk: "återställ allt" frågar först', !r.r.ok && r.r.stoppad && (await A(`A.hamta('flikar.lage')`)) === 'vertikal', r.r);
+    res.ok('Krypto: "återställ allt" frågar först', !r.r.ok && r.r.stoppad && (await A(`A.hamta('flikar.lage')`)) === 'vertikal', r.r);
 
     // Barnläge: barnlåst går inte (och frågar inte ens), utseende går
     await s.kor(`window.view.barnRegler({ last: false, blocklist: [], allows: [] }); 1`);
     await H.sov(400);
     const cssFore = await css();
     r = await gor({ name: 'anpassa', value: 'avancerat.css|alla sajter: *{display:none}' });
-    res.ok('Falk i barnläge: egen CSS låst', !r.r.ok && r.r.last === true && r.fragor.length === 0 && (await css()) === cssFore, r);
+    res.ok('Krypto i barnläge: egen CSS låst', !r.r.ok && r.r.last === true && r.fragor.length === 0 && (await css()) === cssFore, r);
     r = await gor({ name: 'anpassa', value: 'sidopanel.visa|' + spNytt });
-    res.ok('Falk i barnläge: sidopanelen låst (frågar inte ens)', !r.r.ok && r.r.last === true && r.fragor.length === 0, r);
+    res.ok('Krypto i barnläge: sidopanelen låst (frågar inte ens)', !r.r.ok && r.r.last === true && r.fragor.length === 0, r);
     r = await gor({ name: 'anpassa', value: 'tema.accent|blå' });
-    res.ok('Falk i barnläge: färg går bra', r.r.ok && (await A(`A.hamta('tema.accent')`)) === '#1d6fd8', r.r);
-    res.ok('Falk i barnläge: listan säger "låst"', (await m.kor(`__T.F.lista().find((x) => x.nyckel === 'avancerat.css').last`)) === true);
+    res.ok('Krypto i barnläge: färg går bra', r.r.ok && (await A(`A.hamta('tema.accent')`)) === '#1d6fd8', r.r);
+    res.ok('Krypto i barnläge: listan säger "låst"', (await m.kor(`__T.F.lista().find((x) => x.nyckel === 'avancerat.css').last`)) === true);
     await s.kor(`window.view.barnRegler(null); 1`);
     await H.sov(300);
 
-    // Skalet visar en toast när Falk ändrar (verktyget med vanlig meddela)
+    // Skalet visar en toast när Krypto ändrar (verktyget med vanlig meddela)
     await vantaToastBort(s);
     await m.kor(`__T.F.gor({ win: __T.fonster() }, { name: 'anpassa', value: 'tema.densitet|luftig' }, { bekrafta: async () => true }).then(() => 1)`);
     await H.sov(500);
-    res.ok('toast när Falk ändrar', (await toast(s)) === 'Ändrat: Densitet · Ångra', await toast(s));
+    res.ok('toast när Krypto ändrar', (await toast(s)) === 'Ändrat: Densitet · Ångra', await toast(s));
 
-    /* ───────── Hela vägen via Falk-panelen (svaret byts ut, ingen AI) ───────── */
+    /* ───────── Hela vägen via Krypto-panelen (svaret byts ut, ingen AI) ───────── */
     await m.kor(`(() => { const h = __T.el.ipcMain._invokeHandlers; __T.fragade = [];
       __T.svar = []; __T.skickat = [];
       h.set('krypto:samtycke', async () => true);
@@ -461,14 +461,14 @@ const CSS1 = [{ id: 'test1', mal: 'example.com', under: true, css: 'body { outli
       return 1; })()`);
     await s.kor(`window.view.kryptoToggle(true, 'pro', null); 1`);
     const kt = await H.mal(app.port, (t) => t.url.includes('krypto.html'), 15000);
-    res.ok('Falk-panelen öppnas', !!kt);
+    res.ok('Krypto-panelen öppnas', !!kt);
     if (kt) {
       const k = await H.anslut(kt.webSocketDebuggerUrl);
       await k.skicka('Runtime.enable');
       await H.sov(1500);
       res.ok('panelen har verktyget, skalet har det inte', (await k.kor(`typeof window.FalkAnpassa === 'object' && typeof window.anpassaFalk === 'object'`)) && (await s.kor(`typeof window.anpassaFalk === 'undefined'`)));
       const fel = await m.kor(`(async () => { const wc = __T.fonster().webContents; return JSON.stringify(await __T.el.ipcMain._invokeHandlers.get('anpassa-falk:gor')({ sender: wc, senderFrame: wc.mainFrame }, { name: 'anpassa', value: 'tema.accent|röd' })); })()`).then(JSON.parse);
-      res.ok('huvudprocessen nekar andra än Falk-panelen', !fel.ok && /avsändare/.test(fel.fel), fel);
+      res.ok('huvudprocessen nekar andra än Krypto-panelen', !fel.ok && /avsändare/.test(fel.fel), fel);
       await A(`A.aterstall('tema.')`); await A(`A.satt('flikar.lage', 'upptill', { etikett: 'Flikarnas placering' }) && 1`);
       await m.kor(`(() => { __T.svar.push('Klart! Flikarna ligger nu på sidan och accentfärgen är mörkgrön. Det går att ångra. [[gör:anpassa=flikar.lage|vertikal]] [[gör:anpassa=tema.accent|#1f6b3a]]'); return 1; })()`);
       await vantaToastBort(s);
@@ -480,15 +480,15 @@ const CSS1 = [{ id: 'test1', mal: 'example.com', under: true, css: 'body { outli
       const svarText = await k.kor(`String((history.filter((h) => h.role === 'assistant').slice(-1)[0] || {}).content || '')`);
       res.ok('panelen: taggarna syns inte i svaret', !/\[\[gör/.test(svarText) && /Klart! Flikarna ligger nu på sidan/.test(svarText), svarText);
       const prompt = await m.kor(`(() => { const ms = __T.skickat[0] || []; return String((ms[0] || {}).content || ''); })()`);
-      res.ok('Falks instruktioner: exempel och listan ANPASSA', /gör flikarna vertikala/.test(prompt) && /\[\[gör:anpassa=tema\.accent\|#1f6b3a\]\]/.test(prompt) && /ANPASSA \(det du kan ändra/.test(prompt) && /flikar\.lage · Flikarnas placering · nu upptill · upptill \| vertikal \| dolda/.test(prompt) && !/body\{background/.test(prompt), prompt.slice(-600));
-      res.ok('skalet: toast för Falks ändringar', /^Ändrat: (Flikarnas placering, Accentfärg|Accentfärg, Flikarnas placering) · Ångra$/.test(await toast(s)), await toast(s));
+      res.ok('Kryptos instruktioner: exempel och listan ANPASSA', /gör flikarna vertikala/.test(prompt) && /\[\[gör:anpassa=tema\.accent\|#1f6b3a\]\]/.test(prompt) && /ANPASSA \(det du kan ändra/.test(prompt) && /flikar\.lage · Flikarnas placering · nu upptill · upptill \| vertikal \| dolda/.test(prompt) && !/body\{background/.test(prompt), prompt.slice(-600));
+      res.ok('skalet: toast för Kryptos ändringar', /^Ändrat: (Flikarnas placering, Accentfärg|Accentfärg, Flikarnas placering) · Ångra$/.test(await toast(s)), await toast(s));
       await bild(s, 'angra-6-falk-toast.png');
       await bild(k, 'falk-1-panelen.png');
       // "ångra det"
       await m.kor(`(() => { __T.svar.push('Ångrat. [[gör:anpassa_angra]]'); return 1; })()`);
       await k.kor(`inp.value = 'ångra det'; send(); 1`);
       await H.sov(2500);
-      res.ok('panelen: "ångra det" ångrar båda', (await A(`A.hamta('flikar.lage') + '|' + A.hamta('tema.accent')`)) === 'upptill|#ff4b1f');
+      res.ok('panelen: "ångra det" ångrar båda', (await A(`A.hamta('flikar.lage') + '|' + A.hamta('tema.accent')`)) === 'upptill|#c2643f');
       // Egen CSS via panelen: rutan kommer (Avbryt), inget ändras
       const cssFore2 = await css();
       await m.kor(`(() => { __T.svar.push('Jag lägger in CSS:en. [[gör:anpassa=avancerat.css|example.com: body{filter:invert(1)}]]'); return 1; })()`);

@@ -21,7 +21,7 @@ async function brannSakringar(context) {
   const namn = context.packager.appInfo.productFilename;
   const plat = context.electronPlatformName;
   const exe = plat === 'darwin' ? path.join(context.appOutDir, namn + '.app')
-    : plat === 'win32' ? path.join(context.appOutDir, namn + '.exe')
+    : plat === 'win32' ? path.join(context.appOutDir, context.packager.executableName + '.exe')   // win.executableName (AdRaze.exe), inte produktnamnet
     : path.join(context.appOutDir, context.packager.executableName);
   await flipFuses(exe, {
     version: FuseVersion.V1,
@@ -46,7 +46,7 @@ function startskript(context) {
   fs.renameSync(bin, bin + '.bin');
   fs.writeFileSync(bin, [
     '#!/bin/sh',
-    '# AdRaze: castlabs-Electron kraschar om CHROME_DESKTOP ärvs från en annan Electron-app (se build/afterPack.js)',
+    '# Säkerkoll: castlabs-Electron kraschar om CHROME_DESKTOP ärvs från en annan Electron-app (se build/afterPack.js)',
     'unset CHROME_DESKTOP',
     `exec "$(dirname "$(readlink -f "$0")")/${namn}.bin" "$@"`,
     '',

@@ -170,8 +170,8 @@
     genvagar: { namn: 'Genvägar', beskr: 'Dina toppsajter, ett klick bort.', ikon: IK.rutor, s: 'bred', naken: true, bygg: byggGenvagar },
     stangda: { namn: 'Senast stängda', beskr: 'Flikar du nyss stängt. Öppna dem igen.', ikon: IK.historik, s: 'liten', bygg: byggStangda },
     anteckning: { namn: 'Anteckning', beskr: 'En lapp som sparas på den här datorn.', ikon: IK.lapp, s: 'liten', bygg: byggAnteckning },
-    blockerat: { namn: 'Blockerat', beskr: 'Annonser och spårare som AdRaze stoppat.', ikon: IK.skold, s: 'liten', bygg: byggBlockerat },
-    falk: { namn: 'Fråga Falk', beskr: 'Skriv en fråga till Falk, AdRazes AI-assistent.', ikon: IK.falk, s: 'liten', bygg: byggFalk },
+    blockerat: { namn: 'Blockerat', beskr: 'Annonser och spårare som Säkerkoll stoppat.', ikon: IK.skold, s: 'liten', bygg: byggBlockerat },
+    falk: { namn: 'Fråga Krypto', beskr: 'Skriv en fråga till Krypto, Säkerkolls AI-assistent.', ikon: IK.falk, s: 'liten', bygg: byggFalk },
     ordsprak: { namn: 'Dagens ordspråk', beskr: 'Ett nytt svenskt ordspråk varje dag.', ikon: IK.citat, s: 'liten', bygg: byggOrdsprak },
   };
 
@@ -397,7 +397,7 @@
   function byggBlockerat(kropp) {
     const idag = h('div', { class: 'anp-blk-n anp-blk-idag' }), totalt = h('div', { class: 'anp-blk-n' }), extra = h('div', { class: 'anp-blk-extra' });
     kropp.append(
-      h('div', { class: 'anp-w-rubrik' }, h('img', { src: 'adraze-mark.png', alt: '', class: 'anp-blk-mark' }), 'Stoppat av AdRaze'),
+      h('div', { class: 'anp-w-rubrik' }, h('img', { src: 'adraze-mark.png', alt: '', class: 'anp-blk-mark' }), 'Stoppat av Säkerkoll'),
       h('div', { class: 'anp-blk-rad' }, h('div', null, idag, h('div', { class: 'anp-blk-l', text: tx('idag') })), h('div', null, totalt, h('div', { class: 'anp-blk-l', text: tx('totalt') }))),
       h('div', { class: 'anp-blk-under' }, h('span', { text: 'annonser och spårare' }), extra));
     function rita() {
@@ -411,23 +411,23 @@
     return { visas: rita, traff: rita };
   }
 
-  // Fråga Falk: öppnar Falk-panelen som vanligt (kräver inloggning) och skickar frågan dit
+  // Fråga Krypto: öppnar Krypto-panelen som vanligt (kräver inloggning) och skickar frågan dit
   function byggFalk(kropp) {
-    const inp = h('input', { class: 'anp-falt', type: 'text', maxlength: 500, placeholder: 'Fråga om en länk, ett mejl …', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Fråga till Falk' });
+    const inp = h('input', { class: 'anp-falt', type: 'text', maxlength: 500, placeholder: 'Fråga om en länk, ett mejl …', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Fråga till Krypto' });
     const notis = h('div', { class: 'anp-falk-notis', role: 'status' });
     const form = h('form', { class: 'anp-falk-form', onsubmit: (e) => { e.preventDefault(); fraga(inp.value); } },
-      inp, h('button', { type: 'submit', class: 'anp-falk-skicka', title: 'Fråga Falk', 'aria-label': 'Fråga Falk' }, ikon(IK.pil)));
+      inp, h('button', { type: 'submit', class: 'anp-falk-skicka', title: 'Fråga Krypto', 'aria-label': 'Fråga Krypto' }, ikon(IK.pil)));
     kropp.append(
       h('div', { class: 'anp-falk-topp' }, h('img', { src: 'krypto-owl.png', alt: '', class: 'anp-falk-bild' }),
-        h('div', null, h('b', { text: 'Fråga Falk' }), h('span', { text: 'AdRazes AI-assistent' }))),
-      form, h('div', { class: 'anp-falk-forslag' }, FALK_FORSLAG.map((f) => h('button', { type: 'button', text: tx(f), onclick: () => fraga(tx(f)) }))), notis);   // frågan går till Falk på ditt språk
+        h('div', null, h('b', { text: 'Fråga Krypto' }), h('span', { text: 'Säkerkolls AI-assistent' }))),
+      form, h('div', { class: 'anp-falk-forslag' }, FALK_FORSLAG.map((f) => h('button', { type: 'button', text: tx(f), onclick: () => fraga(tx(f)) }))), notis);   // frågan går till Krypto på ditt språk
     function fraga(q) {
       q = String(q || '').trim().slice(0, 500);
       if (!q) { inp.focus(); return; }
       const k = skal.konto();
-      // Utloggad: skalet öppnar inloggningen (och Falk efteråt). Utan Pro: Falk visar Pro-rutan. Frågan ligger kvar.
+      // Utloggad: skalet öppnar inloggningen (och Krypto efteråt). Utan Pro: Krypto visar Pro-rutan. Frågan ligger kvar.
       if (!k) { inp.value = q; notis.textContent = 'Logga in först. Frågan ligger kvar här.'; skal.falk(true); return; }
-      if (!k.pro) { inp.value = q; notis.textContent = 'Falk ingår i AdRaze Pro.'; skal.falk(true); return; }
+      if (!k.pro) { inp.value = q; notis.textContent = 'Krypto ingår i Säkerkoll Pro.'; skal.falk(true); return; }
       notis.textContent = '';
       if (!skal.falk(true)) return;
       try { window.view.kryptoPrefill(q); } catch {}   // huvudprocessen väntar tills panelen laddat klart
@@ -460,7 +460,7 @@
   const sokfalt = document.getElementById('nt-search');
   const sokRuta = sokfalt ? sokfalt.parentElement : null;
   if (sokRuta) sokRuta.classList.add('anp-st-sok');
-  const logga = h('div', { id: 'anp-st-logga', 'aria-hidden': 'true' }, h('img', { src: 'adraze-mark.png', alt: '' }), h('span', { text: 'AdRaze' }));
+  const logga = h('div', { id: 'anp-st-logga', 'aria-hidden': 'true' }, h('img', { src: 'adraze-mark.png', alt: '' }), h('span', { text: 'Säkerkoll' }));
   inre.insertBefore(logga, sokRuta || null);
   const grid = h('div', { id: 'anp-st-grid', role: 'list', 'aria-label': 'Widgetar', 'data-tom': 'Inga widgetar än. Lägg till från listan.' });   // data-tom: texten när rutnätet är tomt (CSS ::before, översätts av i18n.js)
   const genvagarna = document.getElementById('shortcuts');
@@ -838,7 +838,7 @@
     sek.replaceChildren(
       h('h3', { class: 'set-h3', text: 'Startsidan' }),
       h('p', { class: 'set-lead', text: 'Det du ser när du öppnar en ny flik. Widgetarna lägger du till och flyttar direkt på startsidan.' }),
-      dim(setRad('Widgetar', 'Klocka, väder, anteckning, Fråga Falk och mer.',
+      dim(setRad('Widgetar', 'Klocka, väder, anteckning, Fråga Krypto och mer.',
         h('button', { type: 'button', class: 'set-btn flex-none', text: 'Anpassa startsidan', onclick: redigeraFranInstallningar }))),
       dim(setRad('Widgetarnas stil', 'Frostade släpper igenom bakgrunden. Solida är lättast att läsa.',
         setSeg('startsida.stil', [['frostad', 'Frostad'], ['solid', 'Solid']], stil(), 'Widgetarnas stil'))),
@@ -847,12 +847,12 @@
       h('div', { class: 'anp-st-delare' }),
       setRad('Tom startsida', 'Bara en tom sida: inget sökfält, ingen bild och inga widgetar.', brytare('tom', 'Tom startsida')),
       dim(setRad('Sökfält', 'Sökrutan mitt på startsidan.', brytare('sokfalt', 'Sökfält på startsidan'))),
-      dim(setRad('Logga', 'AdRazes logga ovanför sökrutan.', brytare('logga', 'Logga på startsidan'))),
+      dim(setRad('Logga', 'Säkerkolls logga ovanför sökrutan.', brytare('logga', 'Logga på startsidan'))),
       dim(setRad('Klocka och hälsning', 'Den stora klockan och hälsningen överst.', brytare('halsning', 'Klocka och hälsning'))),
       dim(setRad('Bakgrundsbild', 'Av ger en lugn bakgrund i en färg som följer temat.',
         h('button', { type: 'button', class: 'pill flex-none', text: 'Byt bild', onclick: () => { const b = document.getElementById('settings-bg-btn'); if (b) b.click(); } }),
         brytare('bakgrund', 'Bakgrundsbild på startsidan'))),
-      dim(setRad('Statistik längst ned', 'Hur mycket reklam AdRaze har stoppat.', brytare('statistik', 'Statistik längst ned'))),
+      dim(setRad('Statistik längst ned', 'Hur mycket reklam Säkerkoll har stoppat.', brytare('statistik', 'Statistik längst ned'))),
       h('div', { class: 'anp-st-delare' }),
       setRad('Återställ startsidan', 'Widgetar och val som från början. Anteckningen och orten finns kvar.',
         h('button', { type: 'button', class: 'btn-ghost flex-none', text: 'Återställ', onclick: () => { Promise.resolve(A.aterstall('startsida.')).catch(() => {}); } })));

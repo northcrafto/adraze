@@ -1,7 +1,7 @@
-/* AdRaze-chatten: vänner, DM och grupper med änd-till-änd-kryptering.
+/* Säkerkoll-chatten: vänner, DM och grupper med änd-till-änd-kryptering.
  * Portad från Säkerkoll-communityn (samma krypto och samma format på meddelandena).
  * Sidan pratar aldrig direkt med nätet: allt går via window.chatt.api (huvudprocessen lägger på
- * AdRaze-kontots token). Privata nyckeln ligger i IndexedDB per chattprofil och lämnar aldrig datorn. */
+ * Säkerkoll-kontots token). Privata nyckeln ligger i IndexedDB per chattprofil och lämnar aldrig datorn. */
 'use strict';
 
 const $ = (id) => document.getElementById(id);
@@ -20,7 +20,7 @@ applyChatPrefs();
 // ===== Tema + panel =====
 function setTheme(th) { document.documentElement.dataset.theme = th === 'dark' ? 'dark' : 'light'; }
 try { setTheme(window.chatt.boot().theme); } catch {}
-// Accentfärgen från Anpassa (skalet räknar ut nyanserna; null = AdRazes orange)
+// Accentfärgen från Anpassa (skalet räknar ut nyanserna; null = Säkerkolls orange)
 function setAccent(a) {
   const r = document.documentElement.style;
   const ok = (v) => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
@@ -71,7 +71,7 @@ const dec = new TextDecoder();
 function b64(buf) { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s); }
 function fromB64(str) { const bin = atob(str); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
 async function sha256(str) { return new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(str))); }
-// Chatten låses upp av AdRaze-kontot: servern lämnar ut kontots hemlighet (bara till den inloggade),
+// Chatten låses upp av Säkerkoll-kontot: servern lämnar ut kontots hemlighet (bara till den inloggade),
 // ur den härleds nyckeln som låser den privata nyckeln och beviset (login_hash). Ingen kod att spara.
 async function kontoNyckel() {
   const r = await GET('/nyckel');
@@ -173,7 +173,7 @@ async function api(method, path, opts = {}) {
   if (status === 403 && j.error === 'suspended') { showSuspended(j.message); throw new ApiError(j.message || T('Chatten är avstängd för ditt konto.'), j, status); }
   if (status === 403 && j.error === 'no_profile' && state) { resetAll(); showView('create'); }
   let msg = j.message || (ERR[j.error] ? T(ERR[j.error]) : '');
-  if (!msg && typeof j.error === 'string' && /\s/.test(j.error)) msg = T(j.error);   // AdRaze-routerns fel är meningar
+  if (!msg && typeof j.error === 'string' && /\s/.test(j.error)) msg = T(j.error);   // Säkerkoll-routerns fel är meningar
   if (!msg) msg = status === 401 ? T('Logga in igen för att chatta.') : T('Något gick fel. Försök igen.');
   throw new ApiError(msg, j, status);
 }
@@ -295,7 +295,7 @@ async function start() {
 }
 $('btn-retry').addEventListener('click', start);
 
-// Lås upp med AdRaze-kontot. Profiler från tiden med hemlig kod får nya nycklar kopplade till kontot.
+// Lås upp med Säkerkoll-kontot. Profiler från tiden med hemlig kod får nya nycklar kopplade till kontot.
 async function unlockWithAccount(fromCode) {
   const k = await kontoNyckel();
   let priv;
@@ -430,7 +430,7 @@ async function refreshContacts() {
     if (!state) return;
     unreadContacts = 0;
     const cl = $('contacts-list'); cl.innerHTML = '';
-    if (!contactsCache.length) cl.innerHTML = '<div class="empty-hint" translate="yes">' + esc(BARN ? T('Din familj syns här när de har öppnat chatten i AdRaze.') : T('Inga vänner än. Lägg till någon med användarnamnet ovan.')) + '</div>';
+    if (!contactsCache.length) cl.innerHTML = '<div class="empty-hint" translate="yes">' + esc(BARN ? T('Din familj syns här när de har öppnat chatten i Säkerkoll.') : T('Inga vänner än. Lägg till någon med användarnamnet ovan.')) + '</div>';
     for (const c of contactsCache) {
       const isOpen = active && active.kind === 'contact' && active.id === c.id;
       const div = document.createElement('div'); div.className = 'contact' + (isOpen ? ' active' : '');
@@ -527,7 +527,7 @@ $('profile-bio-save').addEventListener('click', () => busy($('profile-bio-save')
     $('profile-bio-edit').hidden = true; bioEl.hidden = false; $('profile-bio-editbtn').hidden = false;
   } catch (e) { alertBox(e.message || T('Kunde inte spara.')); }
 }));
-// Egen profilbild (samma bild som AdRaze-kontot): 256×256 JPEG
+// Egen profilbild (samma bild som Säkerkoll-kontot): 256×256 JPEG
 $('cam-badge').addEventListener('click', () => $('avatar-input').click());
 $('profile-avatar').addEventListener('click', () => { if (!$('cam-badge').hidden) $('avatar-input').click(); });
 function loadImageFile(file) {
@@ -564,7 +564,7 @@ $('avatar-input').addEventListener('change', async () => {
 });
 
 // ===== Pratbubbla (färg + djur-skin, samma som Säkerkoll) =====
-const BUBBLE_COLORS = [null, '#ff4b1f', '#c76a4a', '#4e7a5e', '#2c5ea8', '#6b4fbb', '#c2508a', '#2a8f8a', '#b8862a', '#333333'];
+const BUBBLE_COLORS = [null, '#c2643f', '#c76a4a', '#4e7a5e', '#2c5ea8', '#6b4fbb', '#c2508a', '#2a8f8a', '#b8862a', '#333333'];
 function skSvg(vb, inner) { return '<svg viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' + inner + '</svg>'; }
 const SK_EYES_ROUND = '<circle fill="#fff" cx="37" cy="53" r="8.5"/><circle fill="#fff" cx="63" cy="53" r="8.5"/>' +
   '<circle fill="#1a1a1a" cx="35" cy="56" r="4.2"/><circle fill="#1a1a1a" cx="61" cy="56" r="4.2"/>' +
@@ -713,7 +713,7 @@ function renderBubblePicker() {
     sw.appendChild(btn);
   }
   const custom = document.createElement('label'); custom.className = 'bs-custom'; custom.title = T('Egen färg');
-  custom.innerHTML = '<input type="color" value="' + esc(cur.color || (cur.frame ? BUBBLE_SKINS[cur.frame].color : '#ff4b1f')) + '">';
+  custom.innerHTML = '<input type="color" value="' + esc(cur.color || (cur.frame ? BUBBLE_SKINS[cur.frame].color : '#c2643f')) + '">';
   custom.querySelector('input').addEventListener('change', (e) => saveBubble({ color: e.target.value, frame: cur.frame }));
   sw.appendChild(custom);
   $('bubble-sec').hidden = false;
@@ -1012,7 +1012,7 @@ function regroup() {
   if (typeof rxPlacera === 'function') rxPlacera();
 }
 
-// ===== Kontrollposter: {"sk":"txt","c":<text för äldre AdRaze>,"r"?:citat,"ax":{t:...}} =====
+// ===== Kontrollposter: {"sk":"txt","c":<text för äldre Säkerkoll>,"r"?:citat,"ax":{t:...}} =====
 // Äldre versioner visar bara c (och citatet), så en reaktion syns där som "Reagerade med 👍" under ett citat.
 // Nya versioner döljer posten och låter rätt del (reaktioner, samtal, skärmdelning) ta hand om den.
 const CTRL = {};                  // typ → (conv, m, ax, fran) => DOM-rad eller null
@@ -1714,7 +1714,7 @@ function openReport(ctx) {
     q.hidden = !q.childNodes.length;
   }
   $('rp-note').textContent = ctx.messageId
-    ? tf('Meddelandet ovan skickas till AdRazes granskare så vi kan bedöma det. Inget annat från chatten delas. {u} får inte veta att du rapporterat.', { u: ctx.username })
+    ? tf('Meddelandet ovan skickas till Säkerkolls granskare så vi kan bedöma det. Inget annat från chatten delas. {u} får inte veta att du rapporterat.', { u: ctx.username })
     : tf('Meddelandena är krypterade och vi läser dem inte. Rapportera gärna ett specifikt meddelande via menyn på det, så skickas just det till oss. {u} får inte veta att du rapporterat.', { u: ctx.username });
   $('rp-details').value = '';
   $('rp-block').checked = false;
@@ -1764,7 +1764,7 @@ $('rp-send').addEventListener('click', async () => {
   });
 });
 
-// ===== Länkar: bara http(s) blir klickbart, alltid via säkerhetsrutan, öppnas som ny flik i AdRaze =====
+// ===== Länkar: bara http(s) blir klickbart, alltid via säkerhetsrutan, öppnas som ny flik i Säkerkoll =====
 const LINK_RE = /\b(?:https?:\/\/|www\.)[^\s<>"'`]+/gi;
 function cleanLinkTail(u) {
   let tail = '';
@@ -1801,7 +1801,7 @@ const BRANDS = {
   google: ['google.com', 'google.se', 'youtube.com', 'goo.gl'], postnord: ['postnord.se', 'postnord.com'], skatteverket: ['skatteverket.se'],
   instagram: ['instagram.com'], facebook: ['facebook.com', 'fb.com', 'fb.me'], netflix: ['netflix.com'], spotify: ['spotify.com'],
   steam: ['steampowered.com', 'steamcommunity.com'], discord: ['discord.com', 'discord.gg'], tiktok: ['tiktok.com'], amazon: ['amazon.com', 'amazon.se'],
-  dhl: ['dhl.com', 'dhl.se'], blocket: ['blocket.se'], tradera: ['tradera.com'], adraze: ['adraze.app', 'adraze.com'],
+  dhl: ['dhl.com', 'dhl.se'], blocket: ['blocket.se'], tradera: ['tradera.com'], adraze: ['adraze.app', 'adraze.com'], sakerkoll: ['xn--skerkoll-0za.se', 'sakerkoll.se'],
 };
 function localLinkSigns(u) {
   const out = [], host = u.hostname.toLowerCase();
@@ -1862,10 +1862,10 @@ $('lk-open').addEventListener('click', async () => {
   window.open(href, '_blank', 'noopener,noreferrer');   // huvudprocessen öppnar den som ny flik
   closeLinkCheck();
 });
-// "Kolla grundligt": AdRazes länkkoll i en ny flik (djupskanning finns inte i chattens API än)
+// "Kolla grundligt": Säkerkolls länkkoll i en ny flik (djupskanning finns inte i chattens API än)
 $('lk-deep').addEventListener('click', () => {
   const href = lkCurrent; if (!href) return;
-  window.open('https://adraze.app/kolla?url=' + encodeURIComponent(href), '_blank', 'noopener,noreferrer');
+  window.open('https://xn--skerkoll-0za.se/url-koll?url=' + encodeURIComponent(href), '_blank', 'noopener,noreferrer');
   closeLinkCheck();
 });
 $('chat-body').addEventListener('click', (e) => {
@@ -2201,7 +2201,7 @@ function maybeNotify(n) {
   if (n <= 0) return;
   if (chatPref('sound')) playPling();
   if (panelVisible || !chatPref('notify') || !('Notification' in window) || Notification.permission !== 'granted') return;
-  try { new Notification('AdRaze', { body: n === 1 ? T('Du har ett nytt meddelande i chatten') : tf('Du har {n} nya meddelanden i chatten', { n }), tag: 'adraze-chatt', silent: true }); } catch {}
+  try { new Notification('Säkerkoll', { body: n === 1 ? T('Du har ett nytt meddelande i chatten') : tf('Du har {n} nya meddelanden i chatten', { n }), tag: 'adraze-chatt', silent: true }); } catch {}
 }
 // ===== Olästa: bara riktiga meddelanden =====
 // Servern räknar alla poster som olästa, men reaktioner och samtalens/skärmdelningens signaler är krypterade
@@ -2253,7 +2253,7 @@ function notis(text, ljud) {
   if (ljud && chatPref('sound')) playPling();
   if (panelVisible) { toast(text); return; }
   if (!chatPref('notify') || !('Notification' in window) || Notification.permission !== 'granted') return;
-  try { new Notification('AdRaze', { body: text, tag: 'adraze-chatt', silent: true }); } catch {}
+  try { new Notification('Säkerkoll', { body: text, tag: 'adraze-chatt', silent: true }); } catch {}
 }
 function visaNotiser(nya) {
   const msg = nya.filter((x) => x.typ === 'msg').length;

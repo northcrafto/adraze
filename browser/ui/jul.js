@@ -99,8 +99,8 @@
    * svarat Ja tack.
    *
    * Frågan räknas som ställd när den har synts i åtta sekunder (nya fliken framme, fönstret i fokus): då säger
-   * fönstret till huvudprocessen, och sedan visas den varken i fler fönster eller nästa gång AdRaze startas. Stänger
-   * man AdRaze innan dess har man knappast hunnit se den, och då kommer den nästa gång. Ett fönster som redan visar
+   * fönstret till huvudprocessen, och sedan visas den varken i fler fönster eller nästa gång Säkerkoll startas. Stänger
+   * man Säkerkoll innan dess har man knappast hunnit se den, och då kommer den nästa gång. Ett fönster som redan visar
    * frågan behåller den tills den fått svar (i vilket fönster som helst). Den som låter den stå hittar Jultema under
    * Inställningar › Anpassa hela julen. */
   const START = Date.now(), SYNLIG_MS = 8000;
@@ -152,7 +152,7 @@
     fragaEl = window.visaNotis({
       id: 'jul-fraga',
       titel: tx('Vill du ha jultema?'),
-      under: tx('Julfärger, snö på nya fliken, gorillan i tomteluva och en julkalender. Det slutar av sig självt efter trettondagen.'),
+      under: tx('Julfärger, snö på nya fliken, sigillet i tomteluva och en julkalender. Det slutar av sig självt efter trettondagen.'),
       knapp: tx('Ja tack'), sek: tx('Nej tack'),
       onKnapp: (el) => { fragaEl = null; svara('ja'); el.stang(); },
       onSek: () => { fragaEl = null; svara('nej'); },
@@ -167,7 +167,7 @@
   const RADER = [
     ['farger', 'Julfärger', 'Mörkgrönt, djuprött och guld i hela webbläsaren. Efteråt får du tillbaka temat du hade.'],
     ['sno', 'Snö på nya fliken', 'Lätt snöfall bakom sökrutan. Aldrig över sidorna du besöker.'],
-    ['luva', 'Gorillan i tomteluva', 'På nya fliken och i blockerarknappen.'],
+    ['luva', 'Sigillet i tomteluva', 'På nya fliken och i blockerarknappen.'],
     ['kalender', 'Julkalender', 'En lucka om dagen på nya fliken, 1–24 december.'],
     ['stat', 'Statistik i julspråk', 'Hur mycket reklam du har sluppit i december.'],
     ['flikar', 'Snö på flikarna', 'Ett tunt snötäcke på den flik du har framme.'],

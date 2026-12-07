@@ -1,6 +1,6 @@
 /* Inställningar → Anpassa → Avancerat. Ritar BARA i #anp-avancerat.
  *   Egen CSS för sajter  → avancerat.css      (huvudprocessen lägger in den i flikarna med insertCSS)
- *   Egen CSS för AdRaze  → avancerat.skalcss  (som Firefox userChrome.css; nödutgång Ctrl+Shift+Alt+R)
+ *   Egen CSS för Säkerkoll  → avancerat.skalcss  (som Firefox userChrome.css; nödutgång Ctrl+Shift+Alt+R)
  *   Användarskript       → avancerat.skript   (körs isolerat i flikarna, se ../anpassa-avancerat.js)
  * Ingen användarkod körs i skalet. Skript kontrolleras genom att huvudprocessen kompilerar (inte kör) dem.
  * Andra delar kan öppna CSS-redigeraren för en sajt med window.AnpassaAvancerat.redigeraCss('example.com'). */
@@ -239,9 +239,9 @@
       skriptStatus: el('p', { class: 'anp-status', role: 'status', hidden: true }),
       skalStatus: el('p', { class: 'anp-status', role: 'status', hidden: true }),
     };
-    skalKod = kodRuta({ etikett: 'CSS för AdRaze', rader: 10, platshallare: '/* ' + tx('Exempel: smalare flikar') + ' */\n.tab { max-width: 180px; }' });
+    skalKod = kodRuta({ etikett: 'CSS för Säkerkoll', rader: 10, platshallare: '/* ' + tx('Exempel: smalare flikar') + ' */\n.tab { max-width: 180px; }' });
     skalKod.ta.addEventListener('input', () => { skalSmutsig = true; });
-    skalBrytare = strombrytare(false, 'Använd egen CSS för AdRaze', (pa) => sparaSkal(pa));
+    skalBrytare = strombrytare(false, 'Använd egen CSS för Säkerkoll', (pa) => sparaSkal(pa));
     const kbd = (t) => el('kbd', { text: t });
     rot.replaceChildren(...[   // (replaceChildren skriver ut null som text – därför filter)
       INKOGNITO ? el('p', { class: 'anp-not anp-not-topp' }, ikon('i-incognito'), el('span', { text: 'Det här är ett inkognitofönster. Egen CSS och skript gäller inte här, men du kan ändra dem.' })) : null,
@@ -252,17 +252,17 @@
       delar.cssLista, delar.cssStatus, delar.cssPlats,
       el('button', { type: 'button', class: 'anp-ny', 'data-ny': 'css', onclick: () => oppnaCss(null) }, ikon('i-plus'), el('span', { text: 'Ny CSS-regel' })),
 
-      // Egen CSS för AdRaze
-      el('h3', { class: 'set-h3', text: 'Egen CSS för AdRaze' }),
-      el('p', { class: 'set-lead', text: 'Ändra AdRazes eget utseende, som userChrome.css i Firefox.' }),
+      // Egen CSS för Säkerkoll
+      el('h3', { class: 'set-h3', text: 'Egen CSS för Säkerkoll' }),
+      el('p', { class: 'set-lead', text: 'Ändra Säkerkolls eget utseende, som userChrome.css i Firefox.' }),
       el('div', { class: 'anp-varning', role: 'note' }, ikon('i-shield-alert'), el('div', null,
-        el('b', { text: 'Det här kan göra AdRaze svåranvänt.' }), ' ',
-        el('span', { translate: 'no' }, ...mening(tx('Går något sönder: tryck {tangent} eller starta AdRaze med {flagga}. Då stängs din CSS för AdRaze av.'), {
+        el('b', { text: 'Det här kan göra Säkerkoll svåranvänt.' }), ' ',
+        el('span', { translate: 'no' }, ...mening(tx('Går något sönder: tryck {tangent} eller starta Säkerkoll med {flagga}. Då stängs din CSS för Säkerkoll av.'), {
           tangent: el('span', null, kbd('Ctrl'), '+', kbd('Shift'), '+', kbd('Alt'), '+', kbd('R')),
           flagga: el('code', { translate: 'no', text: '--utan-skal-css' }),
         })))),
       el('div', { class: 'set-row' },
-        el('div', { class: 'set-txt' }, el('div', { class: 'set-title', text: 'Använd egen CSS för AdRaze' }), el('div', { class: 'set-desc', text: 'Gäller i alla fönster utom inkognito.' })),
+        el('div', { class: 'set-txt' }, el('div', { class: 'set-title', text: 'Använd egen CSS för Säkerkoll' }), el('div', { class: 'set-desc', text: 'Gäller i alla fönster utom inkognito.' })),
         skalBrytare),
       el('div', { class: 'anp-skal' }, skalKod.el,
         el('div', { class: 'anp-knappar' }, el('button', { type: 'button', class: 'set-btn anp-huvud', 'data-gor': 'spara-skal', text: 'Spara', onclick: () => sparaSkal(skalBrytare.querySelector('input').checked) }), delar.skalStatus)),
@@ -272,7 +272,7 @@
       el('p', { class: 'set-lead', text: 'Egna skript på sajter du väljer, som Tampermonkey. Klistrar du in ett skript med // ==UserScript== fylls namn och sajter i. Lägg bara in skript du litar på: de ser allt på sajterna där de körs.' }),
       delar.skriptLista, delar.skriptStatus, delar.skriptPlats,
       el('button', { type: 'button', class: 'anp-ny', 'data-ny': 'skript', onclick: () => oppnaSkript(null) }, ikon('i-plus'), el('span', { text: 'Nytt skript' })),
-      el('p', { class: 'anp-not' }, ikon('i-shield-check'), el('span', { text: 'Skripten körs isolerade: de ser sidans innehåll men inte sidans egna JavaScript, och de kommer inte åt AdRaze. Varken skript eller egen CSS körs på AdRazes egna sidor, inloggningar eller betalsidor, i inkognito eller i barnläge, och de följer aldrig med när du delar dina inställningar.' })),
+      el('p', { class: 'anp-not' }, ikon('i-shield-check'), el('span', { text: 'Skripten körs isolerade: de ser sidans innehåll men inte sidans egna JavaScript, och de kommer inte åt Säkerkoll. Varken skript eller egen CSS körs på Säkerkolls egna sidor, inloggningar eller betalsidor, i inkognito eller i barnläge, och de följer aldrig med när du delar dina inställningar.' })),
     ].filter(Boolean));
   }
 
@@ -429,7 +429,7 @@
     // Huvudet styr fälten när det ändras (t.ex. när man klistrar in ett skript)
     const lasIn = () => {
       const h = lasHuvud(kod.get());
-      visaMedd(varn, h && h.saknas.length ? tx('Skriptet använder {x}, som AdRaze inte har. Delar av det kanske inte fungerar.', { x: h.saknas.join(', ') }) : '', 'varning');
+      visaMedd(varn, h && h.saknas.length ? tx('Skriptet använder {x}, som Säkerkoll inte har. Delar av det kanske inte fungerar.', { x: h.saknas.join(', ') }) : '', 'varning');
       if (!h || h.text === senasteHuvud) return;
       senasteHuvud = h.text;
       if (h.namn) namn.value = h.namn.slice(0, 120);
@@ -502,7 +502,7 @@
     if (ny) kod.fokus(); else namn.focus({ preventScroll: true });
   }
 
-  /* ── Egen CSS för AdRaze ── */
+  /* ── Egen CSS för Säkerkoll ── */
   function ritaSkal() {
     if (byggd !== 'vanlig') return;
     const v = A.get(NYCKEL.skal, { pa: false, css: '' }) || {};
@@ -513,10 +513,10 @@
     const css = skalKod.get();
     if (css.length > MAX_CSS) { kvittens(delar.skalStatus, 'CSS:en är för lång (högst 100 000 tecken).', 'fel'); return; }
     const f = klamrar(css);
-    const svar = await A.set(NYCKEL.skal, { pa: !!pa, css }, pa ? 'Egen CSS för AdRaze på' : 'Egen CSS för AdRaze av');
+    const svar = await A.set(NYCKEL.skal, { pa: !!pa, css }, pa ? 'Egen CSS för Säkerkoll på' : 'Egen CSS för Säkerkoll av');
     if (!svar || !svar.ok) { skalBrytare.querySelector('input').checked = !pa; kvittens(delar.skalStatus, felText(svar), 'fel'); return; }
     skalSmutsig = false;
-    kvittens(delar.skalStatus, f ? tx('Sparat, men: {fel}', { fel: f }) : (pa ? 'Sparat och påslaget.' : 'Sparat. Din CSS för AdRaze är avstängd.'), f ? 'varning' : 'ok');
+    kvittens(delar.skalStatus, f ? tx('Sparat, men: {fel}', { fel: f }) : (pa ? 'Sparat och påslaget.' : 'Sparat. Din CSS för Säkerkoll är avstängd.'), f ? 'varning' : 'ok');
   }
 
   /* ── "Redigera CSS för den här sajten" (högerklicksmenyn på sidan, eller andra delar av skalet) ── */

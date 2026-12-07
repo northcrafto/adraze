@@ -144,7 +144,7 @@ function ffHistorik(dir) {
 }
 
 /* ── Inställningar och utseende ──
- * Allt översätts till AdRazes egna val. Bara sådant du faktiskt har ändrat i den andra webbläsaren
+ * Allt översätts till Säkerkolls egna val. Bara sådant du faktiskt har ändrat i den andra webbläsaren
  * tas med (utom temat, som alltid följer med — "som datorn" blir ljust eller mörkt efter datorn nu). */
 const ZOOMSTEG = [90, 100, 110, 125];
 function narmasteZoom(procent) {

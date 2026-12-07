@@ -1,7 +1,7 @@
 // Anpassa › Ångra (högst upp i Anpassa): de senaste ändringarna som en läsbar lista, "Ångra senaste" (även Ctrl+Z när
 // Anpassa är öppet och du inte skriver i ett fält), "Återställ allt" (med bekräftelse) och export/import av alla
 // inställningar (kod eller fil). Efter varje ändring du gör visas en liten toast "Ändrat: X · Ångra".
-// Ritar bara i #anp-angra och i toasten. Ångra tar hela gruppen: en återställning, en import eller det Falk gjorde
+// Ritar bara i #anp-angra och i toasten. Ångra tar hela gruppen: en återställning, en import eller det Krypto gjorde
 // i ett svar ångras på en gång (anpassa-angra.js i huvudprocessen).
 (function () {
   const A = window.Anpassa;
@@ -21,7 +21,7 @@
     let r = hitta(nyckel);
     if (!r) { lasRegister(); r = hitta(nyckel); }   // registrerad efter start (t.ex. en del som laddas senare)
     let e = (r && r.etikett) || String(reserv || nyckel || '');
-    if (e.startsWith('Falk:')) e = e.slice(5).trim();
+    if (e.startsWith('Krypto:')) e = e.slice(5).trim();
     return e;
   }
   // Etiketterna är svenska (registret) – de översätts här, eftersom de sätts ihop med annan text
@@ -69,7 +69,7 @@
   // Toasten följer med när sidan göms (den fortsätter här) eller visas igen (den ligger då ovanpå sidan)
   if (bro.onToastISkalet) bro.onToastISkalet((d) => { if (d && typeof d === 'object') { ++toastNr; visaIDom(String(d.text || ''), !!d.angra, Math.max(1000, +d.ms || 2600)); } });
   if (bro.onToastOvanpa) bro.onToastOvanpa(() => gomDom());
-  // Ändringar som DU gör i det här fönstret (inte de som kommer från ett annat fönster eller när AdRaze startar):
+  // Ändringar som DU gör i det här fönstret (inte de som kommer från ett annat fönster eller när Säkerkoll startar):
   // fönstret har fokus och du klickade, skrev eller ändrade något nyss.
   let senastAnvand = 0, tystTill = 0;
   for (const typ of ['pointerdown', 'keydown', 'input', 'change']) document.addEventListener(typ, (e) => { if (e.isTrusted) senastAnvand = Date.now(); }, true);
@@ -84,7 +84,7 @@
     if (!document.hasFocus() || Date.now() - senastAnvand > 4000) return;
     koaToast([etikett(nyckel)]);
   });
-  // Falk ändrade något i det här fönstrets Falk-panel (anpassa-falk.js)
+  // Krypto ändrade något i det här fönstrets Krypto-panel (anpassa-falk.js)
   if (bro.onFalk) bro.onFalk((d) => {
     if (!d) return;
     if (synlig()) ritaSnart();
@@ -145,13 +145,13 @@
   }
   function radHtml(h) {
     const e = String(h.etikett || '');
-    const falk = e.startsWith('Falk:');
+    const falk = e.startsWith('Krypto:');
     // En hel mening per rad ("Hörn ändrades"), namnet sätts in efter översättningen; translate="no" så att DOM-översättningen
     // inte rör delarna en gång till
     const mall = e === 'Importerat' ? tx('{namn} importerades') : (e.startsWith('Återställ') || h.efter === undefined) ? tx('{namn} återställdes') : tx('{namn} ändrades');
     const namn = '<span class="anp-h-namn">' + esc(tx(etikett(h.nyckel, e))) + '</span>';
     return '<li class="anp-h"><span class="anp-h-txt" translate="no">' + esc(mall).replace('{namn}', () => namn) + '</span>' +
-      vardeHtml(h.nyckel, h.efter) + (falk ? '<span class="anp-h-falk">Falk</span>' : '') + '<span class="anp-h-tid">· ' + esc(tid(h.ts)) + '</span></li>';
+      vardeHtml(h.nyckel, h.efter) + (falk ? '<span class="anp-h-falk">Krypto</span>' : '') + '<span class="anp-h-tid">· ' + esc(tid(h.ts)) + '</span></li>';
   }
   const SYNLIGA = 3;   // så många ändringar syns direkt – panelen ligger överst i Anpassa och ska inte skymma resten
   let visaAlla = false, ritT = 0;

@@ -13,7 +13,7 @@
   const $ = (id) => document.getElementById(id);
   const slump = (a, b) => a + Math.random() * (b - a);
 
-  /* ── Gorillan i tomteluva ──
+  /* ── Sigillet i tomteluva ──
    * De små ikonerna (blockerarknappen, flikens ikon på en ny flik, statistikremsan, Blockerat-widgeten och loggan
    * ovanför sökrutan) byter bild med CSS så fort "luva" står i data-jul. Här läggs bara den stora gorillan in: den
    * sitter på sökrutans överkant på nya fliken. */

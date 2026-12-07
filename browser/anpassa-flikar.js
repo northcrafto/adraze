@@ -16,7 +16,7 @@ const FARGNAMN = { gra: 'Grå', bla: 'Blå', gron: 'Grön', gul: 'Gul', orange: 
 const BREDD_MIN = 170, BREDD_MAX = 420;
 
 // Rena utseende- och beteendeval: inget av det kan kringgå spärrar eller insyn → inte barnlåst.
-// val = de värden som finns (Falk ändrar bara till något av dem, se anpassa.js).
+// val = de värden som finns (Krypto ändrar bara till något av dem, se anpassa.js).
 const NYCKLAR = [
   { nyckel: 'flikar.lage', standard: 'upptill', etikett: 'Flikarnas placering', val: LAGEN },
   { nyckel: 'flikar.vertikalBredd', standard: 240, etikett: 'Flikpanelens bredd', val: { min: BREDD_MIN, max: BREDD_MAX } },

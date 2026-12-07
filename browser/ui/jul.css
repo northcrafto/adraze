@@ -44,7 +44,7 @@
    Mörkgrönt och djuprött med varm guldaccent. Guldet är accentfärgen (tema.accent, räknas ut i anpassa-tema.js);
    här byts bara ytornas färger, som i det vanliga mörka läget är hårdkodade i input.css. Varje regel har därför
    attributet och body:not(.incog) för att vinna över dem (inkognito behåller sitt lila).
-   Falk och chatten är egna sidor och behåller vanligt mörkt. De små rutorna över sidan (nedladdningar, sök på sidan)
+   Krypto och chatten är egna sidor och behåller vanligt mörkt. De små rutorna över sidan (nedladdningar, sök på sidan)
    är också egna sidor: de får veta att temat Jul gäller via adressen (palettFraga i ../main.js) och har granens färger
    i sina egna filer (find.html, downloads.html). */
 :root[data-anp-palett="jul"][data-theme="dark"] body:not(.incog) {
@@ -160,7 +160,7 @@
 #settings .anp-tema-forval { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
 
 
-/* ══ 2. Gorillan i tomteluva (del "luva", jul-pynt.js) ═════════════════════════════════════════════════════
+/* ══ 2. Sigillet i tomteluva (del "luva", jul-pynt.js) ═════════════════════════════════════════════════════
    De små ikonerna byter bara bild (content). Julmärket visas lite större än platsen och dras uppåt och åt höger
    med negativa marginaler: gorillan hamnar där den brukar, luvan sticker upp ovanför och inget annat flyttar sig.
    Namnet "luva" står i data-jul först när bilden bevisligen går att ladda (en saknad bild fastnar som trasig). */
@@ -311,13 +311,13 @@
    mellan dem. Panelen följer temat: papper i ljust läge, grafit i mörkt, gran i temat Jul. */
 #jul-lucka-plats, #jul-lucka, #jul-kalender { display: none; }
 :root:is([data-jul~="kalender"], [data-jul~="stat"]) body:not(.incog) #newtabpage {
-  --jk-papper: #f4efe6; --jk-skugga: #dcd2bf; --jk-ink: #1b1916; --jk-ljus: #ffd23e; --jk-klick: #ff4b1f;
+  --jk-papper: #f4efe6; --jk-skugga: #dcd2bf; --jk-ink: #1b1916; --jk-ljus: #ffd23e; --jk-klick: #c2643f;
   --jk-bg: #fbf8f2; --jk-text: #1b1916; --jk-mut: rgb(27 25 22 / .64); --jk-linje: rgb(27 25 22 / .13); --jk-yta: rgb(27 25 22 / .06);
-  --jk-tal: #e2411a; --jk-knapp: #1b1916; --jk-knapp-text: #fbf8f2; --jk-fyll: linear-gradient(180deg, #ff6a43 0%, #ff4b1f 100%);
+  --jk-tal: #a9532f; --jk-knapp: #1b1916; --jk-knapp-text: #fbf8f2; --jk-fyll: linear-gradient(180deg, #d47b57 0%, #c2643f 100%);
 }
 :root:is([data-jul~="kalender"], [data-jul~="stat"])[data-theme="dark"] body:not(.incog) #newtabpage {
   --jk-bg: #1f1e1c; --jk-text: #eeede8; --jk-mut: #a2a097; --jk-linje: #363430; --jk-yta: rgb(255 255 255 / .07);
-  --jk-tal: #ff7a52; --jk-knapp: #eeede8; --jk-knapp-text: #1b1916;
+  --jk-tal: #e3906f; --jk-knapp: #eeede8; --jk-knapp-text: #1b1916;
 }
 :root:is([data-jul~="kalender"], [data-jul~="stat"])[data-anp-palett="jul"][data-theme="dark"] body:not(.incog) #newtabpage {
   --jk-bg: var(--jul-gran-850); --jk-text: var(--jul-gradde); --jk-mut: var(--jul-dimgron); --jk-linje: var(--jul-gran-700); --jk-yta: rgb(244 236 216 / .08);
@@ -490,7 +490,7 @@
   & #newtabpage.anp-smal .nt-stats.jul-stat-pa .nt-st-l { white-space: normal; }
   & #newtabpage .nt-stats.jul-stat-mer #jul-st-mer { display: flex; align-items: flex-start; text-align: start; color: #fff; cursor: pointer; transition: background .15s; }
   & #jul-st-mer:hover { background: rgb(255 255 255 / .08); }
-  & #jul-st-mer:focus-visible { outline: 2px solid #ff4b1f; outline-offset: -3px; border-radius: 0 14px 14px 0; }
+  & #jul-st-mer:focus-visible { outline: 2px solid #c2643f; outline-offset: -3px; border-radius: 0 14px 14px 0; }
   & .jul-st-mer-t { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 650; line-height: 21px; white-space: nowrap; }
   & .jul-st-mer-t svg { width: 17px; height: 17px; flex: none; transition: translate .2s; }
   & .jul-st-mer-t path { fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }

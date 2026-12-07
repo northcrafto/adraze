@@ -56,7 +56,7 @@ const KOMMANDON = [
   { id: 'inkognito', namn: 'Nytt inkognitofönster', kat: 'Fönster', std: ['CmdOrCtrl+Shift+N'], ikon: 'inkognito', barn: true, lamnar: true, sok: 'privat', kor: (ctx) => { api.createWindow(true, ctx); } },   // vägrar själv i barnläge (med ett meddelande)
   { id: 'inkognito-flik', namn: 'Ny inkognitoflik', kat: 'Fönster', std: [], ikon: 'inkognito', barn: true, lamnar: true, sok: 'privat', kor: (ctx) => skicka(ctx, 'new-incognito') },   // skalet vägrar i barnläge
   { id: 'helskarm', namn: 'Helskärm', kat: 'Fönster', std: ['F11'], ikon: 'helskarm', sok: 'fullskärm', kor: (ctx) => api.toggleFull(ctx) },
-  { id: 'avsluta', namn: 'Avsluta AdRaze', kat: 'Fönster', std: ['CmdOrCtrl+Q'], ikon: 'av', lamnar: true, sok: 'stäng allt', kor: () => app.quit() },
+  { id: 'avsluta', namn: 'Avsluta Säkerkoll', kat: 'Fönster', std: ['CmdOrCtrl+Q'], ikon: 'av', lamnar: true, sok: 'stäng allt', kor: () => app.quit() },
   // Navigering
   { id: 'tillbaka', namn: 'Bakåt', kat: 'Navigering', std: ['Alt+Left'], ikon: 'bak', upprepa: true, sok: 'tillbaka', kor: (ctx) => { const w = vyWc(ctx); if (!w) return false; try { const n = w.navigationHistory; if (n.canGoBack()) n.goBack(); } catch {} } },
   { id: 'framat', namn: 'Framåt', kat: 'Navigering', std: ['Alt+Right'], ikon: 'fram', upprepa: true, kor: (ctx) => { const w = vyWc(ctx); if (!w) return false; try { const n = w.navigationHistory; if (n.canGoForward()) n.goForward(); } catch {} } },
@@ -83,14 +83,14 @@ const KOMMANDON = [
   { id: 'qr-kod', namn: 'Skapa QR-kod för sidan', kat: 'Sidan', std: [], ikon: 'qr', sok: 'telefon dela', kor: (ctx) => { const u = sidUrl(ctx); if (u) api.showQR(ctx, u); } },
   // Namn och målspråk följer användarens språk (main.js oversattning()); på svenska "Översätt till svenska" som förut
   { id: 'oversatt', namn: 'Översätt till svenska', get visaNamn() { return api && api.oversattning ? api.oversattning().namn : this.namn; }, kat: 'Sidan', std: [], ikon: 'oversatt', sok: 'översätt sidan språk', kor: (ctx) => { if (sidUrl(ctx) && api && api.oversattVaxla) api.oversattVaxla(ctx); } },
-  // AdRaze
+  // Säkerkoll
   { id: 'palett', namn: 'Kommandopalett', kat: 'AdRaze', std: ['CmdOrCtrl+K'], ikon: 'palett', lamnar: true, sok: 'kommandon sök allt', var: 'skal' },   // skalet tar själv fokus (efter att ha valt sökrutan)
   { id: 'historik', namn: 'Historik', kat: 'AdRaze', std: ['CmdOrCtrl+H'], ikon: 'historik', lamnar: true, kor: (ctx) => skicka(ctx, 'open-history') },
   { id: 'bokmarken', namn: 'Bokmärken', kat: 'AdRaze', std: ['CmdOrCtrl+Shift+O'], ikon: 'bokmarke', lamnar: true, sok: 'favoriter', kor: (ctx) => skicka(ctx, 'open-bookmarks') },
   { id: 'bokmarksfalt', namn: 'Visa eller dölj bokmärkesfältet', kat: 'AdRaze', std: ['CmdOrCtrl+Shift+B'], ikon: 'bokmarke', kor: (ctx) => skicka(ctx, 'shortcut', 'toggle-bmbar') },
   { id: 'nedladdningar', namn: 'Nedladdningar', kat: 'AdRaze', std: ['CmdOrCtrl+J'], ikon: 'ner', sok: 'hämtade filer', kor: (ctx) => api.openDlPopup(ctx) },
   { id: 'losenord', namn: 'Lösenord', kat: 'AdRaze', std: [], ikon: 'nyckel', lamnar: true, sok: 'autofyll inloggning', kor: (ctx) => skicka(ctx, 'open-passwords') },
-  { id: 'falk', namn: 'Falk', kat: 'AdRaze', std: [], ikon: 'falk', sok: 'assistent ai fråga', var: 'skal' },
+  { id: 'falk', namn: 'Krypto', kat: 'AdRaze', std: [], ikon: 'falk', sok: 'assistent ai fråga', var: 'skal' },
   { id: 'chatt', namn: 'Chatten', kat: 'AdRaze', std: [], ikon: 'chatt', sok: 'vänner meddelande', var: 'skal' },
   { id: 'installningar', namn: 'Inställningar', kat: 'AdRaze', std: [], ikon: 'kugge', lamnar: true, sok: 'inställning', kor: (ctx) => skicka(ctx, 'open-settings') },
   { id: 'anpassa-kort', namn: 'Ändra kortkommandon', kat: 'AdRaze', std: [], ikon: 'tangentbord', lamnar: true, sok: 'kortkommando tangenter musgester', var: 'skal' },
@@ -283,7 +283,7 @@ function spelaIn(ctx, input) {
 }
 
 /* ────────── Menyernas etiketter följer användarens kortkommandon ──────────
- * Acceleratorerna i AdRazes popupmenyer är bara etiketter (main.js). Står det ett standardkortkommando som
+ * Acceleratorerna i Säkerkolls popupmenyer är bara etiketter (main.js). Står det ett standardkortkommando som
  * användaren flyttat visas det nya i stället (eller inget). Rör aldrig något annat i menyn. */
 const ELECTRON_TANGENT = /^([A-Z0-9]|F\d{1,2}|Plus|Space|Tab|Backspace|Delete|Insert|Enter|Esc|Up|Down|Left|Right|Home|End|PageUp|PageDown|[-=,./;'`[\]\\])$/;
 const electronOk = (a) => giltigForm(a) && ELECTRON_TANGENT.test(a.split('+').pop());

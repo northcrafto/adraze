@@ -7,7 +7,7 @@
   // svenska = nyckel; {platshållare} fylls i efter översättningen
   const t = (s, v) => (window.t ? window.t(s, v) : (v ? s.replace(/\{([a-z]\w*)\}/g, (m, k) => (v[k] != null ? String(v[k]) : m)) : s));
   const LANG = (window.i18n && window.i18n.lang) || 'sv';
-  if (!A) { document.body.textContent = t('Den här sidan fungerar bara i AdRaze.'); return; }
+  if (!A) { document.body.textContent = t('Den här sidan fungerar bara i Säkerkoll.'); return; }
 
   const NIVA = {
     enkel: 'Blockerar reklam och spårare från andra sajter. Minst risk att någon sida går sönder.',
@@ -21,7 +21,7 @@
     $('mark').src = x === 'dark' ? 'adraze-mark-dark.png' : 'adraze-mark.png';
   }
   tema(A.boot().tema);
-  try { document.title = t('AdRaze – Blockering'); } catch {}
+  try { document.title = t('Säkerkoll – Blockering'); } catch {}
 
   // "Ett filter per rad … Till exempel {a} eller {b}." – hela meningen är en nyckel, kodexemplen sätts in som <code>
   (function () {
@@ -56,7 +56,7 @@
     $('pa').checked = st.pa;
     $('status').textContent = st.pa
       ? t('{n} filter aktiva', { n: tal(st.antal) }) + ' · ' + t('listorna uppdaterade {tid}', { tid: sedan(st.senast) })
-      : t('AdRaze är avstängd. Ingenting blockeras.');
+      : t('Säkerkoll är avstängd. Ingenting blockeras.');
     for (const b of $('niva').children) { const on = b.dataset.v === p.niva; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }
     $('niva-beskr').textContent = t(NIVA[p.niva] || '');
     for (const el of document.querySelectorAll('[data-k]')) {

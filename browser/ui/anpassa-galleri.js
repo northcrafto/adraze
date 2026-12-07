@@ -47,13 +47,13 @@
   }
 
   // ---------- förhandsvisning ----------
-  // En liten webbläsare ritad som tema-området ritar AdRaze (ui/anpassa-tema.js): ljust eller mörkt (tema.lage,
+  // En liten webbläsare ritad som tema-området ritar Säkerkoll (ui/anpassa-tema.js): ljust eller mörkt (tema.lage,
   // "system" följer datorn), accentfärgen kontrastjusterad på samma sätt (AnpassaTema.justera), hörn (tema.horn)
   // och densitet (tema.densitet). Typsnitt och textstorlek ingår inte i delade teman.
-  const STD_ACCENT = '#ff4b1f';
+  const STD_ACCENT = '#c2643f';
   const LJUS = { ram: '#e7edf4', verktyg: '#f1f5f9', falt: '#ffffff', sida: '#f9fbfd', linje: '#d5dee8', text: '#0e2a47' };
   const MORK = { ram: '#0c0c0d', verktyg: '#171718', falt: '#26262a', sida: '#0e0e10', linje: '#2b2b2d', text: '#f2f2f4' };
-  // [flikar, fält och knappar], i skala med AdRazes egna (input.css: data-anp-horn); fälten begränsas i CSS med min()
+  // [flikar, fält och knappar], i skala med Säkerkolls egna (input.css: data-anp-horn); fälten begränsas i CSS med min()
   const HORN = { kantig: ['1px', '1px'], normal: ['4px', '3px'], rund: ['6px', '99px'] };
   const TATHET = { kompakt: ['17px', '18px'], normal: ['21px', '22px'], luftig: ['25px', '27px'] };   // [flikrad, verktygsrad]
   const morktLage = (l) => l === 'morkt' || (l === 'system' && (window.anpassaTema && window.anpassaTema.systemMorkt ? window.anpassaTema.systemMorkt() : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches)));
@@ -215,7 +215,7 @@
     }
     const slut = st.kvar === 0;
     txt.append(el('div', 'set-title', 'Publicera mitt tema'),
-      el('div', 'set-desc', slut ? 'Du har publicerat fem teman det senaste dygnet. Försök igen i morgon.' : 'Dela dina färger och val under Tema med alla som använder AdRaze.'));
+      el('div', 'set-desc', slut ? 'Du har publicerat fem teman det senaste dygnet. Försök igen i morgon.' : 'Dela dina färger och val under Tema med alla som använder Säkerkoll.'));
     const b = knapp('set-btn flex-none', st.pub ? 'Stäng' : 'Publicera…', 'pub');
     b.setAttribute('aria-expanded', String(st.pub));
     b.disabled = slut && !st.pub;

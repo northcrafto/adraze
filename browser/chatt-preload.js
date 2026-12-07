@@ -1,6 +1,6 @@
 'use strict';
 /* Preload för chattpanelen (ui/chatt.html). Sidan når API:t bara via huvudprocessen,
- * som lägger på AdRaze-kontots token – token finns aldrig i sidan. */
+ * som lägger på Säkerkoll-kontots token – token finns aldrig i sidan. */
 const { contextBridge, ipcRenderer } = require('electron');
 
 let boot = { lang: 'sv', theme: 'light' };

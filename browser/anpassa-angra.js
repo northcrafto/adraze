@@ -1,18 +1,18 @@
 // Anpassa › Ångra (huvudprocessen): ångra en hel grupp ändringar på en gång – en återställning, en import eller det
-// Falk ändrade i ett och samma svar – spara delningskoden med alla inställningar som fil, och visa toasten
+// Krypto ändrade i ett och samma svar – spara delningskoden med alla inställningar som fil, och visa toasten
 // "Ändrat: X · Ångra" ovanpå webbsidan när en sida syns (ui/anpassa-toast.html).
-// Används av Ångra-panelen i skalet (ui/anpassa-angra.js) och av Falk (anpassa-falk.js).
+// Används av Ångra-panelen i skalet (ui/anpassa-angra.js) och av Krypto (anpassa-falk.js).
 const fs = require('fs');
 const path = require('path');
 const { ipcMain, dialog, BrowserWindow, WebContentsView } = require('electron');
 const anpassa = require('./anpassa');
 
-const GRUPP_MS = 3000;   // ändringar i samma grupp ligger tätt (en återställning tar millisekunder, ett Falk-svar någon sekund)
+const GRUPP_MS = 3000;   // ändringar i samma grupp ligger tätt (en återställning tar millisekunder, ett Krypto-svar någon sekund)
 
 // Vilken grupp en ändring hör till (null = ensam ändring)
 function gruppAv(etikett) {
   const e = String(etikett || '');
-  if (e.startsWith('Falk:')) return 'Falk';
+  if (/^(Krypto|Falk):/.test(e)) return 'Krypto';   // Falk = assistentens gamla namn (äldre historik)
   if (e.startsWith('Återställ') || e === 'Importerat') return e;
   return null;
 }
@@ -21,7 +21,7 @@ function etikettFor(nyckel, reserv) {
   const reg = anpassa.registret();
   const r = reg[nyckel] || Object.entries(reg).find(([k]) => k.endsWith('.*') && String(nyckel).startsWith(k.slice(0, -1)))?.[1];
   let e = (r && r.etikett) || String(reserv || nyckel || '');
-  if (e.startsWith('Falk:')) e = e.slice(5).trim();
+  if (/^(Krypto|Falk):/.test(e)) e = e.replace(/^(Krypto|Falk):/, '').trim();
   return e;
 }
 // Hur många av de senaste ändringarna (de som går att ångra just nu) som hör ihop
@@ -60,7 +60,7 @@ const senaste = new Map();        // ctx → { d, slut }: toasten som visas just
 let toastNr = 0;
 const tal = (v, min, max, std) => (Number.isFinite(+v) ? Math.max(min, Math.min(max, Math.round(+v))) : std);
 
-// Den synliga flikens yta – null när ingen webbsida syns (Anpassa öppet, startsidan, helskärm, Falk över hela ytan)
+// Den synliga flikens yta – null när ingen webbsida syns (Anpassa öppet, startsidan, helskärm, Krypto över hela ytan)
 function sidaFor(ctx) {
   if (!ctx || !ctx.win || ctx.win.isDestroyed() || ctx.htmlFull) return null;
   if ((ctx.kryptoOpen && ctx.kryptoFull) || (ctx.chattOpen && ctx.chattFull)) return null;

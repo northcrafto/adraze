@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Webbsidornas eget mörka läge (tema.sajter), osynligt i egen Xvfb: en vanlig webbsida ska se prefers-color-scheme: dark
-// från start, "Ljusa" och "Som AdRaze" ska byta det direkt, och skalets eget ljust/mörkt får inte påverkas.
+// från start, "Ljusa" och "Som Säkerkoll" ska byta det direkt, och skalets eget ljust/mörkt får inte påverkas.
 // Användning (från browser/): node tools/test/morkasajter.js
 'use strict';
 const path = require('path');
@@ -49,16 +49,16 @@ async function kor() {
     T.ok('Ljusa: sajten ser ljust läge direkt', (await mork()) === false && (await bg()) === 'rgb(255, 255, 255)', await bg());
 
     await satt('tema.sajter', 'tema');
-    T.ok('Som AdRaze + ljust tema: sajten är ljus', (await mork()) === false);
+    T.ok('Som Säkerkoll + ljust tema: sajten är ljus', (await mork()) === false);
     await satt('tema.lage', 'morkt');
-    T.ok('Som AdRaze + mörkt tema: sajten är mörk', (await mork()) === true);
+    T.ok('Som Säkerkoll + mörkt tema: sajten är mörk', (await mork()) === true);
     T.ok('skalet blev mörkt', (await skalTema()) === 'dark');
     await satt('tema.lage', 'ljust');
-    T.ok('Som AdRaze + ljust igen: sajten är ljus', (await mork()) === false);
+    T.ok('Som Säkerkoll + ljust igen: sajten är ljus', (await mork()) === false);
 
     await satt('tema.sajter', 'morka');
     T.ok('Mörka igen: sajten är mörk', (await mork()) === true);
-    // Följ systemet ska läsa datorns riktiga läge (ljust i Xvfb), inte det AdRaze valt åt sajterna
+    // Följ systemet ska läsa datorns riktiga läge (ljust i Xvfb), inte det Säkerkoll valt åt sajterna
     await satt('tema.lage', 'system');
     T.ok('Följ systemet: skalet följer datorn (ljust), inte sajternas mörka läge', (await skalTema()) === 'light', await skalTema());
     T.ok('sajten är fortfarande mörk', (await mork()) === true);

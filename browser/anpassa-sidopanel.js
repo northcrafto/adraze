@@ -151,7 +151,7 @@ function koppla(ctx, p) {
   wc.once('destroyed', () => { const s = tillstand.get(ctx); if (s && s.vyer.get(id) === p) s.vyer.delete(id); });
 }
 
-// Navigering i panelen: aldrig AdRazes egna sidor eller lokala filer, inga annons-/spärrade mål, inga kända bluffsidor
+// Navigering i panelen: aldrig Säkerkolls egna sidor eller lokala filer, inga annons-/spärrade mål, inga kända bluffsidor
 function stoppa(ctx, wc, url, arNavigering) {
   const u = String(url || '');
   if (INTERN.test(u)) return true;
@@ -159,7 +159,7 @@ function stoppa(ctx, wc, url, arNavigering) {
   let fran = ''; try { fran = wc.getURL(); } catch {}
   if (D.barnSparrad(u, ctx)) return true;
   if (D.adblockPa() && D.isBlockedTarget(u, fran)) return true;
-  if (arNavigering && D.instantDanger(u)) { D.sendTo(ctx, 'toast', D.T('AdRaze stoppade en farlig sida i sidopanelen.')); return true; }
+  if (arNavigering && D.instantDanger(u)) { D.sendTo(ctx, 'toast', D.T('Säkerkoll stoppade en farlig sida i sidopanelen.')); return true; }
   return false;
 }
 

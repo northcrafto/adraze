@@ -39,7 +39,7 @@
     { namn: 'ChatGPT', url: 'https://chatgpt.com/' },
   ];
   const BEHORIGHET = { camera: 'Kamera', microphone: 'Mikrofon', geolocation: 'Plats', notifications: 'Notiser', 'clipboard-read': 'Läsa urklipp', midi: 'MIDI-enheter', external: 'Öppna ett annat program' };
-  const FARGER = ['#0e2a47', '#ff4b1f', '#2f9e67', '#1d4a76', '#cf9128', '#2a5c8f', '#d64b45', '#45454b'];
+  const FARGER = ['#0e2a47', '#c2643f', '#2f9e67', '#1d4a76', '#cf9128', '#2a5c8f', '#d64b45', '#45454b'];
 
   const S = { tillaten: false, barn: false, ikoner: {}, laddade: {}, oppen: null, lagg: false, fragor: [], skymd: false, senYta: '', dragBredd: 0 };
 

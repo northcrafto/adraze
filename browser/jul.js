@@ -55,7 +55,7 @@ const NYCKLAR = [
   { nyckel: 'jul.pa', standard: false, etikett: 'Jultema' },
   { nyckel: 'jul.farger', standard: true, etikett: 'Julfärger' },
   { nyckel: 'jul.sno', standard: true, etikett: 'Snö på nya fliken' },
-  { nyckel: 'jul.luva', standard: true, etikett: 'Gorillan i tomteluva' },
+  { nyckel: 'jul.luva', standard: true, etikett: 'Sigillet i tomteluva' },
   { nyckel: 'jul.kalender', standard: true, etikett: 'Julkalender' },
   { nyckel: 'jul.stat', standard: true, etikett: 'Statistik i julspråk' },
   { nyckel: 'jul.flikar', standard: true, etikett: 'Snö på flikarna' },
@@ -173,7 +173,7 @@ function stat() {
 /* ── Frågan "Vill du ha jultema?" ── */
 // Frågan ställs EN gång per jul, och bara i december. Den är färdigställd när den fått svar, eller när den har
 // visats utan att få svar (fönstret säger till när den har synts en stund, ui/jul.js): då kommer den inte igen, varken
-// i ett nytt fönster eller nästa gång AdRaze startas. Brytaren under Inställningar › Anpassa finns kvar hela julen.
+// i ett nytt fönster eller nästa gång Säkerkoll startas. Brytaren under Inställningar › Anpassa finns kvar hela julen.
 const visadISasong = (d, s) => d.visad.some((x) => sasongAvDag(x) === s);
 function fragadNu(s) {
   if (!s || nu().getMonth() !== 11) return true;   // 1–6 januari: julen är nästan slut, då frågas det inte
@@ -258,7 +258,7 @@ function stada() {
     // Svaret glöms också: hoppade klockan bara fram över trettondagen och tillbaka ställs frågan en gång till.
     d.sasong = s; d.visad = []; d.fragad = null; sparaNu();
     nollstallBrytare();
-  } else if (!s) nollstallBrytare();   // påslaget utanför julen (import, Falk): gäller inte
+  } else if (!s) nollstallBrytare();   // påslaget utanför julen (import, Krypto): gäller inte
 }
 function synka() {
   if (vantar()) return;
@@ -345,7 +345,7 @@ async function bild(e, d) {
   }
   if (d.atgard !== 'spara') return { ok: false, error: 'atgard' };
   const win = BrowserWindow.fromWebContents(e.sender);
-  const namn = 'AdRaze-jul-' + (sasong() || nu().getFullYear()) + '.png';
+  const namn = 'Säkerkoll-jul-' + (sasong() || nu().getFullYear()) + '.png';
   let mapp = ''; try { mapp = D.nedladdningsmapp() || ''; } catch {}
   const val = { defaultPath: mapp ? path.join(mapp, namn) : namn, filters: [{ name: 'PNG', extensions: ['png'] }] };
   const r = win ? await dialog.showSaveDialog(win, val) : await dialog.showSaveDialog(val);

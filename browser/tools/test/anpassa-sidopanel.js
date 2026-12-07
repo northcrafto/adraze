@@ -24,7 +24,7 @@ function png(w, h, fn) {
   return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), bit('IHDR', ih), bit('IDAT', zlib.deflateSync(rader)), bit('IEND', Buffer.alloc(0))]);
 }
 const IKON1 = png(64, 64, (x, y) => { const dx = x - 32, dy = y - 30; const i = dx * dx + dy * dy < 15 * 15 || (x > 18 && x < 30 && y > 36 && y < 50 && x - 18 < 50 - y); return i ? [255, 255, 255, 255] : [47, 158, 103, 255]; });
-const IKON2 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#ff4b1f"/><path d="M9 22V10l14 6z" fill="#fff"/></svg>';
+const IKON2 = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#c2643f"/><path d="M9 22V10l14 6z" fill="#fff"/></svg>';
 
 const sida = (titel, farg, kropp, ikon) => `<!doctype html><html lang="sv"><head><meta charset="utf-8"><title>${titel}</title>${ikon || ''}
 <style>body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#0e2a47;background:#fff}header{background:${farg};color:#fff;padding:18px 20px;font-weight:700;font-size:18px}
@@ -39,7 +39,7 @@ async function kor(rot, bilder) {
     const html = (s) => { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); res.end(s); };
     if (u === '/chatt/') return html(sida('(3) Testchatt', '#2f9e67', `<header>Testchatt</header><main>
       <div class="msg"><b>Anna</b><br>Ses vi i kväll?</div><div class="msg"><b>Kalle</b><br>Jag tar med fika.</div><div class="msg"><b>Sara</b><br>Låter bra!</div>
-      <p><a id="ut" href="/extern/" target="_blank">Öppna länk i ny flik</a> · <a id="intern" href="adraze://adblock">AdRaze-sida</a></p></main>
+      <p><a id="ut" href="/extern/" target="_blank">Öppna länk i ny flik</a> · <a id="intern" href="adraze://adblock">Säkerkoll-sida</a></p></main>
       <script>window.n = 0; setInterval(() => window.n++, 100);</script>`, '<link rel="icon" href="/ikon1.png" sizes="64x64">'));
     if (u === '/musik/') return html(sida('Testmusik', '#0e2a47', `<header>Testmusik</header><main><p id="ua"></p><p id="mob"></p></main>
       <script>document.getElementById('ua').textContent = navigator.userAgent; document.getElementById('mob').textContent = 'mobil: ' + (navigator.userAgentData && navigator.userAgentData.mobile);</script>`,
@@ -92,7 +92,7 @@ async function kor(rot, bilder) {
     const setAppar = (l) => S.kor(`Anpassa.set('sidopanel.appar', ${JSON.stringify(l)}, 'test').then((r) => JSON.stringify(r))`);
     let fb = null;
     const dump = async (namn) => {
-      await S.kor(`document.querySelectorAll('body > .notis').forEach((n) => n.remove()); 1`);   // AdRazes egna tips (huvudwebbläsare, flytta från Firefox) hör inte till bilden
+      await S.kor(`document.querySelectorAll('body > .notis').forEach((n) => n.remove()); 1`);   // Säkerkolls egna tips (huvudwebbläsare, flytta från Firefox) hör inte till bilden
       await H.sov(150);
       fb = (await panelInfo()).fonster;
       const fil = path.join(bilder, namn + '.png');

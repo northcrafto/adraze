@@ -3,7 +3,7 @@
  *
  * Huvudprocessen (../anpassa-kortkommandon.js) fångar tangenterna och musgesterna och kör de flesta kommandona.
  * Här finns:
- *   • kommandon som hör till skalet (flytta flik, läsläge, Falk, chatten …)
+ *   • kommandon som hör till skalet (flytta flik, läsläge, Krypto, chatten …)
  *   • kommandopaletten (Ctrl+K): sök bland kommandon, öppna flikar, bokmärken, historik och inställningar
  *   • inställningarna i Anpassa › Kortkommandon och Musgester (ritas i <section id="anp-kortkommandon">)
  *
@@ -19,6 +19,8 @@
   if (!bro || !A) return;
 
   let info = { mac: false, win: false, kategorier: ['Flikar', 'Fönster', 'Navigering', 'Sidan', 'AdRaze'], kommandon: [], gester: [] };
+  // Kategorin 'AdRaze' är ett sparat id (egna kommandon valideras mot listan) och byter inte namn; den visas som Säkerkoll
+  const katVisa = (k) => t(k === 'AdRaze' ? 'Säkerkoll' : k);
   try { info = bro.lista() || info; } catch {}
   const MAC = !!info.mac;
   const kommandon = new Map(info.kommandon.map((k) => [k.id, k]));
@@ -249,7 +251,7 @@
     for (const k of kommandon.values()) {
       if (k.id === 'palett' || (barn && k.barn)) continue;
       const namn = t(k.namn);
-      ut.push({ typ: 'kommando', id: k.id, namn, sub: t(k.kat), falt: [norm(namn), norm(k.namn)], extra: [norm(k.sok), norm(t(k.kat))], sekvens: true,
+      ut.push({ typ: 'kommando', id: k.id, namn, sub: katVisa(k.kat), falt: [norm(namn), norm(k.namn)], extra: [norm(k.sok), norm(katVisa(k.kat))], sekvens: true,
         ikon: ikon(k.ikon), hoger: () => { const b = bindningar(k.id)[0]; return b ? kbd(b) : ''; } });
     }
     for (const f of tryck(() => tabs) || []) {
@@ -446,7 +448,7 @@
     for (const kat of ordning()) {
       const rader = synligaKommandon(barn).filter((k) => k.kat === kat && k.id !== 'palett');
       if (!rader.length) continue;
-      html += '<div class="anp-kort-grupp" data-kat="' + esc(kat) + '"><div class="anp-kort-gruppnamn">' + esc(t(kat)) + '</div>';
+      html += '<div class="anp-kort-grupp" data-kat="' + esc(kat) + '"><div class="anp-kort-gruppnamn">' + esc(katVisa(kat)) + '</div>';
       for (const k of rader) {
         html += '<div class="set-row anp-kort-rad' + (insp && insp.id === k.id ? ' spelar' : '') + '" data-id="' + esc(k.id) + '"><div class="set-txt"><div class="set-title">' + esc(t(k.namn)) + '</div></div>' + radKombos(k.id) + '</div>';
       }
@@ -500,7 +502,7 @@
       let syns = false;
       g.querySelectorAll('.anp-kort-rad').forEach((rad) => {
         const k = kommandon.get(rad.dataset.id); if (!k) return;
-        const text = norm([t(k.namn), k.namn, k.sok, t(k.kat), ...bindningar(k.id).map(visaText), ...bindningar(k.id)].join(' '));
+        const text = norm([t(k.namn), k.namn, k.sok, katVisa(k.kat), ...bindningar(k.id).map(visaText), ...bindningar(k.id)].join(' '));
         const traff = !q || text.includes(q) || q.split(/\s+/).every((o) => text.includes(o));
         rad.hidden = !traff; if (traff) syns = true;
       });
@@ -648,7 +650,7 @@
       for (const kat of ordning()) {
         const l = synligaKommandon(barn).filter((k) => k.kat === kat);
         if (!l.length) continue;
-        h += '<optgroup label="' + esc(t(kat)) + '">' + l.map((k) => '<option value="' + esc(k.id) + '"' + (k.id === nu ? ' selected' : '') + '>' + esc(t(k.namn)) + '</option>').join('') + '</optgroup>';
+        h += '<optgroup label="' + esc(katVisa(kat)) + '">' + l.map((k) => '<option value="' + esc(k.id) + '"' + (k.id === nu ? ' selected' : '') + '>' + esc(t(k.namn)) + '</option>').join('') + '</optgroup>';
       }
       return h;
     };

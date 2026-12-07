@@ -2,7 +2,7 @@
  * "+" för emoji-väljaren. En reaktion är ett vanligt krypterat meddelande (kontrollpost, se ctrlAv i chatt.js):
  *   {"sk":"txt","c":"Reagerade med 👍","r":<citat av meddelandet>,"ax":{"t":"rx","m":"<id>","e":"👍","on":true}}
  * Servern ser bara chiffertext. Varje person har EN post per meddelande och emoji: att ta bort eller lägga
- * tillbaka reaktionen redigerar posten (on:false/true), så det blir inga högar av poster. Äldre AdRaze visar
+ * tillbaka reaktionen redigerar posten (on:false/true), så det blir inga högar av poster. Äldre Säkerkoll visar
  * posten som en vanlig rad med citat ("Reagerade med 👍"), och efter borttagning "Tog bort reaktionen 👍".
  * Emoji-väljaren används också för att skriva emojier i textrutan. */
 'use strict';

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Falk</title>
+<title>Krypto</title>
 <style>
-  /* Falks låsta läge (inte inloggad / inte Pro). Samma tokens som inställningarna i mörkt läge. */
+  /* Kryptos låsta läge (inte inloggad / inte Pro). Samma tokens som inställningarna i mörkt läge. */
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --bg: #191816; --surface: #1f1e1c; --surface-2: #262523; --line: #2c2b28; --ink: #eeede8; --mut: #a2a097; --faint: #77756d; --accent: #ff4b1f; --accent-ink: #ff7a52;
+  :root { --bg: #191816; --surface: #1f1e1c; --surface-2: #262523; --line: #2c2b28; --ink: #eeede8; --mut: #a2a097; --faint: #77756d; --accent: #c2643f; --accent-ink: #e3906f;
     color-scheme: dark; }   /* mörk rullningslist (annars en vit list med pilar i den mörka panelen) */
   html, body { height: 100%; }
   body { font-family: Inter, -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; color: var(--ink); background: var(--bg);
@@ -15,7 +15,7 @@
   .top { display: flex; align-items: center; gap: 9px; font-weight: 650; font-size: 14px; }
   .top img { width: 22px; height: 22px; object-fit: contain; }
   .hero { margin-top: 34px; }
-  .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); background: rgb(255 75 31 / .13); }
+  .chip { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 999px; font-size: 11.5px; font-weight: 650; color: var(--accent-ink); background: rgb(194 100 63 / .13); }
   h1 { margin-top: 14px; font-size: 24px; font-weight: 700; letter-spacing: -.025em; line-height: 1.15; }
   .sub { margin-top: 8px; font-size: 13.5px; line-height: 1.55; color: var(--mut); max-width: 34ch; }
   .list { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
@@ -64,14 +64,14 @@
 </script>
 </head>
 <body class="nopro">
-  <div class="top" translate="no"><img src="adraze-mark-dark.png" alt="">Falk</div>
+  <div class="top" translate="no"><img src="adraze-mark-dark.png" alt="">Krypto</div>
 
   <div class="hero">
-    <span class="chip" translate="no">AdRaze Pro</span>
-    <h1 class="only-nopro">Falk ingår i Pro</h1>
-    <h1 class="only-signedout">Logga in för att använda Falk</h1>
-    <p class="sub only-nopro">Din egen AI-assistent för trygghet på nätet, inbyggd i AdRaze.</p>
-    <p class="sub only-signedout">Falk ingår i AdRaze Pro. Logga in med ditt AdRaze-konto för att komma åt den.</p>
+    <span class="chip" translate="no">Säkerkoll Pro</span>
+    <h1 class="only-nopro">Krypto ingår i Pro</h1>
+    <h1 class="only-signedout">Logga in för att använda Krypto</h1>
+    <p class="sub only-nopro">Din egen AI-assistent för trygghet på nätet, inbyggd i Säkerkoll.</p>
+    <p class="sub only-signedout">Krypto ingår i Säkerkoll Pro. Logga in med ditt Säkerkoll-konto för att komma åt den.</p>
   </div>
 
   <div class="list">
@@ -82,7 +82,7 @@
     <div class="feat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><div><b>Inga gränser</b><span>Fråga hur mycket du vill, dygnet runt.</span></div></div>
   </div>
 
-  <div class="price only-nopro"><span class="n" translate="no">AdRaze Pro</span><span class="p" id="pris-man"></span></div>
+  <div class="price only-nopro"><span class="n" translate="no">Säkerkoll Pro</span><span class="p" id="pris-man"></span></div>
 
   <div class="actions">
     <a class="btn btn-primary only-nopro" href="https://krypto.local/checkout?plan=pro_month">Skaffa Pro</a>

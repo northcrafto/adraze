@@ -1,17 +1,17 @@
-// Inställningar › Falk: stäng av Falk helt, och välj färg, panelbredd, textstorlek, svarslängd, hälsning och tänkord.
+// Inställningar › Krypto: stäng av Krypto helt, och välj färg, panelbredd, textstorlek, svarslängd, hälsning och tänkord.
 //
 // Laddas efter anpassa.js och anpassa-tema.js, före shell.js. Värdena ligger i Anpassa-butiken (falk.*, registrerade i
 // ../falk-inst.js) så att de går att ångra och syns direkt i alla fönster. Huvudprocessen skickar dem vidare till
-// Falk-panelen (ui/krypto.html) och vägrar allt som rör Falk när falk.av är satt; här sköts det som syns i skalet:
-// klassen falk-av på <html> gömmer knappen, "Falk granskar", startsidans Fråga Falk och raderna som bara gäller Falk.
+// Krypto-panelen (ui/krypto.html) och vägrar allt som rör Krypto när falk.av är satt; här sköts det som syns i skalet:
+// klassen falk-av på <html> gömmer knappen, "Krypto granskar", startsidans Fråga Krypto och raderna som bara gäller Krypto.
 (function () {
   'use strict';
   const A = window.Anpassa;
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
-  const STD = { av: false, accent: '#ff4b1f', bredd: 'normal', text: 'normal', svar: 'normal', halsning: true, tankord: true };
-  const ETIKETT = { av: 'Använd Falk', accent: 'Falks färg', bredd: 'Falk-panelens bredd', text: 'Textstorlek i Falk', svar: 'Svarslängd', halsning: 'Falks hälsning', tankord: 'Tänkord' };
-  const FARGER = [['#ff4b1f', 'AdRaze'], ['#d6336c', 'Hallon'], ['#7354d6', 'Viol'], ['#3b6fe0', 'Blå'], ['#0b8a8f', 'Hav'], ['#2f9e67', 'Skog'], ['#e8a317', 'Bärnsten'], ['#5f6b7a', 'Grafit']];
+  const STD = { av: false, accent: '#c2643f', bredd: 'normal', text: 'normal', svar: 'normal', halsning: true, tankord: true };
+  const ETIKETT = { av: 'Använd Krypto', accent: 'Kryptos färg', bredd: 'Krypto-panelens bredd', text: 'Textstorlek i Krypto', svar: 'Svarslängd', halsning: 'Kryptos hälsning', tankord: 'Tänkord' };
+  const FARGER = [['#c2643f', 'Säkerkoll'], ['#d6336c', 'Hallon'], ['#7354d6', 'Viol'], ['#3b6fe0', 'Blå'], ['#0b8a8f', 'Hav'], ['#2f9e67', 'Skog'], ['#e8a317', 'Bärnsten'], ['#5f6b7a', 'Grafit']];
   const CHECK = '<svg class="anp-tema-bock" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const PLUS = '<svg class="anp-tema-plus" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
 
@@ -84,8 +84,8 @@
   }
   // Utseendet och svaren tillbaka till standard. Av/på rörs inte – det är ett eget val.
   async function aterstall() {
-    for (const n of ['accent', 'bredd', 'text', 'svar', 'halsning', 'tankord']) if (A.alla()['falk.' + n] !== undefined) await A.set('falk.' + n, undefined, 'Återställ Falks utseende');
-    try { showToast('Falks utseende är återställt.'); } catch {}
+    for (const n of ['accent', 'bredd', 'text', 'svar', 'halsning', 'tankord']) if (A.alla()['falk.' + n] !== undefined) await A.set('falk.' + n, undefined, 'Återställ Kryptos utseende');
+    try { showToast('Kryptos utseende är återställt.'); } catch {}
   }
 
   root.classList.toggle('falk-av', av());   // före första målningen: knappen blinkar aldrig till

@@ -2,7 +2,7 @@
 // Anpassa → flikar, osynligt (egen Xvfb) med riktig mus och riktigt tangentbord (xdotool):
 //  - placering upptill / på sidan (bara ikoner, dragbar bredd, Ctrl+Shift+A) / dolda (överkanten, Ctrl+Shift+A)
 //  - webbsidans vy (WebContentsView i huvudprocessen) ligger exakt över #views i alla lägen, även efter
-//    storleksändring, helskärm och med Falk öppen; barnspärren täcker även flikpanelen
+//    storleksändring, helskärm och med Krypto öppen; barnspärren täcker även flikpanelen
 //  - flikgrupper: flikens och gruppens meny, namn, färg, fäll ihop/ut, ny flik i gruppen, ta bort ur, dela upp,
 //    stäng gruppen, ångra, kvar efter omstart, inkognito sparar aldrig
 //  - fliklogik (nya flikar, sista fliken, stängknapp) och sovande flikar (fästa flikar sover aldrig, klick väcker)
@@ -34,7 +34,7 @@ function sidserver() {
       const f = /^[0-9a-f]{6}$/i.test(u.searchParams.get('f') || '') ? '#' + u.searchParams.get('f') : '#dfe8f3';
       ut.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       ut.end(`<!doctype html><meta charset="utf-8"><title>${namn}</title><style>html,body{margin:0;height:100%;font:600 28px system-ui;background:${f};color:#0e2a47}`
-        + `.r{position:fixed;inset:0;border:6px solid #ff4b1f;box-sizing:border-box;display:grid;place-items:center}</style><div class="r">${namn}</div>`);
+        + `.r{position:fixed;inset:0;border:6px solid #c2643f;box-sizing:border-box;display:grid;place-items:center}</style><div class="r">${namn}</div>`);
     });
     s.listen(0, '127.0.0.1', () => res({ port: s.address().port, stang: () => s.close() }));
   });
@@ -61,7 +61,7 @@ async function startaApp(x, profil) {
   const skal = await H.anslut(t.webSocketDebuggerUrl);
   await skal.skicka('Runtime.enable');
   // Introt bort; ingen "Stäng X flikar?"-fråga när testet stänger appen (annars väntar appen på svar);
-  // "Gör AdRaze till din huvudwebbläsare?" skjuts upp så notisen inte ligger över knappar i bilderna
+  // "Gör Säkerkoll till din huvudwebbläsare?" skjuts upp så notisen inte ligger över knappar i bilderna
   await skal.kor(`(() => { const i = document.getElementById('hxintro'); if (i) i.remove(); try { localStorage.setItem('adraze-hacker-intro-v3', '1'); localStorage.setItem('adraze-flytt-erbjuden', '1'); localStorage.setItem('skoll-skip-close-confirm', '1'); skipCloseConfirm = true;
     localStorage.setItem('skoll-defbrowser-snooze', String(Date.now() + 30 * 864e5)); const d = document.getElementById('defbrowser-banner'); if (d) d.remove(); } catch {} return 1; })()`);
   const app = { p, cdp, insp, logg, skal, huvud };
@@ -103,7 +103,7 @@ async function kor() {
   const meny = () => app.main(`const f = (t) => (t || []).map((i) => i.type === 'separator' ? '-' : { l: i.label, s: i.submenu ? f(i.submenu) : undefined }); return f(global.__anpMeny);`);
   const menyKlick = (vag) => app.main(`let t = global.__anpMeny, it = null; for (const l of ${js(vag)}) { it = (t || []).find((i) => i.label === l); if (!it) return 'saknas: ' + l; t = it.submenu; } it.click(); return 'ok';`);
   const etiketter = (m) => (m || []).filter((i) => i !== '-').map((i) => i.l);
-  // #views i skalet jämfört med flikens vy i huvudprocessen (kw = Falks bredd när Falk är öppen)
+  // #views i skalet jämfört med flikens vy i huvudprocessen (kw = Kryptos bredd när Krypto är öppen)
   const matt = async () => {
     const v = await rect('#views');
     const m = await app.main(`const c = ${KTX(false)}; if (!c) return null; const vy = c.views.get(c.visibleTab);
@@ -200,17 +200,17 @@ async function kor() {
     T.ok('på sidan: rätt mått i mindre fönster', stammer(m) && Math.round(m.v.w) === 760 && Math.round(m.v.y + m.v.h) === 680, m);
     await bild('05-pa-sidan-litet-fonster');
     await storlek(1280, 820);
-    // Falk öppen: webbsidan slutar där Falk börjar, Falk längst till höger
+    // Krypto öppen: webbsidan slutar där Krypto börjar, Krypto längst till höger
     await app.kor(`(window.view.kryptoToggle(true, kryptoMode(), null), 1)`); await sov(1500);
     m = await matt();
     const falkOk = m.falk && (m.falkHel
       ? Math.round(m.falk.x) === Math.round(m.v.x) && Math.round(m.falk.width) === Math.round(m.v.w)
       : stammer(m, 400) && Math.abs(m.falk.x - (m.b.x + m.b.width)) <= 1 && Math.abs(m.falk.x + m.falk.width - Math.round(m.v.x + m.v.w)) <= 1);
-    T.ok('på sidan + Falk: Falk till höger, inget hamnar under panelen', falkOk && m.falk.x >= 240, m);
+    T.ok('på sidan + Krypto: Krypto till höger, inget hamnar under panelen', falkOk && m.falk.x >= 240, m);
     await bild('06-pa-sidan-falk');
     await app.kor(`(window.view.kryptoToggle(false, kryptoMode(), null), 1)`); await sov(1200);
     m = await matt();
-    T.ok('på sidan: Falk stängd → full bredd igen', stammer(m), m);
+    T.ok('på sidan: Krypto stängd → full bredd igen', stammer(m), m);
     // Helskärm
     await app.main(`${FONSTER(false)}.setFullScreen(true); return 1;`); await sov(1500);
     m = await matt();

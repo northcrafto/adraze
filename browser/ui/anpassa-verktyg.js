@@ -49,7 +49,7 @@
     { id: 'hem', namn: 'Startsidan', dold: true, gor: hem },
     { id: 'adressfalt', sel: '.omni-center', namn: 'Adressfältet', fast: true },
     { id: 'lasvy', namn: 'Läsläge', dold: true, gor: () => { const b = $('reader-btn'); if (b && !b.hidden) b.click(); } },
-    { id: 'falk', sel: '#krypto-btn', namn: 'Falk' },
+    { id: 'falk', sel: '#krypto-btn', namn: 'Krypto' },
     { id: 'chatt', sel: '#chatt-btn', namn: 'Chatt' },
     { id: 'bokmarken', namn: 'Bokmärken', dold: true, gor: () => { const f = fn('openBookmarks'); if (f) f(); } },
     { id: 'historik', namn: 'Historik', dold: true, gor: () => { const f = fn('openHistory'); if (f) f(); } },
@@ -76,7 +76,7 @@
   }
   const knappar = () => reg.filter((k) => k.el);
 
-  // Andra delar av AdRaze kan lägga egna knappar i verktygsraden: en .icon-btn med id blir en knapp här också
+  // Andra delar av Säkerkoll kan lägga egna knappar i verktygsraden: en .icon-btn med id blir en knapp här också
   // (går att flytta och ta bort). Övriga element följer knappen före sig.
   function nyttBarn(el) {
     if (!(el instanceof HTMLElement) || el.dataset.anpId) return;
@@ -124,7 +124,7 @@
       let pos = 0;
       for (let j = i - 1; j >= 0; j--) { const p = ordning.indexOf(alla[j]); if (p >= 0) { pos = p + 1; break; } }
       ordning.splice(pos, 0, id);
-      // Falk kunde döljas förut under Inställningar › Falk – det gäller tills verktygsfältet anpassas
+      // Krypto kunde döljas förut under Inställningar › Krypto – det gäller tills verktygsfältet anpassas
       if (karta.get(id).dold || (!giltig && id === 'falk' && falkGammaltAv())) dolda.add(id);
     });
     for (const id of [...dolda]) if (karta.get(id).fast) dolda.delete(id);   // menyn och adressfältet finns alltid
@@ -183,7 +183,7 @@
     spara(ordning, dolda, tr(syns ? 'Visa {x}' : 'Dölj {x}', { x: tr(karta.get(id).namn) }));
   }
   function aterstall() {
-    try { localStorage.setItem('skoll-krypto-btn', '1'); } catch {}   // Falk syns i standardläget
+    try { localStorage.setItem('skoll-krypto-btn', '1'); } catch {}   // Krypto syns i standardläget
     vantar = null;
     const r = A.alla()['verktyg.knappar'] === undefined ? Promise.resolve({ ok: true }) : A.set('verktyg.knappar', null, 'Återställ verktygsfältet');   // på svenska: etiketter som börjar med Återställ grupperas i ångra
     rita();
@@ -209,7 +209,7 @@
     mo.takeRecords();   // våra egna flyttar är inga nya knappar
     if (anpassar) ritaLada();
   }
-  // Inställningar › Falk › "Visa Falk-knappen" och verktygsfältet är samma sak
+  // Inställningar › Krypto › "Visa Krypto-knappen" och verktygsfältet är samma sak
   function synkaFalk(syns) {
     const b = $('krypto-btn'); if (!b) return;
     if (b.style.display !== (syns ? '' : 'none')) b.style.display = syns ? '' : 'none';
@@ -611,10 +611,10 @@
   document.addEventListener('DOMContentLoaded', () => {
     mo.observe(tb, { childList: true });
     const tk = $('tgl-krypto');
-    if (tk) tk.addEventListener('change', () => {   // Inställningar › Falk › Visa Falk-knappen (shell.js har redan sparat sitt)
+    if (tk) tk.addEventListener('change', () => {   // Inställningar › Krypto › Visa Krypto-knappen (shell.js har redan sparat sitt)
       const { ordning, dolda } = las();
       if (tk.checked) dolda.delete('falk'); else dolda.add('falk');
-      spara(ordning, dolda, tr(tk.checked ? 'Visa Falk-knappen' : 'Dölj Falk-knappen'));
+      spara(ordning, dolda, tr(tk.checked ? 'Visa Krypto-knappen' : 'Dölj Krypto-knappen'));
     });
     const tbm = $('tgl-bmbar'); if (tbm) tbm.addEventListener('change', bmFranGammalt);
     try { window.view.onShortcut((namn) => { if (namn === 'toggle-bmbar') setTimeout(bmFranGammalt, 0); }); } catch {}

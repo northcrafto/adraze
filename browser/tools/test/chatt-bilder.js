@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Tar bilder av chatten med låtsaskonton (panel + helskärm, ljust + mörkt) för att granska utseendet.
-// Egen kopia av adraze-api med tom databas, dolda AdRaze-instanser. Rör inga riktiga konton.
+// Egen kopia av adraze-api med tom databas, dolda Säkerkoll-instanser. Rör inga riktiga konton.
 // Användning: node tools/test/chatt-bilder.js <mapp för bilderna> [webbläsarmapp]
 const fs = require('fs');
 const path = require('path');
@@ -22,7 +22,7 @@ const M = require('./chatt-miljo');
     for (const i of [a, b]) { await i.C(`refreshContacts(); 1`); await i.vanta(`contactsCache.length === 1`); await i.C(`openContact(contactsCache[0]); 1`); }
     await H.sov(800);
     const sag = async (i, text) => { await i.C(`chatInput.value = ${JSON.stringify(text)}; sendMessage(); 1`); await H.sov(700); };
-    await sag(b, 'Tja! Har du testat nya AdRaze än?');
+    await sag(b, 'Tja! Har du testat nya Säkerkoll än?');
     await sag(a, 'Japp, sitter i den nu');
     await sag(a, 'Inte en enda annons på Aftonbladet 😄');
     await sag(b, 'Haha nice. Ska vi ta en fika i morgon och gå igenom sajten? Jag har några idéer om startsidan som jag vill visa innan vi släpper nästa version.');

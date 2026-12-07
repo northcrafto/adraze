@@ -3,7 +3,7 @@
  * kanal för att skicka chattmeddelanden — huvudprocessen lägger på kontonumret
  * och pratar med Säkerkoll-API:t, så numret behöver aldrig leva i panelen. */
 const { contextBridge, ipcRenderer } = require('electron');
-// Kassan (checkout.html) laddas i samma vy. Den får BARA billing + locale – aldrig Falks agentbrygga (act/doAction/
+// Kassan (checkout.html) laddas i samma vy. Den får BARA billing + locale – aldrig Kryptos agentbrygga (act/doAction/
 // page/chat). Annars skulle ett komprometterat js.stripe.com kunna styra användarens flik och chatta på kvoten.
 const paKassan = (() => { try { return /\/checkout\.html$/.test(location.pathname); } catch { return false; } })();
 contextBridge.exposeInMainWorld('locale', {
@@ -23,12 +23,12 @@ if (!paKassan) {
     me: () => ipcRenderer.invoke('krypto:me'),
     samtycke: (v) => ipcRenderer.invoke('krypto:samtycke', v),
   });
-  /* Inställningar › Falk (falk-inst.js): panelens färg, textstorlek, svarslängd, hälsning och tänkord. */
+  /* Inställningar › Krypto (falk-inst.js): panelens färg, textstorlek, svarslängd, hälsning och tänkord. */
   contextBridge.exposeInMainWorld('falkInst', {
     alla: () => { try { return ipcRenderer.sendSync('falk-inst:alla') || {}; } catch { return {}; } },
     onAndrad: (cb) => ipcRenderer.on('falk-inst:andrad', (_e, v) => cb(v)),
   });
-  /* Falk ändrar Anpassa-inställningar (ui/anpassa-falk.js). Huvudprocessen avgör allt (anpassa-falk.js). */
+  /* Krypto ändrar Anpassa-inställningar (ui/anpassa-falk.js). Huvudprocessen avgör allt (anpassa-falk.js). */
   contextBridge.exposeInMainWorld('anpassaFalk', {
     lista: () => ipcRenderer.invoke('anpassa-falk:lista'),
     gor: (a) => ipcRenderer.invoke('anpassa-falk:gor', a),

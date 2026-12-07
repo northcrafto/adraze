@@ -1,5 +1,5 @@
 // Gemensamt för chattens tester: en egen kopia av adraze-api (tom temp-databas, mejl bara loggade) och
-// dolda AdRaze-instanser som loggas in med testkonton. Rör aldrig produktionsdatabasen eller riktiga konton.
+// dolda Säkerkoll-instanser som loggas in med testkonton. Rör aldrig produktionsdatabasen eller riktiga konton.
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -34,7 +34,7 @@ async function startaServer(rot) {
   const bas = 'http://127.0.0.1:' + port;
   return {
     bas, db, logg: () => logg,
-    // Ett verifierat AdRaze-konto med en inloggad session (som webbläsaren får efter inloggning)
+    // Ett verifierat Säkerkoll-konto med en inloggad session (som webbläsaren får efter inloggning)
     nyAnvandare(email, namn) {
       const id = Number(db.prepare('INSERT INTO users(email,verified,created_at,namn) VALUES(?,1,?,?)').run(email, Date.now(), namn || null).lastInsertRowid);
       const token = crypto.randomBytes(32).toString('base64url');
@@ -50,7 +50,7 @@ async function startaServer(rot) {
   };
 }
 
-// En dold AdRaze med egen profil och CDP-port. extraArgs: t.ex. låtsas-mikrofon.
+// En dold Säkerkoll med egen profil och CDP-port. extraArgs: t.ex. låtsas-mikrofon.
 async function startaInstans(rot, x, namn, apiBas, extraArgs = [], cdpPort) {
   const profil = H.tempDir('chatt-' + namn);
   const logg = path.join(profil, 'logg.txt');

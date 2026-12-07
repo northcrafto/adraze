@@ -162,14 +162,14 @@ async function kor(rot) {
     await S(`document.querySelector('#anp-sokmotorer .anpk-fchip').click(); 1`);
     R.ok('förslaget läggs tillbaka med sitt snabbord', !!(await vanta(async () => ((await egna()) || []).some((m) => m.namn === 'Wikipedia' && m.snabbord === 'w'))));
 
-    // 8. Privat flik: snabbord fungerar, men standard är alltid AdRaze Search
+    // 8. Privat flik: snabbord fungerar, men standard är alltid Säkerkoll Sök
     await M(`return An.satt('sok.standard', ${JSON.stringify(lokalId)}).ok`);
     await H.sov(200);
     const privat = await S(`(() => { closeSettings(); const t = createTab(null, true); return t.id; })()`);
     await H.sov(400);
-    R.ok('privat flik: vanlig sökning via AdRaze Search', (await nu('hund')) === 'https://search.adraze.app/search?q=hund', await nu('hund'));
+    R.ok('privat flik: vanlig sökning via Säkerkoll Sök', (await nu('hund')) === 'https://search.adraze.app/search?q=hund', await nu('hund'));
     R.ok('privat flik: snabbord fungerar', (await nu('lo hund')) === LOKAL.replace('%s', 'hund'));
-    R.ok('privat flik: etiketten är AdRaze Search', (await S(`document.getElementById('search-engine').textContent`)) === 'AdRaze Search');
+    R.ok('privat flik: etiketten är Säkerkoll Sök', (await S(`document.getElementById('search-engine').textContent`)) === 'Säkerkoll Sök');
     await S(`closeTab(byId(${privat})); 1`);
     await H.sov(500);
 

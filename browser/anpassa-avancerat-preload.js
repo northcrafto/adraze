@@ -3,7 +3,7 @@
  * påslagna skript (se anpassa-avancerat.js) och körs i varje ram före sidans egna skript.
  * Huvudprocessen avgör vilka skript ramen får – utifrån ramens adress som den själv känner till, barnläge,
  * inkognito och känsliga sidor. Här körs koden bara, i en EGEN isolerad värld: sidan kommer inte åt skriptet,
- * och skriptet kommer inte åt Node, den här preloadens värld (ipcRenderer) eller AdRazes API:er. */
+ * och skriptet kommer inte åt Node, den här preloadens värld (ipcRenderer) eller Säkerkolls API:er. */
 const { ipcRenderer, webFrame } = require('electron');
 
 (function () {
@@ -15,7 +15,7 @@ const { ipcRenderer, webFrame } = require('electron');
   let namngiven = false;
   const kor = (s) => {
     if (!s || typeof s.kod !== 'string') return;
-    if (!namngiven) { namngiven = true; try { webFrame.setIsolatedWorldInfo(varld, { name: 'AdRaze användarskript' }); } catch {} }
+    if (!namngiven) { namngiven = true; try { webFrame.setIsolatedWorldInfo(varld, { name: 'Säkerkoll användarskript' }); } catch {} }
     try { webFrame.executeJavaScriptInIsolatedWorld(varld, [{ code: s.kod, url: String(s.url || '') }]).catch(() => {}); } catch {}
   };
   // "Tidigt" direkt (före sidans skript), övriga när dokumentet har laddats (DOMContentLoaded)

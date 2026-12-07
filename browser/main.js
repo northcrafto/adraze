@@ -1,10 +1,10 @@
 'use strict';
 /*
- * AdRaze – demo (Electron/Chromium)
+ * Säkerkoll – demo (Electron/Chromium)
  * Arkitektur: varje FÖNSTER är en BrowserWindow som renderar "chrome"
  * (flikar/verktygsrad/startsida/varning) som HTML. Varje fliks webbsida är en
  * WebContentsView som huvudprocessen placerar i fönstrets innehållsyta.
- * Allt fönster-tillstånd (flikar, synlig flik, mått, Falk-panel) ligger i ett
+ * Allt fönster-tillstånd (flikar, synlig flik, mått, Krypto-panel) ligger i ett
  * per-fönster "ctx"-objekt i `wins`, nycklat på skalets webContents-id. IPC
  * routas till rätt fönster via `event.sender`.
  */
@@ -79,18 +79,18 @@ const importera = require('./importera');   // importera bokmärken/historik/lö
 const anpassa = require('./anpassa');      // gemensam butik för all anpassning (tema, flikar, verktygsfält …)
 const anpFlikar = require('./anpassa-flikar');   // Anpassa → flikar: sovande flikar, flikgrupper i menyn, Ctrl+Shift+A
 const sidopanel = require('./anpassa-sidopanel');   // Anpassa: sidopanel med webbappar (egna vyer bredvid sidan)
-const avancerat = require('./anpassa-avancerat');   // Anpassa → Avancerat: egen CSS (sajter + AdRaze) och användarskript
+const avancerat = require('./anpassa-avancerat');   // Anpassa → Avancerat: egen CSS (sajter + Säkerkoll) och användarskript
 const tillagg = require('./tillagg');        // Chrome-tillägg (Chrome Web Store)
 const blockinst = require('./blockinst');     // blockerarens inställningar (adraze://adblock)
 const blocksida = require('./blocksida');     // adraze://adblock, Blockera element, Glöm mig
-const sok = require('./sok');                 // sök på sidan (markerar i sidan, oberoende av findInPage)   // säker DNS, endast HTTPS, behörigheter, nedladdningsmapp, teckenstorlek   // AdRaze-blockeraren (samma regler som tillägget)
+const sok = require('./sok');                 // sök på sidan (markerar i sidan, oberoende av findInPage)   // säker DNS, endast HTTPS, behörigheter, nedladdningsmapp, teckenstorlek   // Säkerkoll-blockeraren (samma regler som tillägget)
 registerAdblockScheme();   // före app.ready
 
-const falkInst = require('./falk-inst');   // Inställningar › Falk: av/på, panelens bredd, färg, svarslängd …
+const falkInst = require('./falk-inst');   // Inställningar › Krypto: av/på, panelens bredd, färg, svarslängd …
 const jul = require('./jul');             // jultemat: säsong, frågan, julfärger, räknare per dag, julkalenderns luckor
 const CHATT_W = 420;        // chattens sidopanel (helskärm = hela webbytan)
 const wins = new Map();                 // skalets webContents-id -> ctx
-/* Konto per fönster (standard): varje fönster har sitt eget AdRaze-konto, och varje konto sina egna kakor i en
+/* Konto per fönster (standard): varje fönster har sitt eget Säkerkoll-konto, och varje konto sina egna kakor i en
  * egen lagring (partition) – Google m.fl. är alltid inloggat på rätt konto, och ett byte i ett fönster rör inte
  * de andra. Av: alla fönster delar ett konto och kakorna byts vid inloggning, som förr. Gäller efter omstart. */
 const KONTO_LAGE_FIL = path.join(app.getPath('userData'), 'adraze-konton-lage.json');
@@ -325,7 +325,7 @@ function hostCategory(url) {
     return TRACKER_HOSTS.has(hit) ? 'tracker' : 'ad';
   } catch { return null; }
 }
-// ── Filtermotor: AdRaze (adblock-adraze.js) – laddas en gång, aktiveras per session ──
+// ── Filtermotor: Säkerkoll (adblock-adraze.js) – laddas en gång, aktiveras per session ──
 let engine = null;                       // sätts till motorn när den är laddad (används som "är igång"-flagga)
 const blockedSessions = new Set();
 // Allowlist: blockera ALDRIG anrop till inloggnings-/konto-domäner (annars kan 2FA-verifiering m.m. hänga)
@@ -456,7 +456,7 @@ function sameSite(a, b) { const x = siteOf(a); return !!x && x === siteOf(b); }
 function isBlockedTarget(url, sourceUrl) {
   if (!/^https?:/i.test(url)) return true;            // javascript:, data:, blob:, about:blank-kedjor
   try {
-    if (adblock.checkTarget(url, sourceUrl)) return true;   // main_frame-regler + AdRazes popup-värdar
+    if (adblock.checkTarget(url, sourceUrl)) return true;   // main_frame-regler + Säkerkolls popup-värdar
   } catch {}
   return !!hostCategory(url);
 }
@@ -518,11 +518,11 @@ async function dailyImage() {
 // och "Försök igen" laddar om den. Ingen sida, inga nätanrop – bara text och en knapp.
 function felText(code, host) {
   const stavning = T('Kolla att adressen är rätt stavad'), dns = T('Kolla dina DNS-inställningar'), fel = T('Eller så är sidan bara fel eller nere just nu');
-  if ([-21, -106, -109].includes(code)) return [T('Du är inte ansluten till internet'), T('AdRaze kommer inte ut på nätet just nu.'), [T('Kolla wifi eller nätverkskabeln'), T('Starta om routern'), dns]];
+  if ([-21, -106, -109].includes(code)) return [T('Du är inte ansluten till internet'), T('Säkerkoll kommer inte ut på nätet just nu.'), [T('Kolla wifi eller nätverkskabeln'), T('Starta om routern'), dns]];
   if ([-105, -137].includes(code)) return [T('Sidan kan inte nås'), T('Det gick inte att hitta servern för {host}.', { host }), [stavning, dns, fel]];
   if ([-7, -118].includes(code)) return [T('Sidan kan inte nås'), T('{host} tog för lång tid att svara.', { host }), [T('Försök igen om en stund'), dns, fel]];
   if (code === -102) return [T('Sidan kan inte nås'), T('{host} vägrade att ansluta.', { host }), [stavning, fel]];
-  if (code <= -200 && code > -300) return [T('Anslutningen är inte säker'), T('Certifikatet för {host} är ogiltigt. AdRaze stoppade sidan för att skydda dig.', { host }), [T('Kolla att datorns datum och tid stämmer'), fel]];
+  if (code <= -200 && code > -300) return [T('Anslutningen är inte säker'), T('Certifikatet för {host} är ogiltigt. Säkerkoll stoppade sidan för att skydda dig.', { host }), [T('Kolla att datorns datum och tid stämmer'), fel]];
   return [T('Sidan kan inte nås'), T('Det gick inte att ladda {host}.', { host }), [stavning, dns, fel]];
 }
 function visaFelsida(wc, code, desc, url) {
@@ -580,7 +580,7 @@ function applyBounds(ctx) {
     if (ctx.chattView) ctx.chattView.setVisible(false);
     return;
   }
-  const full = ctx.kryptoOpen && ctx.kryptoFull;              // Falk i helskärm (täcker webbytan)
+  const full = ctx.kryptoOpen && ctx.kryptoFull;              // Krypto i helskärm (täcker webbytan)
   // Sidopanelerna glider in/ut (panelSlide driver pK/pC 0→1). Webbsidan byter bredd EN gång: när panelen
   // har glidit klart in, eller direkt när den börjar glida ut – då slipper sidan räknas om varje bildruta.
   const tK = (ctx.kryptoOpen && !full) ? 1 : 0, tC = (ctx.chattOpen && !ctx.chattFull) ? 1 : 0;
@@ -591,7 +591,7 @@ function applyBounds(ctx) {
   const ease = (t) => 1 - Math.pow(1 - t, 3);
   const eK = ease(ctx.pK), eC = ease(ctx.pC);
   const kw = (tK && ctx.pK === 1) ? falkInst.bredd() : 0;             // sidopanelens bredd för webbsidan (0 i helskärm – panelen ligger ovanpå)
-  const cw = (tC && ctx.pC === 1) ? CHATT_W : 0;              // chattens sidopanel (till vänster om Falk om båda är öppna)
+  const cw = (tC && ctx.pC === 1) ? CHATT_W : 0;              // chattens sidopanel (till vänster om Krypto om båda är öppna)
   const R = Math.round;
   { const inset = (ctx.kryptoOpen && full) || (ctx.chattOpen && ctx.chattFull) ? R(b.width) : kw + cw;   // skalets egna sidor får samma högerkant som webbsidan
     if (ctx.panelInset !== inset) { ctx.panelInset = inset; sendTo(ctx, 'panel-inset', inset); } }
@@ -610,13 +610,13 @@ function applyBounds(ctx) {
     }
     if (vis) {
       if (ctx.chattFull) ctx.chattView.setBounds({ x: R(b.x + ctx.leftInset), y: R(b.y), width: Math.max(0, R(b.width - kw - ctx.leftInset)), height: R(b.height) });
-      else ctx.chattView.setBounds({ x: R(b.x + b.width - (tK && tC ? falkInst.bredd() * eK : 0) - CHATT_W * eC), y: R(b.y), width: CHATT_W, height: R(b.height) });   // vid byte glider chatten rakt in under Falk som glider ut
+      else ctx.chattView.setBounds({ x: R(b.x + b.width - (tK && tC ? falkInst.bredd() * eK : 0) - CHATT_W * eC), y: R(b.y), width: CHATT_W, height: R(b.height) });   // vid byte glider chatten rakt in under Krypto som glider ut
     }
   }
   if (ctx.kryptoView) {
     const vis = full ? true : ctx.pK > 0;
     ctx.kryptoView.setVisible(vis);
-    // Falk får veta när panelen öppnas/stängs (nytt samtal om den varit stängd i 30 min, se krypto.html)
+    // Krypto får veta när panelen öppnas/stängs (nytt samtal om den varit stängd i 30 min, se krypto.html)
     if (ctx.kryptoView._vis !== vis) { ctx.kryptoView._vis = vis; try { ctx.kryptoView.webContents.send('krypto-synlig', vis); } catch {} }
     if (vis) {
       if (full) ctx.kryptoView.setBounds({ x: R(b.x + ctx.leftInset), y: R(b.y), width: R(b.width - ctx.leftInset), height: R(b.height) });
@@ -646,7 +646,7 @@ function showOnly(ctx, tabId) {
   // nya fliken hela fönstret utan flikrad, och F11 kom inte ut eftersom htmlFull aldrig släpptes.
   if (ctx.htmlFull && ctx.htmlFullTab !== tabId) { const was = ctx._wasFull; avslutaHtmlFull(ctx); setFull(ctx, was); }
   if (ctx.visibleTab && ctx.visibleTab !== tabId) ctx.lastActive.set(ctx.visibleTab, now); // starta ledig-klockan för fliken vi lämnar
-  ctx.visibleTab = tabId; ctx.senasteFlik = tabId;   // Falk: fliken man senast tittade på, även när skalet tillfälligt gömt den
+  ctx.visibleTab = tabId; ctx.senasteFlik = tabId;   // Krypto: fliken man senast tittade på, även när skalet tillfälligt gömt den
   ctx.lastActive.set(tabId, now);
   ctx.views.forEach((v, id) => v.setVisible(id === tabId));
   if (ctx.findView && ctx.findTab !== tabId) closeFind(ctx, true);
@@ -824,11 +824,11 @@ function buildContextMenu(ctx, wc, params) {
     const sel = params.selectionText.trim();
     const short = sel.length > 24 ? sel.slice(0, 24) + '…' : sel;
     t.push({ label: T('Kopiera'), role: 'copy' });
-    t.push({ label: T('Sök med AdRaze Search efter "{x}"', { x: short }), click: () => sendTo(ctx, 'open-new-tab', 'https://search.adraze.app/search?q=' + encodeURIComponent(sel)) });
+    t.push({ label: T('Sök med Säkerkoll Sök efter "{x}"', { x: short }), click: () => sendTo(ctx, 'open-new-tab', 'https://search.adraze.app/search?q=' + encodeURIComponent(sel)) });
     t.push({ type: 'separator' });
   }
   if (/^https?:/i.test(url) && blocksida.kanBlockeraElement(wc)) {
-    t.push({ label: T('Blockera element'), click: () => blocksida.blockeraElement(wc, params.x, params.y, { rad: T('Klicka på det du vill dölja · Esc avbryter'), klar: T('Dolt. Ångra under adraze://adblock') }) });
+    t.push({ label: T('Blockera element'), click: () => blocksida.blockeraElement(wc, params.x, params.y, { rad: T('Klicka på det du vill dölja · Esc avbryter'), klar: T('Dolt. Ångra under säkerkoll://adblock') }) });
     t.push({ type: 'separator' });
   }
   { const v = avancerat.menyval(wc); if (v.length) t.push(...v, { type: 'separator' }); }   // Anpassa → Avancerat: "Redigera CSS för den här sajten"
@@ -897,7 +897,7 @@ function ensureView(ctx, tabId) {
   wc.setWindowOpenHandler((details) => {
     const url = details.url || '';
     const from = wc.getURL();
-    // Webbsidor får aldrig öppna AdRazes egna sidor eller lokala filer (som chrome:// i Chrome)
+    // Webbsidor får aldrig öppna Säkerkolls egna sidor eller lokala filer (som chrome:// i Chrome)
     if (internAdress(url) && webbAdress(from)) return { action: 'deny' };
     if (/^(file|devtools|chrome|chrome-extension):/i.test(url)) return { action: 'deny' };
     // Popup-storm: Chrome/Brave tillåter EXAKT ett fönster per klick. Fler window.open inom
@@ -976,7 +976,7 @@ function ensureView(ctx, tabId) {
       if (!(lc && Date.now() - lc.t < 5000)) {
         e.preventDefault();
         adblockCount++; broadcast('adblock:count', adblockCount); traff('ad', wc.session); flikBlockerad(wc);
-        sendTo(ctx, 'toast', T('AdRaze stoppade en omdirigering till {x}', { x: siteOf(url) || url }));
+        sendTo(ctx, 'toast', T('Säkerkoll stoppade en omdirigering till {x}', { x: siteOf(url) || url }));
         return;
       }
     }
@@ -996,7 +996,7 @@ function ensureView(ctx, tabId) {
   wc.on('will-redirect', (e, url) => {
     if (adblockOn && isBlockedTarget(url, wc.getURL())) { try { e.preventDefault(); } catch {} }
   });
-  // AdRaze stoppade huvudsidan (security-listan) → skalets röda varning i stället för en tom sida
+  // Säkerkoll stoppade huvudsidan (security-listan) → skalets röda varning i stället för en tom sida
   wc.on('did-fail-load', (_e, code, _desc, url, isMain) => {
     if (isMain && code === -20 && adblock.isDanger(url)) sendTo(ctx, 'adraze-danger', tabId, url);
     // Endast HTTPS: sajten svarade inte säkert → skalet frågar om man vill fortsätta osäkert
@@ -1092,7 +1092,7 @@ blocksida.setup({
   tema: () => senasteTema, sprak: () => uiLang, localeDict: (l) => localeDict(l),
   toast: (wc, text) => { const ctx = wc.__ctx; if (ctx) sendTo(ctx, 'toast', text); },
 });
-/* AdRaze-kontot: samma konton som adraze.app (api.adraze.app). Webbläsaren skickar app:true och
+/* Säkerkoll-kontot: samma konton som adraze.app (api.adraze.app). Webbläsaren skickar app:true och
  * får sessionen som en nyckel (Bearer) i stället för kakor. Svaren översätts till skalets gamla form
  * ({ ok, needCode, token, email, name, message, error }). */
 const ADRAZE_API = process.env.ADRAZE_API || 'https://api.adraze.app';
@@ -1130,7 +1130,25 @@ function inloggadSvar(j) {
   return { ok: true, token: j.token, email: (j.me && j.me.email) || '', name: (j.me && j.me.namn) || '', pro: !!(j.me && j.me.pro) };
 }
 ipcMain.handle('auth:login', async (_e, d) => inloggadSvar(await adrazeApi('/auth/login', { email: d && d.email, password: d && d.password, app: true, enhet: lasEnhet() || undefined })));
-// Google: inloggningen öppnas i en vanlig AdRaze-flik mot adraze.app/app-google. Flikarna ser ut som
+// Säkerkoll-kontonummer (16 siffror) + valfritt användarnamn. Svaret har samma form som övriga inloggningar ({ok, me, token, enhet});
+// me.email är null för de här kontona. Ett nummer som är kopplat till ett mejlkonto ger 409 linked_to_email.
+ipcMain.handle('auth:konto', async (_e, d) => {
+  const konto = String((d && d.konto) || '').replace(/\D/g, '');
+  const anvandarnamn = String((d && d.anvandarnamn) || '').trim().slice(0, 32);
+  if (konto.length !== 16) return { ok: false, message: T('Kontonumret har 16 siffror.') };
+  const j = await adrazeApi('/auth/sakerkoll', { konto, anvandarnamn: anvandarnamn || undefined, app: true });
+  if (!j.ok) {
+    if (j.status === 409 && j.message === 'linked_to_email') return { ok: false, kopplatTillMejl: true };
+    if (j.status === 429) return { ok: false, message: T('För många försök. Vänta en stund och försök igen.') };
+    return j;
+  }
+  const svar = inloggadSvar(j);
+  const sk = j.me && j.me.sakerkoll;
+  if (svar.ok && !svar.name && sk && sk.anvandarnamn) svar.name = String(sk.anvandarnamn);
+  if (svar.ok && sk && sk.last4) svar.konto4 = String(sk.last4).replace(/\D/g, '').slice(-4);
+  return svar;
+});
+// Google: inloggningen öppnas i en vanlig Säkerkoll-flik mot adraze.app/app-google. Flikarna ser ut som
 // riktiga Chrome för Google (content-preload) – ett separat Electron-fönster stoppas av Google
 // ("webbläsaren kanske inte är säker"). Sidan lägger nyckeln i #klar=…, fliken fångas här och stängs.
 const ADRAZE_SITE = process.env.ADRAZE_SITE || 'https://adraze.app';
@@ -1183,10 +1201,13 @@ ipcMain.handle('auth:session', async (_e, d) => {
   const j = await adrazeApi('/me', null, d && d.token, 'GET');
   return j.ok ? { ok: true, email: j.me.email, name: j.me.namn || '', avatar: j.me.avatar || null, pro: !!j.me.pro } : j;
 });
-// Profilbilden hör till AdRaze-kontot (samma som på adraze.app) och visas även i chatten.
+// Profilbilden hör till Säkerkoll-kontot (samma som på adraze.app) och visas även i chatten.
 ipcMain.handle('auth:avatar', (_e, d) => adrazeApi('/me/avatar', { bild: (d && typeof d.image === 'string') ? d.image : null }, d && d.token));
 ipcMain.handle('auth:logout', async (_e, d) => { await adrazeApi('/barn/logout', {}, d && d.token); return adrazeApi('/auth/logout', {}, d && d.token); });
-ipcMain.handle('auth:delete', (_e, d) => adrazeApi('/me/delete', { password: (d && d.password) || '' }, d && d.token));
+ipcMain.handle('auth:delete', (_e, d) => {
+  const konto = String((d && d.konto) || '').replace(/\D/g, '');   // kontonummerkonton bekräftar med numret i stället för lösenord
+  return adrazeApi('/me/delete', konto ? { konto } : { password: (d && d.password) || '' }, d && d.token);
+});
 /* Session speglas krypterat i OS-nyckelringen (safeStorage) så inloggningen överlever
  * även om skalets localStorage skulle tömmas. Bara token+profil, aldrig lösenord. */
 // engångsflytt av filer från Vaka-tiden (vaka-*.dat/.key → adraze-*)
@@ -1204,7 +1225,7 @@ function skrivSessionFil(acc) {
 ipcMain.handle('auth:remember', (_e, acc) => {
   try { return { ok: skrivSessionFil(acc) }; } catch { return { ok: false }; }
 });
-/* Eget konto per fönster: vilket konto AdRaze startar med nästa gång (sessionsfilen ovan). Förr vann det konto som
+/* Eget konto per fönster: vilket konto Säkerkoll startar med nästa gång (sessionsfilen ovan). Förr vann det konto som
  * loggade in SENAST i något fönster – ett barnkonto som testades i ett andra fönster gjorde att huvudkontots fönster
  * kom tillbaka som barnet efter omstart. Nu: det senast använda fönstrets konto, men är ett vuxenkonto öppet i
  * något fönster vinner det (vuxenkontot är ju redan öppet på datorn – barnets dator med bara barnet inloggat
@@ -1352,7 +1373,8 @@ ipcMain.handle('profiler:spara', (_e, d) => {
   const l = lasProfiler();
   const gammal = l.find((p) => p.key === key);
   const avatar = (d.avatar === undefined) ? (gammal && gammal.avatar) || null : (typeof d.avatar === 'string' && d.avatar.length < 400000 ? d.avatar : null);
-  const ny = { key, account: { token: acc.token, email: acc.email || '', pro: !!acc.pro, name: acc.name || '', isChild: !!acc.isChild, childId: acc.childId || undefined }, avatar, senast: Date.now() };
+  const ny = { key, account: { token: acc.token, email: acc.email || '', pro: !!acc.pro, name: acc.name || '', isChild: !!acc.isChild, childId: acc.childId || undefined,
+    skId: typeof acc.skId === 'string' ? acc.skId.slice(0, 40) : undefined, konto4: typeof acc.konto4 === 'string' ? acc.konto4.replace(/\D/g, '').slice(-4) : undefined }, avatar, senast: Date.now() };
   sparaProfiler([ny].concat(l.filter((p) => p.key !== key)));
   return { ok: true };
 });
@@ -1375,7 +1397,7 @@ ipcMain.handle('profiler:ta-bort', async (_e, key) => {
   }
   return { ok: true };
 });
-/* AdRaze Familj (api.adraze.app): föräldern skapar barnkonton; barnet loggar in med sin barnkod
+/* Säkerkoll Familj (api.adraze.app): föräldern skapar barnkonton; barnet loggar in med sin barnkod
  * och en kod som mejlas till föräldern vid varje inloggning. Svaren översätts till skalets form. */
 const barnUt = (c) => ({ id: c.id, name: c.namn, age: c.alder, code: c.kod, blocklist: c.blocklista || [], allows: c.tillat || [], last_seen: c.senast || 0, sessions: c.inloggningar || 0, requests: Array.isArray(c.fragor) ? c.fragor : [], sound: c.sparrljud || null });
 ipcMain.handle('family:child', async (_e, d) => {
@@ -1442,7 +1464,7 @@ ipcMain.handle('family:logout-session', async (_e, d) => {
   const j = await adrazeApi('/familj/logga-ut-inloggning', { barn_id: d && d.child_id, sid: d && d.sid }, d && d.token);
   return j.ok ? { ok: true, ended: j.avslutade } : j;
 });
-/* ── Chatt (E2E, samma som Säkerkoll-communityn) mot AdRaze-kontot ──
+/* ── Chatt (E2E, samma som Säkerkoll-communityn) mot Säkerkoll-kontot ──
  * Sidan (ui/chatt.html) ligger i en egen WebContentsView med egen partition, så den aldrig delar
  * lagring med skalet (där kontots token ligger) eller med webbsidor. Den pratar bara med
  * huvudprocessen: chatt:api lägger på kontots token och anropar ADRAZE_API + '/chatt' + sökväg.
@@ -1606,7 +1628,7 @@ ipcMain.handle('chatt:api', async (e, d) => {
 /* ── Lösenord — PER KONTO, låsta när man är utloggad ── */
 const PW_FILE = path.join(app.getPath('userData'), 'skoll-passwords.json');   // legacy (migreras in i kontot vid första inlogg)
 const PW_DIR = path.join(app.getPath('userData'), 'passwords');
-let currentAcctKey = null;                                                    // vilket AdRaze-konto som är inloggat (kaka-valv + lösenord)
+let currentAcctKey = null;                                                    // vilket Säkerkoll-konto som är inloggat (kaka-valv + lösenord)
 function keyHash(k) { return crypto.createHash('sha1').update(String(k || '')).digest('hex'); }
 let _pwNyckel;   // satt under ett lösenordsanrop i per fönster-läge (fönstrets konto)
 const pwKey = () => (_pwNyckel !== undefined ? _pwNyckel : currentAcctKey) || 'lokal';
@@ -1640,7 +1662,7 @@ function wwwTvilling(origin) {
   } catch { return ''; }
 }
 ipcMain.handle('pw:for-origin', medKonto((e) => {
-  // Falk skickade nyss simulerad inmatning hit → lämna inte ut lösenord (samma skydd som kortväljaren).
+  // Krypto skickade nyss simulerad inmatning hit → lämna inte ut lösenord (samma skydd som kortväljaren).
   if (e.sender.__falkSenast && Date.now() - e.sender.__falkSenast < 15000) return [];
   const origin = ramOrigin(e);
   if (!origin) return [];
@@ -1726,13 +1748,13 @@ async function restoreAccountCookies(key, ses) {
     } catch {}
   }
 }
-// Rensar BARA webb-cookies (Google m.fl.) — ALDRIG localStorage, där skalets AdRaze-inloggning bor.
+// Rensar BARA webb-cookies (Google m.fl.) — ALDRIG localStorage, där skalets Säkerkoll-inloggning bor.
 async function clearWebSession(ses) { try { await (ses || session.defaultSession).clearStorageData({ storages: ['cookies'] }); } catch {} }
 
 // Engångsstädning (0.3.50): versioner <=0.3.48 kunde binda Googles icke-Secure auth-cookies
 // (SID/HSID/APISID) till fel source-scheme (http/port 80) vid konto-aterstallning -> Google
 // visade "problem med dina cookie-installningar". Rensa Google-cookies EN gang sa de satts
-// rena vid nasta inloggning. Ror bara google-doman + snapshots, ALDRIG localStorage/AdRaze-inlogg.
+// rena vid nasta inloggning. Ror bara google-doman + snapshots, ALDRIG localStorage/Säkerkoll-inlogg.
 async function migrateGoogleCookieFix() {
   try {
     const marker = path.join(app.getPath('userData'), 'migr-google-cookies-v1.done');
@@ -1826,7 +1848,7 @@ ipcMain.handle('session:logout', (e, d) => iSessionKo(async () => {
 }));
 
 /* ── Konto per fönster: en partition per konto ──
- * persist:konto-<hash> per AdRaze-konto; utloggade fönster använder standardsessionen.
+ * persist:konto-<hash> per Säkerkoll-konto; utloggade fönster använder standardsessionen.
  * Första gången en kontopartition används fylls den från kontots kakvalv (det som sparades i delat läge).
  * Byter man läge flyttas kakorna: delat → per fönster lägger standardsessionens kakor i det senaste kontots
  * valv; per fönster → delat sparar varje partitions kakor i valven och lägger tillbaka det senaste kontots. */
@@ -1962,7 +1984,7 @@ function oversattning() {
 
 /* ── Översätt sidan på plats ──
  * Förr öppnades translate.google.com i en ny flik, så att Google fick både adressen och användarens IP. Nu översätts
- * texten i sidan: content-preload.js samlar texten, vi skickar den till AdRazes server (/oversatt) som frågar
+ * texten i sidan: content-preload.js samlar texten, vi skickar den till Säkerkolls server (/oversatt) som frågar
  * översättningstjänsten åt oss. En liten ruta under adressfältet visar läget och låter en byta språk eller gå tillbaka. */
 const OVS_W = 322;
 const ovsNamn = (kod, visaPa) => { try { return new Intl.DisplayNames([visaPa || uiLang || 'sv'], { type: 'language' }).of(kod === 'no' ? 'nb' : kod) || kod; } catch { return kod; } };
@@ -2063,7 +2085,7 @@ ipcMain.on('ovs:storlek', (e, h) => { const ctx = ovsCtx(e); if (ctx && Number(h
 ipcMain.on('ovs:original', (e) => { const ctx = ovsCtx(e); if (ctx && ctx._ovsWc) oversattAterstall(ctx, ctx._ovsWc); });
 ipcMain.on('ovs:oversatt', (e, till) => { const ctx = ovsCtx(e); if (ctx && ctx._ovsWc) oversattSidan(ctx, ctx._ovsWc, String(till || '')); });
 
-/* ── AdRaze Wallet (kort-plånbok, E2E-krypterad på enheten) ──
+/* ── Säkerkoll Plånbok (kort-plånbok, E2E-krypterad på enheten) ──
  * Zero-knowledge: korten lämnar ALDRIG datorn. På disk ligger bara chiffertext
  * (AES-256-GCM). Nyckeln är slumpad per enhet och slås själv in i OS:ets
  * nyckelring via Electrons safeStorage (Keychain/libsecret/DPAPI) – finns ingen
@@ -2179,8 +2201,8 @@ ipcMain.on('wallet:nav', (e, key) => {
 });
 ipcMain.handle('wallet:valj', (e, id) => {
   if (!huvudram(e)) return null;
-  // Falk (agenten) skickade nyss simulerad inmatning till den här fliken → lämna aldrig ut kortet. En ond kassasida
-  // kan annars be Falk klicka kortfältet + ner + enter och få hela kortet utan att användaren valt något.
+  // Krypto (agenten) skickade nyss simulerad inmatning till den här fliken → lämna aldrig ut kortet. En ond kassasida
+  // kan annars be Krypto klicka kortfältet + ner + enter och få hela kortet utan att användaren valt något.
   if (e.sender.__falkSenast && Date.now() - e.sender.__falkSenast < 15000) return null;
   const o = ramOrigin(e);
   if (!/^https:\/\//.test(o)) return null;                     // bara krypterade sidor (som Chrome)
@@ -2420,7 +2442,7 @@ ipcMain.on('dl:keep-anyway', (_e, id) => {
 });
 
 /* ────────── IPC – per fönster (routas via event.sender) ────────── */
-// Flikar laddar bara webbadresser och AdRazes egna sidor – aldrig file: (lokala filer delar ursprung med skalet
+// Flikar laddar bara webbadresser och Säkerkolls egna sidor – aldrig file: (lokala filer delar ursprung med skalet
 // och kom åt dess localStorage med inloggningstoken, historiken och kakvalvet på disken)
 const flikUrlOk = (u) => /^(https?:|adraze:|about:|view-source:https?:)/i.test(String(u || ''));
 ipcMain.on('view:load', (e, tabId, url) => { const ctx = ctxFor(e); if (!ctx || !flikUrlOk(url)) return; ctx.discarded.delete(tabId); ensureView(ctx, tabId).webContents.loadURL(url).catch(() => {}); showOnly(ctx, tabId); });
@@ -2659,7 +2681,7 @@ ipcMain.on('open-app-menu', (e) => {
   Menu.buildFromTemplate(t).popup({ window: ctx.win });
 });
 
-/* ── Falk-panel (per fönster) ── */
+/* ── Krypto-panel (per fönster) ── */
 function loadKrypto(ctx, mode) {
   if (!ctx.kryptoView) return;
   if (ctx.kryptoView._mode === mode) return;   // redan rätt innehåll
@@ -2673,8 +2695,8 @@ function loadKrypto(ctx, mode) {
 }
 ipcMain.on('krypto:toggle', (e, open, mode, token) => {
   const ctx = ctxFor(e); if (!ctx) return;
-  ctx.kryptoOpen = !!open && !falkInst.av();   // Falk avstängd i Inställningar › Falk: panelen öppnas aldrig
-  if (token) ctx.authToken = token;   // sessionstoken för Falk-chattens API-anrop
+  ctx.kryptoOpen = !!open && !falkInst.av();   // Krypto avstängd i Inställningar › Krypto: panelen öppnas aldrig
+  if (token) ctx.authToken = token;   // sessionstoken för Krypto-chattens API-anrop
   if (ctx.kryptoOpen) {
     if (!ctx.kryptoView) {
       ctx.kryptoView = new WebContentsView({ webPreferences: { preload: path.join(__dirname, 'krypto-preload.js'), contextIsolation: true } });
@@ -2706,15 +2728,15 @@ ipcMain.on('krypto:toggle', (e, open, mode, token) => {
   }
   applyBounds(ctx);
 });
-// Skicka en färdig fråga (från "Var ska jag börja?"-quizet) in i Falk-panelen.
+// Skicka en färdig fråga (från "Var ska jag börja?"-quizet) in i Krypto-panelen.
 ipcMain.on('krypto:prefill', (e, text) => {
   const ctx = ctxFor(e) || e.sender.__ctx; if (!ctx || !ctx.kryptoView || falkInst.av()) return;
   const wc = ctx.kryptoView.webContents, skicka = () => { try { wc.send('krypto-prefill', String(text || '')); } catch {} };
-  // Anpassa/startsida (Falk-rutan): panelen kan just ha öppnats och laddar fortfarande → skicka när den laddat klart
+  // Anpassa/startsida (Krypto-rutan): panelen kan just ha öppnats och laddar fortfarande → skicka när den laddat klart
   if (wc.isLoading()) wc.once('did-finish-load', skicka); else skicka();
 });
-// Falk helskärm på/av: panelen täcker hela webbytan (enklare att läsa/skriva långa rapporter).
-// Förnamnet till Falks hälsning ("Hej, Cetto"). Bara namnet, aldrig token.
+// Krypto helskärm på/av: panelen täcker hela webbytan (enklare att läsa/skriva långa rapporter).
+// Förnamnet till Kryptos hälsning ("Hej, Cetto"). Bara namnet, aldrig token.
 ipcMain.handle('krypto:me', async (e) => {
   const ctx = e.sender.__ctx; const token = ctx && ctx.authToken;
   if (!token) return { name: '' };
@@ -2727,7 +2749,7 @@ ipcMain.on('krypto:expand', (e, full) => {
   applyBounds(ctx); raiseKrypto(ctx);
 });
 
-/* Falk-chatt: proxar till AdRazes server med fönstrets token, så token aldrig
+/* Krypto-chatt: proxar till Säkerkolls server med fönstrets token, så token aldrig
  * behöver ligga i panelen. */
 const KRYPTO_LOG = path.join(app.getPath('userData'), 'krypto-chat.log');
 function klog(o) { try { fs.appendFileSync(KRYPTO_LOG, new Date().toISOString() + ' ' + JSON.stringify(o) + '\n'); } catch {} }
@@ -2737,14 +2759,14 @@ async function billingCall(e, pathname, body) {
   const ctx = e.sender.__ctx; const token = ctx && ctx.authToken;
   if (!token) return { ok: false, error: 'no_session', needLogin: true };
   try {
-    // AdRazes egen server (pro.js): Stripe-prenumeration på AdRaze-kontot
+    // Säkerkolls egen server (pro.js): Stripe-prenumeration på Säkerkoll-kontot
     const r = await fetch(ADRAZE_API + '/pro/' + pathname, {
       method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {}), signal: AbortSignal.timeout(30000),
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401) return { ok: false, error: 'no_session', needLogin: true };
-    if (!r.ok || !j.ok) return { ok: false, error: j.error === 'already_pro' ? 'already_pro' : 'http_' + r.status, message: j.message || j.error || 'Något gick fel. Försök igen.' };
+    if (!r.ok || !j.ok) return { ok: false, error: j.error === 'already_pro' ? 'already_pro' : 'http_' + r.status, kalla: j.kalla === 'sakerkoll' ? 'sakerkoll' : undefined, message: j.message || j.error || 'Något gick fel. Försök igen.' };
     return j;
   } catch { return { ok: false, error: 'unreachable', message: 'Kunde inte nå servern. Kontrollera din uppkoppling.' }; }
 }
@@ -2774,9 +2796,9 @@ ipcMain.handle('pro:cancel', (e, t) => proCall(e, 'POST', 'cancel', t));
 ipcMain.handle('pro:resume', (e, t) => proCall(e, 'POST', 'resume', t));
 ipcMain.handle('billing:intent', (e, plan) => billingCall(e, 'intent', { plan: String(plan || 'pro_month') }));
 ipcMain.handle('billing:confirm', (e, d) => billingCall(e, 'confirm', { subscription: d && d.subscription, payment_intent: d && d.payment_intent }));
-// Samtycke (Store-policy 10.5.2): inget skickas till AI-tjänsten förrän användaren sagt ja i Falk-panelen
+// Samtycke (Store-policy 10.5.2): inget skickas till AI-tjänsten förrän användaren sagt ja i Krypto-panelen
 ipcMain.handle('krypto:samtycke', (_e, v) => { if (typeof v === 'boolean') webb.setFalkSamtycke(v); return !!webb.prefs.falkSamtycke; });
-// Falks kvot (gratis: 50 000 tokens och 2 sökfrågor per 14 dagar, Pro: 2 miljoner per 30 dagar), visas i panelen
+// Kryptos kvot (gratis: 50 000 tokens och 2 sökfrågor per 14 dagar, Pro: 2 miljoner per 30 dagar), visas i panelen
 ipcMain.handle('krypto:kvot', async (e) => {
   const ctx = e.sender.__ctx, token = ctx && ctx.authToken;
   if (!token || falkInst.av()) return null;
@@ -2787,35 +2809,35 @@ ipcMain.handle('krypto:kvot', async (e) => {
   } catch { return null; }
 });
 ipcMain.handle('krypto:chat', async (e, messages, opts) => {
-  // Falk avstängd: ingenting lämnar datorn, även om en gammal panel skulle leva kvar
-  if (falkInst.av()) return { ok: false, message: 'Falk är avstängd. Slå på den under Inställningar › Falk.' };
-  if (!webb.prefs.falkSamtycke) return { ok: false, samtycke: true, message: 'Godkänn först att Falk får skicka till AI-tjänsten.' };
+  // Krypto avstängd: ingenting lämnar datorn, även om en gammal panel skulle leva kvar
+  if (falkInst.av()) return { ok: false, message: 'Krypto är avstängd. Slå på den under Inställningar › Krypto.' };
+  if (!webb.prefs.falkSamtycke) return { ok: false, samtycke: true, message: 'Godkänn först att Krypto får skicka till AI-tjänsten.' };
   const ctx = e.sender.__ctx;
   const token = ctx && ctx.authToken;
-  if (!token) { klog({ stage: 'no-token' }); return { ok: false, needLogin: true, message: 'Logga in med din mejl (kontoknappen) för att låsa upp Falk.' }; }
+  if (!token) { klog({ stage: 'no-token' }); return { ok: false, needLogin: true, message: 'Logga in med din mejl (kontoknappen) för att låsa upp Krypto.' }; }
   const payload = { messages: (Array.isArray(messages) ? messages : []).slice(-16), ...(opts && opts.flik ? { flik: true } : {}), ...(opts && (opts.modell === 'qwen' || opts.modell === 'deepseek') ? { modell: opts.modell } : {}) };
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      // AdRazes egen server (pro.js /falk/chat): gratis med liten kvot, Pro med stor
+      // Säkerkolls egen server (pro.js /falk/chat): gratis med liten kvot, Pro med stor
       const r = await fetch(ADRAZE_API + '/falk/chat', {
         method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json', authorization: 'Bearer ' + token },
         body: JSON.stringify(payload), signal: AbortSignal.timeout(90000),
       });
       const json = await r.json().catch(() => ({}));
-      if (r.status === 401) return { ok: false, needLogin: true, message: 'Logga in igen för att använda Falk.' };
+      if (r.status === 401) return { ok: false, needLogin: true, message: 'Logga in igen för att använda Krypto.' };
       if (!r.ok || !json.ok) { klog({ stage: 'http', attempt, status: r.status, error: json.error }); return { ok: false, error: json.error, message: json.message || json.error || 'Något gick fel. Försök igen om en stund.', ...(json.kvot ? { kvot: json.kvot } : {}) }; }
       klog({ stage: 'ok', attempt });
       return { ok: true, reply: json.reply, sources: Array.isArray(json.sources) ? json.sources.slice(0, 6) : [], actions: Array.isArray(json.actions) ? json.actions.slice(0, 3) : [],
         ...(json.kvot ? { kvot: json.kvot } : {}), ...(json.modell ? { modell: String(json.modell) } : {}), ...(json.uppgradera ? { uppgradera: String(json.uppgradera) } : {}) };
     } catch (err) {
       klog({ stage: 'throw', attempt, err: String(err && (err.name || err.message || err)) });
-      if (attempt === 2) return { ok: false, message: 'Kunde inte nå Falk just nu. Kontrollera din uppkoppling och försök igen.' };
+      if (attempt === 2) return { ok: false, message: 'Kunde inte nå Krypto just nu. Kontrollera din uppkoppling och försök igen.' };
       await new Promise((r) => setTimeout(r, 800)); // kort backoff, försök igen en gång
     }
   }
 });
 
-/* Falk ser och styr fliken: panelen ber om en bild av sidan (text + numrerade knappar, länkar och fält)
+/* Krypto ser och styr fliken: panelen ber om en bild av sidan (text + numrerade knappar, länkar och fält)
  * och skickar handlingar (klicka, skriv, tangent, gå till, scrolla, tillbaka). Allt körs i en egen isolerad
  * värld så sidans skript varken ser eller kan påverka det. Lösenord och kortuppgifter läses eller skrivs aldrig,
  * och sista köp-/betala-klicket kräver att användaren godkänner i panelen. */
@@ -2846,14 +2868,14 @@ const FALK_BILD = `(() => {
   return { url: location.href, titel: document.title, text, items, nere: Math.round(scrollY), hojd: document.documentElement.scrollHeight, fonster: innerHeight };
 })()`;
 const FALK_KOP = /(slutför|genomför|bekräfta|lägg|skicka|godkänn|fullfölj)\s*(köp|beställning|order|betalning)|^\s*(köp|betala|beställ|swisha)(\s+(nu|och betala|med\s+\S+))?\s*$|\bbetala\b|place\s+order|buy\s+now|\bpay\b|complete\s+(purchase|order|payment)|confirm\s+(order|purchase|payment)|submit\s+(order|payment)|purchase|\b(skicka|send|publicera|post(a)?|svara|reply|radera|ta\s*bort|delete|överför|transfer|signera|sign|slutför|godkänn|approve|bekräfta|confirm)\b/i;
-// Är det fokuserade elementet ett kort- eller lösenordsfält? (Falk ska aldrig skriva/trycka i dem – se wallet:valj)
+// Är det fokuserade elementet ett kort- eller lösenordsfält? (Krypto ska aldrig skriva/trycka i dem – se wallet:valj)
 const FALK_KORTFALT = `(() => { const el = document.activeElement; if (!el || !el.tagName) return false;
   const typ = (el.getAttribute('type') || '').toLowerCase();
   return typ === 'password' || /cc-|card|kort|cvc|cvv|kontonummer|credit/i.test((el.autocomplete || '') + ' ' + (el.name || '') + ' ' + (el.id || '')); })()`;
 const falkInkognito = (wc) => { try { return wc.session === session.fromPartition('skoll-incognito'); } catch { return false; } };
 function falkFlik(ctx) { const v = activeView(ctx) || (ctx.senasteFlik != null && ctx.views.get(ctx.senasteFlik)); const wc = v && v.webContents; return wc && !wc.isDestroyed() ? wc : null; }
 // executeJavaScript väntar tills sidan laddat klart, och vissa sidor (strömmar, annonser som laddar i evighet)
-// blir aldrig klara – då hängde Falk på "granskar". Ge upp efter några sekunder i stället.
+// blir aldrig klara – då hängde Krypto på "granskar". Ge upp efter några sekunder i stället.
 const falkTid = (p, ms) => Promise.race([p, new Promise((_, nej) => setTimeout(() => nej(new Error('tidsgräns')), ms))]);
 const falkKor = (wc, kod) => (wc.isLoadingMainFrame() && wc.mainFrame)
   ? falkTid(wc.mainFrame.executeJavaScript(kod, true), 6000)
@@ -2871,7 +2893,7 @@ ipcMain.handle('krypto:tab', (e) => {
   const url = wc ? wc.getURL() : '';
   return /^https?:/i.test(url) ? { url, titel: wc.getTitle(), av: webb.prefs.falkSida === false || !webb.prefs.falkSamtycke || falkInkognito(wc) } : null;
 });
-// "Falk granskar sidan" i adressfältet medan Falk läser eller styr fliken
+// "Krypto granskar sidan" i adressfältet medan Krypto läser eller styr fliken
 function falkGranskar(ctx, wc) {
   if (!ctx || !wc || wc.__tabId == null) return;
   sendTo(ctx, 'falk-granskar', wc.__tabId, true);
@@ -2882,16 +2904,16 @@ ipcMain.handle('krypto:page', async (e) => {
   const ctx = e.sender.__ctx; const wc = ctx && falkFlik(ctx);
   if (falkInst.av() || webb.prefs.falkSida === false || !webb.prefs.falkSamtycke) return null;
   if (!wc || !/^https?:/i.test(wc.getURL())) return null;
-  if (falkInkognito(wc)) return null;   // inkognito: Falk läser aldrig sidan
+  if (falkInkognito(wc)) return null;   // inkognito: Krypto läser aldrig sidan
   falkGranskar(ctx, wc);
   try { return await falkKor(wc, FALK_BILD); } catch { return null; }
 });
 ipcMain.handle('krypto:act', async (e, a) => {
   const ctx = e.sender.__ctx; if (!ctx || !a) return { ok: false, fel: 'Ingen flik.' };
-  if (falkInst.av()) return { ok: false, fel: 'Falk är avstängd i Inställningar.' };
+  if (falkInst.av()) return { ok: false, fel: 'Krypto är avstängd i Inställningar.' };
   if (webb.prefs.falkSida === false || !webb.prefs.falkSamtycke) return { ok: false, fel: 'Sidgranskning är avstängd i Inställningar.' };
   let wc = falkFlik(ctx);
-  if (wc && falkInkognito(wc)) return { ok: false, fel: 'Falk läser och styr inte inkognitoflikar.' };
+  if (wc && falkInkognito(wc)) return { ok: false, fel: 'Krypto läser och styr inte inkognitoflikar.' };
   falkGranskar(ctx, wc);
   const namn = String(a.name || '').toLowerCase().replace(/[åä]/g, 'a').replace(/ö/g, 'o');
   const v = String(a.value || '').trim();
@@ -2900,7 +2922,7 @@ ipcMain.handle('krypto:act', async (e, a) => {
       let url = v; if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
       if (!/^https?:\/\/[^\s/]+\.[^\s]+/i.test(url)) return { ok: false, fel: 'Ogiltig adress.' };
       // Lämnar navigeringen sajten användaren står på? Fråga först och visa hela adressen – text på en sida
-      // kan annars styra Falk att öppna t.ex. webbmejlen eller skicka data till en främmande adress.
+      // kan annars styra Krypto att öppna t.ex. webbmejlen eller skicka data till en främmande adress.
       if (!a.godkant && wc && /^https?:/i.test(wc.getURL()) && !sameSite(wc.getURL(), url)) return { ok: false, godkann: true, vad: url, slag: 'ga' };
       if (wc && /^https?:/i.test(wc.getURL())) wc.loadURL(url).catch(() => {});
       else { sendTo(ctx, 'open-new-tab', url); await new Promise((r) => setTimeout(r, 900)); wc = falkFlik(ctx); }
@@ -2922,10 +2944,10 @@ ipcMain.handle('krypto:act', async (e, a) => {
           return { risk: !!(knapp || el.form || tag === 'textarea' || el.isContentEditable), namn }; })()`).catch(() => ({ risk: true, namn: '' }));
         if (fokus && fokus.risk) return { ok: false, godkann: true, vad: (fokus.namn || 'Enter'), slag: FALK_KOP.test(fokus.namn || '') ? 'kop' : 'formular' };
       }
-      // Trycker Falk tangent i ett kortfält kan en ond kassa plocka ut kortet via kortväljaren (ner + enter). Neka.
+      // Trycker Krypto tangent i ett kortfält kan en ond kassa plocka ut kortet via kortväljaren (ner + enter). Neka.
       const kfTangent = await falkKor(wc, FALK_KORTFALT).catch(() => false);
-      if (kfTangent) return { ok: false, fel: 'Falk trycker inte tangenter i kort- eller lösenordsfält.' };
-      wc.__falkSenast = Date.now();   // markera att Falk styrde inmatningen här (wallet:valj/pw:for-origin spärras 15 s)
+      if (kfTangent) return { ok: false, fel: 'Krypto trycker inte tangenter i kort- eller lösenordsfält.' };
+      wc.__falkSenast = Date.now();   // markera att Krypto styrde inmatningen här (wallet:valj/pw:for-origin spärras 15 s)
       wc.sendInputEvent({ type: 'keyDown', keyCode: key }); if (key === 'Enter') wc.sendInputEvent({ type: 'char', keyCode: '\r' }); wc.sendInputEvent({ type: 'keyUp', keyCode: key });
       await falkVantaLaddat(wc, 8000); return { ok: true };
     }
@@ -2946,13 +2968,13 @@ ipcMain.handle('krypto:act', async (e, a) => {
     if (!info) return { ok: false, fel: fyll('Hittade inte element {id} längre. Sidan kan ha ändrats.', { id }) };
     if (namn === 'klicka') {
       // Klick i ett kort- eller lösenordsfält öppnar kortväljaren/autofyll – det sköter användaren själv.
-      if (info.hemligt) return { ok: false, fel: 'Falk klickar inte i kort- eller lösenordsfält.' };
+      if (info.hemligt) return { ok: false, fel: 'Krypto klickar inte i kort- eller lösenordsfält.' };
       // Lämnar länken sajten användaren står på? Fråga först och visa hela adressen (ren navigering inom samma sajt frågar vi inte om).
       if (!a.godkant && info.lank && !sameSite(wc.getURL(), info.lank)) return { ok: false, godkann: true, vad: info.lank, slag: 'ga' };
       // Köp-/betalknappar OCH alla knappar som skickar ett formulär (publicera, skicka, beställa …) godkänns av användaren
       if (!a.godkant && FALK_KOP.test(info.etiketter || info.namn)) return { ok: false, godkann: true, vad: info.namn, slag: 'kop' };
       if (!a.godkant && info.submit) return { ok: false, godkann: true, vad: info.namn || 'Skicka', slag: 'formular' };
-      wc.__falkSenast = Date.now();   // Falk styrde inmatningen här (wallet:valj/pw:for-origin spärras 15 s)
+      wc.__falkSenast = Date.now();   // Krypto styrde inmatningen här (wallet:valj/pw:for-origin spärras 15 s)
       const z = wc.getZoomFactor() || 1, x = Math.round(info.x * z), y = Math.round(info.y * z);
       wc.sendInputEvent({ type: 'mouseMove', x, y });
       wc.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
@@ -2971,7 +2993,7 @@ ipcMain.handle('krypto:act', async (e, a) => {
         return r ? { ok: true, vad: info.namn } : { ok: false, fel: 'Hittade inget sådant val i listan.' };
       }
       await falkKor(wc, `(() => { const el = document.querySelector('[data-falk="${id}"]'); el.focus(); if (el.select) el.select(); else document.execCommand('selectAll'); })()`);
-      wc.__falkSenast = Date.now();   // Falk styrde inmatningen här (wallet:valj/pw:for-origin spärras 15 s)
+      wc.__falkSenast = Date.now();   // Krypto styrde inmatningen här (wallet:valj/pw:for-origin spärras 15 s)
       wc.insertText(text);
       await new Promise((r) => setTimeout(r, 300));
       return { ok: true, vad: info.namn };
@@ -2980,7 +3002,7 @@ ipcMain.handle('krypto:act', async (e, a) => {
   } catch (err) { return { ok: false, fel: fyll('Det gick inte: {x}', { x: String(err && err.message || err).slice(0, 120) }) }; }
 });
 
-// Falk som agent: panelen skickar hit kommandon (t.ex. byt sökmotor, av/på skydd).
+// Krypto som agent: panelen skickar hit kommandon (t.ex. byt sökmotor, av/på skydd).
 // Fönster-/process-actions körs här; UI-inställningar rel:as vidare till skalet.
 ipcMain.on('krypto:action', (e, a) => {
   try {
@@ -2992,43 +3014,43 @@ ipcMain.on('krypto:action', (e, a) => {
     if (name === 'wallet' || name === 'planbok' || name === 'kort' || name === 'adraze wallet') { sendTo(ctx, 'open-settings', 'wallet'); return; }
     if (name === 'falk_installningar') { sendTo(ctx, 'open-settings', 'krypto'); return; }
     if (name === 'rapportera_svar') {   // Store-policy 11.16: rapportera olämpliga AI-svar till oss (via supportsidan, förifyllt)
-      const q = new URLSearchParams({ kategori: 'webblasare', amne: String(a.amne || 'Rapport: Falk-svar').slice(0, 140), text: String(a.text || '').slice(0, 4000) });
+      const q = new URLSearchParams({ kategori: 'webblasare', amne: String(a.amne || 'Rapport: Krypto-svar').slice(0, 140), text: String(a.text || '').slice(0, 4000) });
       sendTo(ctx, 'open-new-tab', 'https://support.adraze.app/?' + q); return;
     }
     // sokmotor / adblock / realtidsskydd / minska_rorelse sköts i skalet.
     // Handlingar som SÄNKER skyddet körs aldrig direkt på modellens ord – svaret kan bygga på en sida, ett mejl eller en
-    // sökträff som Falk läst. En ruta visar exakt vad som ändras; "Avbryt" är förvalt.
+    // sökträff som Krypto läst. En ruta visar exakt vad som ändras; "Avbryt" är förvalt.
     const sank = falkSankning(name, a);
     if (sank) {
-      dialog.showMessageBox(ctx.win, { type: 'warning', title: 'Falk', message: sank, buttons: [T('Avbryt'), T('Tillåt')], defaultId: 0, cancelId: 0, noLink: true,
-        detail: T('Förslaget kommer från Falk (AI) och kan bygga på text från en webbsida, ett mejl eller en sökträff. Godkänn bara om det var du som bad om det.') })
+      dialog.showMessageBox(ctx.win, { type: 'warning', title: 'Krypto', message: sank, buttons: [T('Avbryt'), T('Tillåt')], defaultId: 0, cancelId: 0, noLink: true,
+        detail: T('Förslaget kommer från Krypto (AI) och kan bygga på text från en webbsida, ett mejl eller en sökträff. Godkänn bara om det var du som bad om det.') })
         .then((r) => { if (r && r.response === 1) sendTo(ctx, 'krypto-set', a); }).catch(() => {});
       return;
     }
     sendTo(ctx, 'krypto-set', a);
   } catch {}
 });
-// Vilka Falk-handlingar sänker skyddet? (samma tolkning av "av" som skalets kryptoOnOff)
+// Vilka Krypto-handlingar sänker skyddet? (samma tolkning av "av" som skalets kryptoOnOff)
 // Normalisera värdet FÖRST (NFKC + gemener) så t.ex. Kelvin-tecknet (U+212A) i "inaKtiv" tolkas som k –
 // annars kunde dialogen hoppas över medan skalet ändå stängde av skyddet. Samma normalisering som shellens kryptoOnOff.
 const falkAv = (v) => /(^av$|off|nej|stäng|stang|inaktiv|false|^0$|\bav\b)/.test(String(v == null ? '' : v).normalize('NFKC').toLowerCase().trim());
 function falkSankning(name, a) {
   const v = String((a && a.value) || '').trim();
-  if ((name === 'adblock' || name === 'annonsblockerare') && falkAv(v)) return T('Falk vill stänga av annonsblockeraren.');
-  if ((name === 'realtidsskydd' || name === 'skydd') && falkAv(v)) return T('Falk vill stänga av realtidsskyddet (varningen för farliga sidor).');
-  if (name === 'sokmotor' || name === 'sok') return T('Falk vill byta sökmotor till "{x}".', { x: v.slice(0, 40) });
+  if ((name === 'adblock' || name === 'annonsblockerare') && falkAv(v)) return T('Krypto vill stänga av annonsblockeraren.');
+  if ((name === 'realtidsskydd' || name === 'skydd') && falkAv(v)) return T('Krypto vill stänga av realtidsskyddet (varningen för farliga sidor).');
+  if (name === 'sokmotor' || name === 'sok') return T('Krypto vill byta sökmotor till "{x}".', { x: v.slice(0, 40) });
   if (name === 'tillat' || name === 'avblockera' || name === 'unblock') {
     const [barn, sidor, min] = v.split('|').map((x) => String(x || '').trim());
     const m = parseInt(min, 10);
     const v2 = { sidor: (sidor || '?').slice(0, 200), barn: (barn || '?').slice(0, 40), m };
-    return m > 0 ? T('Falk vill tillåta {sidor} för {barn} i {m} minuter.', v2) : T('Falk vill tillåta {sidor} för {barn} för alltid.', v2);
+    return m > 0 ? T('Krypto vill tillåta {sidor} för {barn} i {m} minuter.', v2) : T('Krypto vill tillåta {sidor} för {barn} för alltid.', v2);
   }
   return '';
 }
-// Anpassa › Ångra (ångra en grupp, spara som fil) och Falk ändrar Anpassa-inställningar (anpassa-falk.js, ui/anpassa-falk.js)
+// Anpassa › Ångra (ångra en grupp, spara som fil) och Krypto ändrar Anpassa-inställningar (anpassa-falk.js, ui/anpassa-falk.js)
 require('./anpassa-angra').init({ ctxFor, sendTo, POPUP_PREFS, T });   // + toasten "Ändrat · Ångra" ovanpå webbsidan
 require('./anpassa-falk').init({ T });
-// Inställningar › Falk. Stängs Falk av rivs panelen i alla fönster direkt (samtalen ligger kvar på datorn).
+// Inställningar › Krypto. Stängs Krypto av rivs panelen i alla fönster direkt (samtalen ligger kvar på datorn).
 falkInst.init({ anpassa, wins, applyBounds, stang(ctx) {
   ctx.kryptoOpen = false; ctx.kryptoFull = false;
   if (ctx.kryptoView) { const v = ctx.kryptoView; ctx.kryptoView = null; try { ctx.win.contentView.removeChildView(v); } catch {} try { v.webContents.close(); } catch {} }
@@ -3038,7 +3060,7 @@ falkInst.init({ anpassa, wins, applyBounds, stang(ctx) {
 
 /* ────────── Kortkommandon (Chromium-lika) ──────────
  * Acceleratorerna i popup-menyerna är bara etiketter. Riktiga genvägar fångas
- * här via before-input-event på VARJE webContents (skal + flik-vyer + Falk),
+ * här via before-input-event på VARJE webContents (skal + flik-vyer + Krypto),
  * så de funkar även när fokus ligger i en webbsida. */
 function ctxForWc(wc) { return wins.get(wc.id) || wc.__ctx || null; }
 function activeView(ctx) { return ctx && ctx.visibleTab ? ctx.views.get(ctx.visibleTab) : null; }
@@ -3115,7 +3137,7 @@ function createWindow(incognito, fran) {
     icon: path.join(__dirname, 'build', 'icon.png'),
     width: 1280, height: 820, minWidth: 900, minHeight: 600,
     backgroundColor: incognito ? '#0a0512' : '#0e2a47',
-    title: incognito ? T('AdRaze – Inkognito') : 'AdRaze',
+    title: incognito ? T('Säkerkoll – Inkognito') : 'Säkerkoll',
     // Som Brave/Chrome: ingen egen titelrad – flikarna ligger i samma rad som fönsterknapparna.
     // macOS: trafikljusen ritas av systemet uppe till vänster (skalet lämnar plats). Windows/Linux:
     // Electrons Window Controls Overlay ritar minimera/maximera/stäng uppe till höger i flikraden.
@@ -3141,7 +3163,7 @@ function createWindow(incognito, fran) {
   });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.loadFile(path.join(__dirname, 'ui', 'shell.html'), incognito ? { query: { incognito: '1' } } : {});
-  // Startades AdRaze med en länk (t.ex. som standardwebbläsare)? Öppna den när skalet laddat.
+  // Startades Säkerkoll med en länk (t.ex. som standardwebbläsare)? Öppna den när skalet laddat.
   win.webContents.once('did-finish-load', () => {
     if (pendingUrl && !incognito) { sendTo(ctx, 'open-new-tab', pendingUrl); pendingUrl = null; }
   });
@@ -3243,7 +3265,7 @@ function createWindow(incognito, fran) {
     if (win.webContents && !win.webContents.isDestroyed()) {
       win.webContents.send('confirm-close');
       // Skalet svarar direkt (win:close-ack) när det fått frågan. Kommer inget svar – skalet laddas, laddas om eller har
-      // hängt sig – stängs fönstret ändå. Förr väntade det för evigt, och hela AdRaze blev hängande vid avstängning.
+      // hängt sig – stängs fönstret ändå. Förr väntade det för evigt, och hela Säkerkoll blev hängande vid avstängning.
       clearTimeout(ctx._stangVakt);
       ctx._stangVakt = setTimeout(() => { if (!win.isDestroyed() && !ctx.forceClose) { ctx.forceClose = true; try { win.close(); } catch {} } }, 2500);
     } else { ctx.forceClose = true; win.destroy(); }
@@ -3262,10 +3284,10 @@ function createWindow(incognito, fran) {
 }
 
 /* ── Standardwebbläsare ──
-   Registrerar AdRaze som hanterare för http/https så att länkar från andra
+   Registrerar Säkerkoll som hanterare för http/https så att länkar från andra
    program (mejl, chatt, PDF:er) öppnas här. Linux styrs av en .desktop-fil +
    xdg-settings; Windows 10/11 tillåter inte att program sätter sig själva som
-   standard, så där öppnas systemets val med AdRaze registrerad som alternativ. */
+   standard, så där öppnas systemets val med Säkerkoll registrerad som alternativ. */
 const DESKTOP_ID = 'adraze-browser.desktop';
 
 function urlFromArgv(argv) {
@@ -3292,7 +3314,7 @@ function xdg(args) {
 
 /* Chromiums sandlåda på Linux bygger på user namespaces. Den stängs bara av där systemet inte
  * tillåter dem: äldre Debian (unprivileged_userns_clone=0) och Ubuntu 24.04+ (AppArmor) utan
- * AdRazes regel i /etc/apparmor.d/adraze (installeraren lägger dit den, som Chrome/Brave gör). */
+ * Säkerkolls regel i /etc/apparmor.d/adraze (installeraren lägger dit den, som Chrome/Brave gör). */
 function lasSysctl(f, std) { try { return fs.readFileSync('/proc/sys/' + f, 'utf8').trim(); } catch { return std; } }
 function sandladeFlagga() {
   if (process.platform !== 'linux') return '';
@@ -3309,7 +3331,7 @@ const WRAPPER_KOLL = [
 // Installerarens startfil ~/.local/bin/adraze hålls i nyaste form (äldre stängde alltid av
 // sandlådan, och ingen rensade CHROME_DESKTOP – se build/afterPack.js)
 function wrapperText(appimage) {
-  return ['#!/bin/sh', '# AdRaze i Chromiums sandlåda när systemet tillåter den (annars utan)',
+  return ['#!/bin/sh', '# Säkerkoll i Chromiums sandlåda när systemet tillåter den (annars utan)',
     'unset CHROME_DESKTOP   # ärvd från andra Electron-appar får castlabs-Electron att krascha vid start',
     ...WRAPPER_KOLL, `exec "${appimage}" $FLAGGA "$@"`, ''].join('\n');
 }
@@ -3329,9 +3351,9 @@ function lagaWrapper() {
 
 /* Omstart efter uppdatering. electron-updater startar annars den nya versionen MEDAN den här
  * fortfarande lever och med den här processens miljö: den nya förlorar enkelinstans-låset och
- * stänger sig (ingen AdRaze kommer tillbaka), och CHROME_DESKTOP + den gamla AppImage-monteringens
+ * stänger sig (ingen Säkerkoll kommer tillbaka), och CHROME_DESKTOP + den gamla AppImage-monteringens
  * sökvägar följer med. I stället: ett litet skript väntar tills den här processen är helt borta
- * och startar sedan AdRaze med ren miljö, via startfilen om den finns. */
+ * och startar sedan Säkerkoll med ren miljö, via startfilen om den finns. */
 function renMiljo() {
   const env = { ...process.env };
   for (const k of ['CHROME_DESKTOP', 'APPDIR', 'APPIMAGE', 'ARGV0', 'OWD', 'APPIMAGE_SILENT_INSTALL', 'APPIMAGE_EXIT_AFTER_INSTALL',
@@ -3350,7 +3372,7 @@ function startaOmEfterAvslut() {
   if (!mal) return false;
   // Chromium lämnar fd:er öppna utan CLOEXEC (v8-snapshot från AppImage-monteringen, devtools-uttag,
   // pipes). Ärvs de håller den nya versionen den gamla monteringen upptagen, och då blir den gamla
-  // AppImage-processen och den raderade filen kvar tills AdRaze stängs. Stäng allt utom 0–2 först.
+  // AppImage-processen och den raderade filen kvar tills Säkerkoll stängs. Stäng allt utom 0–2 först.
   // Vänta (högst 30 s) tills den här processen är borta, starta sedan
   const stang = 'for f in /proc/$$/fd/*; do n=${f##*/}; [ "$n" -gt 2 ] && eval "exec $n>&-"; done 2>/dev/null; ';
   const skript = stang + 'i=0; while kill -0 "$1" 2>/dev/null && [ "$i" -lt 300 ]; do sleep 0.1; i=$((i+1)); done; shift; exec "$@"';
@@ -3373,7 +3395,7 @@ function desktopEntry(icon) {
     : `${process.execPath} ${__dirname} ${sandladeFlagga()}`.trim();
   return [
     '[Desktop Entry]',
-    'Name=AdRaze',
+    'Name=Säkerkoll',
     'GenericName=Webbläsare',
     'Comment=Webbläsaren som stoppar reklamen innan den laddas',
     `Exec=${exec} %U`,
@@ -3387,10 +3409,30 @@ function desktopEntry(icon) {
   ].join('\n') + '\n';
 }
 
+/* Programmenyn på Linux: installeraren (install.sh) skrev adraze-browser.desktop med Name=AdRaze och en egen ikonfil.
+ * Filens id och sökvägar är kvar (standardwebbläsaren pekar på id:t), bara namnet och ikonens bild byts, en gång.
+ * Bara i den installerade appen (inte i tester eller dev, som annars skulle skriva om datorns riktiga meny). */
+function brandaDesktopFil() {
+  if (process.platform !== 'linux' || !app.isPackaged || process.env.ADRAZE_NO_UPDATES) return;
+  try {
+    const data = process.env.XDG_DATA_HOME || path.join(app.getPath('home'), '.local', 'share');
+    const fil = path.join(data, 'applications', DESKTOP_ID);
+    if (!fs.existsSync(fil)) return;
+    const text = fs.readFileSync(fil, 'utf8');
+    if (!/^Name=AdRaze\s*$/m.test(text)) return;
+    fs.writeFileSync(fil, text.replace(/^Name=AdRaze\s*$/m, 'Name=Säkerkoll'));
+    const ikon = (/^Icon=(.+)$/m.exec(text) || [])[1];
+    if (ikon && ikon.startsWith(path.join(data, 'icons') + path.sep) && /adraze\.png$/.test(ikon) && fs.existsSync(ikon)) {
+      fs.writeFileSync(ikon, fs.readFileSync(path.join(__dirname, 'ui', 'ikon-512.png')));
+    }
+    xdg(['update-desktop-database', path.dirname(fil)]).catch(() => {});
+  } catch {}
+}
+
 async function setDefaultBrowserLinux() {
   const home = app.getPath('home');
   const appsDir = path.join(home, '.local', 'share', 'applications');
-  let icon = path.join(__dirname, 'build', 'icon.png');
+  let icon = path.join(__dirname, 'ui', 'ikon-512.png');   // build/ följer inte med i paketet
   try {
     const iconDir = path.join(home, '.local', 'share', 'icons');
     fs.mkdirSync(iconDir, { recursive: true });
@@ -3445,9 +3487,9 @@ ipcMain.handle('defaultbrowser:set', async () => {
 // macOS skickar länkar hit i stället för via argv.
 app.on('open-url', (e, url) => { e.preventDefault(); openExternalLink(url); });
 
-// Startad av electron-updater i en äldre AdRaze (0.1.38 och tidigare startar den nya versionen
+// Startad av electron-updater i en äldre Säkerkoll (0.1.38 och tidigare startar den nya versionen
 // innan de själva stängt): vänta tyst tills den gamla processen som håller låset är borta, annars
-// förlorar vi låset och stänger oss – och ingen AdRaze kommer tillbaka efter uppdateringen.
+// förlorar vi låset och stänger oss – och ingen Säkerkoll kommer tillbaka efter uppdateringen.
 function vantaPaGammalInstans() {
   try {
     const lank = fs.readlinkSync(path.join(app.getPath('userData'), 'SingletonLock'));   // "värd-pid"
@@ -3529,6 +3571,7 @@ app.whenReady().then(async () => {
   // Kakorna skrivs till disk strax efter varje ändring (inte bara med jämna mellanrum) – en inloggning ska finnas kvar efter omstart
   try { let ft = null; session.defaultSession.cookies.on('changed', () => { clearTimeout(ft); ft = setTimeout(() => { try { session.defaultSession.cookies.flushStore(); } catch {} }, 1500); }); } catch {}
   migrateGoogleCookieFix();
+  brandaDesktopFil();
   // Kakvalv i gammal klartext (före 0.1.86) skrivs om krypterade direkt vid start – inte först när kontot loggar in igen
   try { for (const f of fs.readdirSync(COOKIE_DIR)) if (/^ck-[0-9a-f]+\.json$/.test(f)) { try { lasKakvalv(path.join(COOKIE_DIR, f)); } catch {} } } catch {}
   // Ingen OS-menyrad (File/Edit/View…) i fönstret — webbläsaren har sin egen ≡-meny.
@@ -3539,7 +3582,11 @@ app.whenReady().then(async () => {
       const visa = { label: 'View', submenu: [{ role: 'reload' }, { role: 'forceReload' },
         { label: 'Toggle Developer Tools', accelerator: 'Alt+Command+I', click: (_m, w) => { if (!barnNagonstans() && w) try { w.webContents.toggleDevTools(); } catch {} } },
         { type: 'separator' }, { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' }, { role: 'togglefullscreen' }] };
-      Menu.setApplicationMenu(Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, visa, { role: 'windowMenu' }]));
+      // Appmenyn byggs med egna etiketter: rollens standard tar namnet ur app.name, som är 'AdRaze' (datamappen, byts aldrig)
+      try { app.setAboutPanelOptions({ applicationName: 'Säkerkoll', applicationVersion: app.getVersion() }); } catch {}
+      const appMeny = { label: 'Säkerkoll', submenu: [{ role: 'about', label: T('Om Säkerkoll') }, { type: 'separator' }, { role: 'services' }, { type: 'separator' },
+        { role: 'hide', label: T('Göm Säkerkoll') }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit', label: T('Avsluta Säkerkoll') }] };
+      Menu.setApplicationMenu(Menu.buildFromTemplate([appMeny, { role: 'editMenu' }, visa, { role: 'windowMenu' }]));
     } else {
       Menu.setApplicationMenu(null);
     }
@@ -3552,7 +3599,7 @@ app.whenReady().then(async () => {
 });
 
 // Auto-uppdatering (Linux/AppImage): hämtar nya versioner i bakgrunden och
-// installerar dem nästa gång AdRaze startas om — ingen ominstallation för hand.
+// installerar dem nästa gång Säkerkoll startas om — ingen ominstallation för hand.
 function semverGt(a, b) {
   const pa = String(a).split('.').map((n) => parseInt(n, 10) || 0);
   const pb = String(b).split('.').map((n) => parseInt(n, 10) || 0);
@@ -3570,7 +3617,7 @@ function checkMacUpdate() {
       const latest = ((j && j.tag_name) || '').replace(/^v/, '');
       if (latest && semverGt(latest, app.getVersion()) && latest !== toasted) {
         toasted = latest;
-        broadcast('toast', T('En ny version finns ({v}) — ladda ner på {x}', { v: latest, x: 'github.com/northcrafto/adraze-dl/releases' }));
+        broadcast('toast', T('En ny version finns ({v}) — ladda ner på {x}', { v: latest, x: 'GitHub' }));
       }
     }).catch(() => {});
   setTimeout(ping, 6000);

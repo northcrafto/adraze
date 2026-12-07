@@ -30,7 +30,7 @@ const BILD = argv.includes('--bild') ? path.resolve(argv[argv.indexOf('--bild') 
     if (nt) {
       nv = await H.anslut(nt.webSocketDebuggerUrl); await nv.skicka('Runtime.enable'); await H.sov(600);
       const kort = await nv.kor(`(() => { const k = document.querySelector('.notis'); return k ? { titel: k.querySelector('.rubrik span').textContent, knapp: k.querySelector('.knapp').textContent, sek: (k.querySelector('.sek')||{}).textContent } : null; })()`);
-      T.ok('kortet visas i den flytande vyn med rätt text', kort && /Uppdatera AdRaze/.test(kort.titel) && /Starta om/.test(kort.knapp), kort);
+      T.ok('kortet visas i den flytande vyn med rätt text', kort && /Uppdatera Säkerkoll/.test(kort.titel) && /Starta om/.test(kort.knapp), kort);
     }
     if (BILD) { const r = await s.skicka('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false }); fs.writeFileSync(BILD, Buffer.from(r.result.data, 'base64')); }
     // Klick i den flytande vyn ska nå skalet: "Senare" stänger notisen

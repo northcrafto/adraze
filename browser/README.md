@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="build/icon.png" width="112" alt="AdRaze">
+  <img src="build/icon.png" width="112" alt="Säkerkoll">
 </p>
 
-<h1 align="center">AdRaze Browser</h1>
+<h1 align="center">Säkerkoll Browser</h1>
 
 <p align="center">
-  A desktop browser with the AdRaze ad blocker built in. Ads, trackers, popups and dangerous pages are stopped before they load.
+  A desktop browser with the Säkerkoll ad blocker built in. Ads, trackers, popups and dangerous pages are stopped before they load.
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 
 ## What it does
 
-- **AdRaze blocking built in.** The same rules as the AdRaze extension (`../extension`), matched inside the browser itself, so it is not limited by Chrome's extension policies. Cookie banners are rejected automatically.
+- **Säkerkoll blocking built in.** The same rules as the Säkerkoll extension (`../extension`), matched inside the browser itself, so it is not limited by Chrome's extension policies. Cookie banners are rejected automatically.
 - **Dangerous pages are stopped.** Scam, malware and popup-network pages land on a full-screen warning instead of loading. You decide whether to continue.
 - **Logins keep working.** Sign-in, 2FA, captcha and payment providers (Google, GitHub, Microsoft, Apple, BankID, Stripe, PayPal, Klarna and more) are never blocked.
 - **Password manager.** Pick a saved login from a list under the field, get a strong password suggestion on sign-up forms, and choose whether to save. Nothing is filled in silently.
@@ -49,7 +49,7 @@ Requirements: Node.js 22 or newer.
 
 ```
 main.js              Electron main process: windows, tabs, downloads, updates, IPC
-adblock-adraze.js    The AdRaze engine: network rules, cosmetic CSS, cookie banners, danger checks
+adblock-adraze.js    The Säkerkoll engine: network rules, cosmetic CSS, cookie banners, danger checks
 adraze-preload.js    Runs the extension's page scripts (cosmetics, cookie banners, YouTube) inside tabs
 content-preload.js   Runs inside pages: password detection, the login picker, autofill on request
 preload.js           Bridge between the shell UI and the main process

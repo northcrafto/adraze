@@ -28,6 +28,7 @@ contextBridge.exposeInMainWorld('anpassaStartsida', {
 
 contextBridge.exposeInMainWorld('auth', {
   login: (email, password) => ipcRenderer.invoke('auth:login', { email, password }),
+  konto: (konto, anvandarnamn) => ipcRenderer.invoke('auth:konto', { konto, anvandarnamn }),
   google: () => ipcRenderer.invoke('auth:google'),
   googleAvbryt: () => ipcRenderer.send('auth:google-avbryt'),
   signup: (email, password, name) => ipcRenderer.invoke('auth:signup', { email, password, name }),
@@ -36,7 +37,7 @@ contextBridge.exposeInMainWorld('auth', {
   resetConfirm: (email, code, password) => ipcRenderer.invoke('auth:reset-confirm', { email, code, password }),
   session: (token) => ipcRenderer.invoke('auth:session', { token }),
   logout: (token) => ipcRenderer.invoke('auth:logout', { token }),
-  deleteAccount: (token, password) => ipcRenderer.invoke('auth:delete', { token, password }),
+  deleteAccount: (token, password, konto) => ipcRenderer.invoke('auth:delete', { token, password, konto }),
   setAvatar: (token, image) => ipcRenderer.invoke('auth:avatar', { token, image }),
   remember: (account) => ipcRenderer.invoke('auth:remember', account),
   recall: () => ipcRenderer.invoke('auth:recall'),
@@ -98,7 +99,7 @@ contextBridge.exposeInMainWorld('julBro', {
 // Anpassa-krok (tema): engångsflytt av det gamla ljust/mörkt-valet till tema.lage (ui/anpassa-tema.js, ../anpassa-tema.js)
 contextBridge.exposeInMainWorld('anpassaTema', {
   flyttaLage: (lage) => ipcRenderer.send('anpassa-tema:flytta-lage', lage),
-  // Datorns riktiga ljust/mörkt (matchMedia visar det AdRaze har valt åt webbsidorna, se anpassa-tema.js)
+  // Datorns riktiga ljust/mörkt (matchMedia visar det Säkerkoll har valt åt webbsidorna, se anpassa-tema.js)
   systemMorkt: () => { try { return ipcRenderer.sendSync('anpassa-tema:system-morkt') === true; } catch { return false; } },
   onSystem: (fn) => ipcRenderer.on('anpassa-tema:system', (_e, v) => fn(v === true)),
 });
@@ -131,7 +132,7 @@ contextBridge.exposeInMainWorld('anpassaAvancerat', {
   kolla: (d) => ipcRenderer.invoke('avancerat:kolla', d),
   onRedigeraCss: (fn) => ipcRenderer.on('avancerat:redigera-css', (_e, host) => fn(String(host || ''))),
 });
-// Anpassa › Ångra (ui/anpassa-angra.js): ångra en hel grupp, spara alla inställningar som fil, Falks ändringar → toast.
+// Anpassa › Ångra (ui/anpassa-angra.js): ångra en hel grupp, spara alla inställningar som fil, Kryptos ändringar → toast.
 // Toasten: syns en webbsida lägger huvudprocessen den ovanpå sidan (svarar true), annars ritar skalet den (false).
 contextBridge.exposeInMainWorld('anpassaAngra', {
   angra: () => ipcRenderer.invoke('anpassa-angra:angra'),

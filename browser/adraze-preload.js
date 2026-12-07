@@ -1,5 +1,5 @@
 'use strict';
-/* AdRaze-blockeraren inne i sidan. Körs i varje ram före sidans egna skript (preload).
+/* Säkerkoll-blockeraren inne i sidan. Körs i varje ram före sidans egna skript (preload).
  * Kör tilläggets innehållsskript (adraze/content/) med ett litet chrome.runtime-skal
  * som svarar via IPC till adblock-adraze.js i stället för tilläggets bakgrundsskript:
  *   cosmetic.js – döljer annonsytor (CSS som användarstilmall) och tar tillbaka lockbeten

@@ -57,8 +57,8 @@ PY
 # Kontroller: appen godkänd av Gatekeeper som notariserad, båda arkitekturerna, Widevine giltig
 M=$(hdiutil attach -nobrowse -readonly dist-installer/AdRaze.dmg | tail -1 | sed 's/.*\t//')
 trap 'hdiutil detach "$M" -quiet 2>/dev/null || true' EXIT
-spctl -a -vv -t exec "$M/AdRaze.app" 2>&1 | grep -q "source=Notarized Developer ID"
-lipo -info "$M/AdRaze.app/Contents/MacOS/AdRaze" | grep -q "x86_64 arm64"
+spctl -a -vv -t exec "$M/Säkerkoll.app" 2>&1 | grep -q "source=Notarized Developer ID"
+lipo -info "$M/Säkerkoll.app/Contents/MacOS/Säkerkoll" | grep -q "x86_64 arm64"
 $HOME/.castlabs-evs-venv/bin/python -m castlabs_evs.vmp verify-pkg "$M" 2>&1 | grep -q "Signature is valid"
 spctl -a -vv -t open --context context:primary-signature dist-installer/AdRaze.dmg 2>&1 | grep -q accepted
 echo "MAC-BYGGE OK: $(node -p "require('./package.json').version")"

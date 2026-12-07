@@ -34,7 +34,7 @@
     familj: ['Familj', '<circle cx="8.5" cy="7.5" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 19.5a5.5 5.5 0 0 1 11 0"/><path d="M14.5 15.2a4.5 4.5 0 0 1 6.5 4.3"/>'],
     stjarna: ['Favoriter', '<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8Z"/>'],
   };
-  const FARGER = [['#0e2a47', 'Marinblå'], ['#ff4b1f', 'Orange'], ['#2f9e67', 'Grön'], ['#1d6fd8', 'Blå'], ['#c98a12', 'Senap'], ['#0f8b8d', 'Petrol'], ['#c2415d', 'Hallon'], ['#5b6575', 'Grå']];
+  const FARGER = [['#0e2a47', 'Marinblå'], ['#c2643f', 'Orange'], ['#2f9e67', 'Grön'], ['#1d6fd8', 'Blå'], ['#c98a12', 'Senap'], ['#0f8b8d', 'Petrol'], ['#c2415d', 'Hallon'], ['#5b6575', 'Grå']];
   const STANDARD = [{ id: 'hem', namn: 'Hem', ikon: 'hem', farg: '#0e2a47' }];
   // Ikon efter namnet: "Spel" får handkontrollen, "Jobb" portföljen osv. (ord i namnet, med eller utan å/ä/ö)
   const IKON_ORD = { hem: 'hem', skola: 'skola', plugg: 'skola', laxor: 'skola', studier: 'skola', kurs: 'skola', jobb: 'jobb', arbete: 'jobb', job: 'jobb', work: 'jobb', kontor: 'jobb',

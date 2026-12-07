@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Falk: har panelen varit stängd i 30 minuter öppnas ett nytt samtal (det gamla ligger kvar i listan).
+// Krypto: har panelen varit stängd i 30 minuter öppnas ett nytt samtal (det gamla ligger kvar i listan).
 // Kortare paus = samma samtal. Ett tomt samtal återanvänds. Gäller även när panelen laddas om (omstart).
 const path = require('path');
 const fs = require('fs');
@@ -24,7 +24,7 @@ async function kor(rot) {
     await H.sov(2500);
     await K(`account = { email: 'test@adraze.test', token: 'test-token', pro: true, name: 'Test' }; openKrypto(true); 1`);
     const falkT = await H.mal(cdp, (t) => t.url.includes('/ui/krypto.html'), 10000);
-    R.ok('Falk-panelen öppnades', !!falkT);
+    R.ok('Krypto-panelen öppnades', !!falkT);
     if (!falkT) return R;
     f = await H.anslut(falkT.webSocketDebuggerUrl); await f.skicka('Runtime.enable');
     await H.sov(1200);
@@ -54,7 +54,7 @@ async function kor(rot) {
 
     // Omstart/omladdning efter 30 min
     await F(`(() => { const c = activeConvo(); c.messages.push({ role: 'user', content: 'andra frågan' }); saveConvos(); return 1; })()`);
-    // som om webbläsaren stängdes för 40 min sedan: körs efter Falks egen pagehide-sparning
+    // som om webbläsaren stängdes för 40 min sedan: körs efter Kryptos egen pagehide-sparning
     await F(`window.addEventListener('pagehide', () => localStorage.setItem('krypto-senast', String(Date.now() - 40 * 60000))); location.reload(); 1`).catch(() => {});
     await H.sov(2500);
     try { f.stang(); } catch {}
@@ -69,7 +69,7 @@ async function kor(rot) {
     R.ok('stängning sparar tiden', Date.now() - senast < 5000, Date.now() - senast);
 
     const fel = f.handelser.filter((e) => e.method === 'Runtime.exceptionThrown').map((e) => e.params.exceptionDetails.exception && e.params.exceptionDetails.exception.description);
-    R.ok('inga JS-fel i Falk', !fel.length, fel);
+    R.ok('inga JS-fel i Krypto', !fel.length, fel);
   } catch (e) {
     R.ok('testet kördes klart', false, String(e && e.stack || e));
   } finally {

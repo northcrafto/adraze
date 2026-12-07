@@ -29,7 +29,7 @@ const LISTOR = [
   { id: 'adguard-turkish.txt', namn: 'Turkiet', beskr: 'AdGuard Turkish.', grupp: 'region', pa: false, url: 'https://filters.adtidy.org/extension/ublock/filters/13.txt' },
 ];
 const AGGRESSIV_EXTRA = ['ubo-privacy.txt', 'ubo-annoyances.txt'];
-const INTERNA = ['adraze-natverk.txt'];   // AdRazes egna nätverksregler, alltid med
+const INTERNA = ['adraze-natverk.txt'];   // Säkerkolls egna nätverksregler, alltid med
 
 /* Sociala inbäddningar som stoppas (när de laddas på en annan sajt) om de inte är tillåtna. */
 const SOCIALA = {

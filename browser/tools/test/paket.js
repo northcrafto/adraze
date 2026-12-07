@@ -77,7 +77,7 @@ async function kor(appimage, { forra, chrome, unpacked } = {}) {
       await H.sov(500);
       R.ok('natskydd stoppar routern', text().includes('[natskydd] stoppade https://192.168.1.1/'));
       flik.stang();
-      // Stäng fliken igen – med flera flikar frågar AdRaze "Stäng alla flikar?" vid avslut (väntat)
+      // Stäng fliken igen – med flera flikar frågar Säkerkoll "Stäng alla flikar?" vid avslut (väntat)
       await shell.kor(`closeTab(active); 1`);
       await H.sov(1000);
     }

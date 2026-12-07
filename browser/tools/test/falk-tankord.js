@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Falk: tänkorden byts medan Falk tänker. Kort fråga = lätta ord, och efter 9 s blir de djupa.
+// Krypto: tänkorden byts medan Krypto tänker. Kort fråga = lätta ord, och efter 9 s blir de djupa.
 // Lång/svår fråga = djupa ord direkt. Engelska ord på andra språk. Orden försvinner när svaret kommer.
 const path = require('path');
 const fs = require('fs');
@@ -16,18 +16,18 @@ async function kor(rot) {
     await H.vantaPaPort(cdp);
     s = await H.anslut((await H.mal(cdp, (t) => t.url.includes('shell.html'))).webSocketDebuggerUrl); await s.skicka('Runtime.enable');
     m = await H.anslut((await H.mal(insp, () => true)).webSocketDebuggerUrl); await m.skicka('Runtime.enable');
-    // Falks server ersätts i huvudprocessen: svarar efter __vanta ms
+    // Kryptos server ersätts i huvudprocessen: svarar efter __vanta ms
     await m.kor(`(() => { const el = process.mainModule.require('electron'); const h = el.ipcMain._invokeHandlers; globalThis.__vanta = 1000;
       h.set('krypto:samtycke', async () => true);
       h.set('krypto:chat', () => new Promise((r) => setTimeout(() => r({ ok: true, reply: 'Klart.' }), globalThis.__vanta))); return 1; })()`);
     await H.sov(2500);
     await s.kor(`account = { email: 'test@adraze.test', token: 't', pro: true, name: 'Test' }; openKrypto(true); 1`);
     const ft = await H.mal(cdp, (t) => t.url.includes('/ui/krypto.html'), 10000);
-    R.ok('Falk-panelen öppnades', !!ft); if (!ft) return R;
+    R.ok('Krypto-panelen öppnades', !!ft); if (!ft) return R;
     f = await H.anslut(ft.webSocketDebuggerUrl); await f.skicka('Runtime.enable'); await H.sov(1200);
     const F = (e) => f.kor(e);
     const J = async (e) => JSON.parse(await F(`JSON.stringify(${e})`));
-    // Falk "tänker" i ms millisekunder och svarar sedan
+    // Krypto "tänker" i ms millisekunder och svarar sedan
     const fraga = async (text, ms) => {
       await m.kor(`(globalThis.__vanta = ${ms}, 1)`);
       await F(`(() => { inp.value = ${JSON.stringify(text)}; send(); return 1; })()`);
@@ -61,7 +61,7 @@ async function kor(rot) {
     await H.sov(3500);
 
     const fel = f.handelser.filter((e) => e.method === 'Runtime.exceptionThrown').map((e) => e.params.exceptionDetails.exception && e.params.exceptionDetails.exception.description);
-    R.ok('inga JS-fel i Falk', !fel.length, fel);
+    R.ok('inga JS-fel i Krypto', !fel.length, fel);
   } catch (e) {
     R.ok('testet kördes klart', false, String(e && e.stack || e));
   } finally {

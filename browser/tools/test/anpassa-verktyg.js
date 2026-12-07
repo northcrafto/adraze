@@ -2,7 +2,7 @@
 // Anpassa › verktyg: verktygsfältet och adressfältet, osynligt i Xvfb mot utvecklingsbygget.
 // Testar nycklarna, att standardraden är oförändrad, högerklicksmenyn, anpassa-läget med riktig mus (dra till
 // lådan, tillbaka till raden, flytta, menyknappen och adressfältet kan inte tas bort, Esc/Klar), att ordningen
-// sparas över en omstart, listan i Inställningar › Anpassa (pilar, reglage, Falk i synk, återställ), adressfältet
+// sparas över en omstart, listan i Inställningar › Anpassa (pilar, reglage, Krypto i synk, återställ), adressfältet
 // (hela adressen/domänen, https:// och www., hela adressen när du klickar i fältet), raden längst ner (webbytan,
 // förslagslistan uppåt, rutorna ovanför raden, inget hopp när fönstret ändrar storlek) och bokmärkesfältet
 // (alltid / på ny flik / aldrig, i synk med Utseende och Ctrl+Shift+B).
@@ -200,10 +200,10 @@ async function kor(rot) {
     R.ok('webbsidan göms medan du anpassar', (await vyer()).length === 0);
     R.ok('lådan: de nya knapparna + Chatt', (await lada()) === 'hem lasvy chatt bokmarken historik planbok tillagg', await lada());
     await bild('02-anpassa');
-    // Chatt från lådan till raden, före Falk
+    // Chatt från lådan till raden, före Krypto
     const falk = await rekt('#krypto-btn');
     await dra('#anp-vf-lage .anp-vf-bit[data-id="chatt"]', { x: falk.l + 4, y: falk.y }, () => bild('03-drar-till-raden'));
-    R.ok('dra Chatt från lådan till raden (före Falk)', (await rad()) === 'tillbaka framat uppdatera adressfalt chatt falk nedladdningar installningar konto meny', await rad());
+    R.ok('dra Chatt från lådan till raden (före Krypto)', (await rad()) === 'tillbaka framat uppdatera adressfalt chatt falk nedladdningar installningar konto meny', await rad());
     // Konto från raden till lådan
     let lr = await rekt('#anp-vf-lage .anp-vf-lada');
     await dra('#account-btn', { x: lr.x, y: lr.y }, async () => {
@@ -270,9 +270,9 @@ async function kor(rot) {
     await klick('#anp-verktyg .anp-vf-rad[data-id="konto"] .switch');
     R.ok('reglaget visar Konto igen', (await vanta(`return !document.getElementById('account-btn').classList.contains('anp-dold')`)) === true, await rad());
     await klick('#anp-verktyg .anp-vf-rad[data-id="falk"] .switch');
-    R.ok('Falk av här = av under Inställningar › Falk', (await vanta(`return document.getElementById('tgl-krypto').checked === false && getComputedStyle(document.getElementById('krypto-btn')).display === 'none'`)) === true);
+    R.ok('Krypto av här = av under Inställningar › Krypto', (await vanta(`return document.getElementById('tgl-krypto').checked === false && getComputedStyle(document.getElementById('krypto-btn')).display === 'none'`)) === true);
     await E(`const t = document.getElementById('tgl-krypto'); t.checked = true; t.dispatchEvent(new Event('change', { bubbles: true })); return 1`);
-    R.ok('Visa Falk-knappen under Falk = på här', (await vanta(`return (' ' + [...document.getElementById('toolbar').children].filter((e) => e.dataset.anpId && !e.classList.contains('anp-dold')).map((e) => e.dataset.anpId).join(' ') + ' ').includes(' falk ') && document.querySelector('#anp-verktyg .anp-vf-rad[data-id="falk"] input').checked`)) === true);
+    R.ok('Visa Krypto-knappen under Krypto = på här', (await vanta(`return (' ' + [...document.getElementById('toolbar').children].filter((e) => e.dataset.anpId && !e.classList.contains('anp-dold')).map((e) => e.dataset.anpId).join(' ') + ' ').includes(' falk ') && document.querySelector('#anp-verktyg .anp-vf-rad[data-id="falk"] input').checked`)) === true);
     await klick('#anp-vf-aterstall');
     R.ok('Återställ standard', (await vanta(`return Anpassa.get('verktyg.knappar') == null`)) === true && (await rad()) === STANDARD, await rad());
     R.ok('Återställ avstängd i standardläget', (await E(`return document.getElementById('anp-vf-aterstall').disabled`)) === true);

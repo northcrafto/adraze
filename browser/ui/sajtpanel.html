@@ -10,13 +10,13 @@
   :root {
     --bg: #ffffff; --ink: #1f1e1b; --mut: rgb(31 30 27 / .6); --faint: rgb(31 30 27 / .4);
     --line: #e2e8ef; --soft: #f2f1ec; --soft-h: #e2eaf3; --track: #cfd9e4;
-    --acc: #ff4b1f; --ok: #2f9e67; --warn: #c2410c; --fill: #1f1e1b; --fill-ink: #ffffff;
+    --acc: #c2643f; --ok: #2f9e67; --warn: #c2410c; --fill: #1f1e1b; --fill-ink: #ffffff;
     --shadow: 0 6px 14px -2px rgb(31 30 27 / .2), 0 1px 3px rgb(31 30 27 / .1);
   }
   :root[data-theme="dark"] {
     --bg: #1b1916; --ink: #eeede8; --mut: rgb(242 242 244 / .62); --faint: rgb(242 242 244 / .4);
     --line: #2f2e2b; --soft: #252320; --soft-h: #302e2b; --track: #3e3c39;
-    --ok: #4cc38a; --warn: #ff8a5c; --fill: #eeede8; --fill-ink: #1c1b19;
+    --ok: #4cc38a; --warn: #e09a7c; --fill: #eeede8; --fill-ink: #1c1b19;
     --shadow: 0 6px 14px -2px rgb(0 0 0 / .55), 0 1px 3px rgb(0 0 0 / .35);
   }
   * { box-sizing: border-box; }
@@ -68,7 +68,7 @@
 
   .not { display: flex; align-items: flex-start; gap: 8px; margin: 4px 16px 8px; padding: 8px 10px; border-radius: 8px; background: var(--soft); font-size: 12px; line-height: 1.45; color: var(--mut); }
   .not svg.ic { width: 14px; height: 14px; margin-top: 1px; flex: none; }
-  .ladda { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); background: rgb(255 75 31 / .06); font-size: 12.5px; }
+  .ladda { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); background: rgb(194 100 63 / .06); font-size: 12.5px; }
   .ladda span { flex: 1; }
   .fot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 14px; border-top: 1px solid var(--line); }
   .lank { border: 0; background: none; padding: 4px 2px; font-size: 12.5px; font-weight: 600; color: var(--mut); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; border-radius: 4px; }
@@ -198,7 +198,7 @@
       // Reklam, JavaScript, popup-fönster (barnlåsta)
       const last = d.barn || priv;
       $('reklam').checked = d.reklam && d.adblockPa; $('reklam').disabled = last || !d.adblockPa;
-      $('reklam-info').textContent = !d.adblockPa ? tt('AdRaze är avstängt överallt') : (d.reklam ? '' : tt('Av på den här sajten'));
+      $('reklam-info').textContent = !d.adblockPa ? tt('Säkerkoll är avstängt överallt') : (d.reklam ? '' : tt('Av på den här sajten'));
       $('js').checked = d.js; $('js').disabled = last;
       $('js-info').textContent = d.js ? '' : tt('Av på den här sajten');
       for (const b of $('popup').querySelectorAll('button')) { const on = b.dataset.v === d.popup; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false'); b.disabled = last; }

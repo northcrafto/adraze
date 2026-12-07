@@ -117,7 +117,7 @@ const standardZoom = (s) => (s && s.ctx && s.ctx.defaultZoom) || 1;
 function zooma(wc) {
   const s = wc.__sajt; if (!s || wc.isDestroyed()) return;
   const z = utseende(s.dom).zoom;
-  // Ingen egen zoom: standard (Chromium minns annars senaste zoomen per värd så länge AdRaze är igång).
+  // Ingen egen zoom: standard (Chromium minns annars senaste zoomen per värd så länge Säkerkoll är igång).
   // Privata flikar: Ctrl +/− sparas inte, så där får Chromiums egen zoom för stunden vara kvar.
   const mal = z || (inkognito(s) ? null : standardZoom(s));
   try { if (mal && Math.abs(wc.getZoomFactor() - mal) > 0.001) wc.setZoomFactor(mal); } catch {}

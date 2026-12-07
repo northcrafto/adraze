@@ -1,7 +1,7 @@
 'use strict';
-/* AdRaze-blockeraren i webbläsaren.
+/* Säkerkoll-blockeraren i webbläsaren.
  *
- * Samma regler och skript som AdRaze-tillägget (adraze/, synkas med tools/sync-adraze.sh):
+ * Samma regler och skript som Säkerkoll-tillägget (adraze/, synkas med tools/sync-adraze.sh):
  *   - rules/*.json är Chromes declarativeNetRequest-regler. Electron kör inte DNR, så de matchas
  *     här i huvudprocessen (webRequest) med samma företräde som Chrome: högst prioritet vinner,
  *     allow vinner vid lika.
@@ -110,7 +110,7 @@ class AdrazeAdblock {
     this.sessions = new Set();
     this.index = null;
     this.ready = null;
-    this.version = 'AdRaze ' + (this.read('VERSION') || '').trim();
+    this.version = 'Säkerkoll ' + (this.read('VERSION') || '').trim();
     this.fortsatt = new Set();     // värdar man valt att öppna ändå från varningen (den här sessionen)
     this.stubs = new Map();
     this.cnameCache = new Map();   // värd → { mal: cname-mål|null, tid }
@@ -258,7 +258,7 @@ class AdrazeAdblock {
     return { url, host, typ, fran, tredje: bas(host) !== bas(fran), dokument: kalla };
   }
 
-  /* Ska en navigering/popup dödas? (main_frame-regler + AdRazes popup-värdar) */
+  /* Ska en navigering/popup dödas? (main_frame-regler + Säkerkolls popup-värdar) */
   checkTarget(url, sourceUrl) {
     if (!this.index || !this.isOn()) return false;
     const host = hostAv(url);

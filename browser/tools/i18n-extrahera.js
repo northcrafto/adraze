@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Samlar ALLA synliga svenska UI-texter i AdRaze och uppdaterar ui/locales/_sv-base.json (listan som tools/gen_i18n.js
+// Samlar ALLA synliga svenska UI-texter i Säkerkoll och uppdaterar ui/locales/_sv-base.json (listan som tools/gen_i18n.js
 // översätter). Översättningen sker "per innehåll" (ui/i18n.js): en textnod eller ett attribut byts bara om HELA den
 // trimmade texten finns i ordlistan. Därför samlar vi texten så som den hamnar i DOM:en, och rapporterar text som inte
 // kan matchas (ihopsatt med variabler, uppdelad i flera noder).
@@ -285,7 +285,7 @@ function frånHtml(html, plats, { fil = false, rad = 1 } = {}) {
 }
 
 // En JS-källa. fil = relativ sökväg (för rapporten), huvud = körs i huvudprocessen (ingen DOM-översättning)
-// Rader mellan kommentarerna "i18n-hoppa-start" och "i18n-hoppa-slut" (t.ex. Falks instruktioner till AI-modellen) är
+// Rader mellan kommentarerna "i18n-hoppa-start" och "i18n-hoppa-slut" (t.ex. Kryptos instruktioner till AI-modellen) är
 // inte UI-text och tas inte med.
 function hoppRader(src, startRad) {
   const ut = []; let start = null;

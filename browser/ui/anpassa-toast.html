@@ -24,12 +24,12 @@
   #angra { position: relative; overflow: hidden; isolation: isolate; flex: none; height: 26px; padding: 0 11px; border: 0; border-radius: 7px; cursor: pointer;
     font: inherit; font-size: 12.5px; color: #ffb59f; background: rgb(255 255 255 / .09); transition: color .5s ease; }
   #angra::before { content: ""; position: absolute; z-index: -1; left: -15%; width: 130%; bottom: 0; height: 170%; transform: translateY(104%);
-    background: #ff4b1f; border-radius: 46% 46% 0 0; transition: transform .7s cubic-bezier(.2,.75,.25,1); }
+    background: #c2643f; border-radius: 46% 46% 0 0; transition: transform .7s cubic-bezier(.2,.75,.25,1); }
   #angra:is(.hov, :focus-visible) { color: #fff; outline: none; }
   #angra:is(.hov, :focus-visible)::before { transform: translateY(0); }
   :root[data-theme="dark"] #t { background: #eeede8; color: #1c1b19; box-shadow: 0 0 0 1px rgb(31 30 27 / .16), 0 3px 7px rgb(0 0 0 / .35), 0 1px 2px rgb(0 0 0 / .25); }
   :root[data-theme="dark"] #prick { color: rgb(28 27 25 / .35); }
-  :root[data-theme="dark"] #angra { color: #c2360e; background: rgb(28 27 25 / .07); }
+  :root[data-theme="dark"] #angra { color: #9a4a2c; background: rgb(28 27 25 / .07); }
   :root[data-theme="dark"] #angra:is(.hov, :focus-visible) { color: #fff; }
   @media (prefers-reduced-motion: reduce) { #t.in { animation: none; } #angra, #angra::before { transition: none; } }
 </style>

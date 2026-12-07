@@ -1,7 +1,7 @@
 {
   "name": "adraze-browser",
   "version": "0.1.135",
-  "description": "AdRaze – webbläsaren med AdRazes adblocker inbyggd",
+  "description": "Säkerkoll – webbläsaren med Säkerkolls annonsblockerare inbyggd",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
@@ -32,7 +32,7 @@
   },
   "build": {
     "appId": "app.adraze.browser",
-    "productName": "AdRaze",
+    "productName": "Säkerkoll",
     "directories": {
       "output": "dist-installer",
       "buildResources": "build"
@@ -66,7 +66,8 @@
       "sign": "build/signera-win.js",
       "signingHashAlgorithms": [
         "sha256"
-      ]
+      ],
+      "executableName": "AdRaze"
     },
     "linux": {
       "target": [
@@ -74,7 +75,8 @@
       ],
       "icon": "build/icon.png",
       "artifactName": "AdRaze.AppImage",
-      "category": "Network"
+      "category": "Network",
+      "executableName": "adraze-browser"
     },
     "publish": [
       {
@@ -90,7 +92,7 @@
       "runAfterFinish": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "AdRaze",
+      "shortcutName": "Säkerkoll",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
     },
@@ -147,7 +149,7 @@
       ]
     },
     "dmg": {
-      "title": "AdRaze",
+      "title": "Säkerkoll",
       "artifactName": "AdRaze.dmg",
       "contents": [
         {
@@ -171,9 +173,9 @@
     "type": "git",
     "url": "https://github.com/northcrafto/adraze.git"
   },
-  "homepage": "https://adraze.app",
+  "homepage": "https://xn--skerkoll-0za.se",
   "bugs": {
     "url": "https://github.com/northcrafto/adraze/issues"
   },
-  "productName": "AdRaze"
+  "productName": "Säkerkoll"
 }

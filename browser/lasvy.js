@@ -1,6 +1,6 @@
 'use strict';
 /* Läsläge: Mozillas Readability (samma som Firefox) plockar ut artikeln, och sidan byts mot en
- * lugn läsvy i AdRazes stil. Allt körs i en isolerad värld så sidans egna skript inte ser det. */
+ * lugn läsvy i Säkerkolls stil. Allt körs i en isolerad värld så sidans egna skript inte ser det. */
 const fs = require('fs');
 const path = require('path');
 
@@ -38,8 +38,8 @@ function visa(wc, theme, t) {
   document.documentElement.innerHTML = html;
   const css = document.createElement('style');
   css.textContent = \`
-    :root { --bg:#f7f7f5; --ink:#1b1b1e; --mut:#6b6b72; --line:#e4e4e0; --accent:#ff4b1f; --link:#c2360e; --size:19px; }
-    :root.dark { --bg:#121214; --ink:#e9e9ec; --mut:#9a9aa2; --line:#2a2a2f; --link:#ff8a65; }
+    :root { --bg:#f7f7f5; --ink:#1b1b1e; --mut:#6b6b72; --line:#e4e4e0; --accent:#c2643f; --link:#9a4a2c; --size:19px; }
+    :root.dark { --bg:#121214; --ink:#e9e9ec; --mut:#9a9aa2; --line:#2a2a2f; --link:#e09a7c; }
     html { background: var(--bg); }
     body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, -apple-system, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
     .bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--mut); }

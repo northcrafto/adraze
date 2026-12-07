@@ -42,7 +42,7 @@ async function startaApp(x, profil, logg) {
 }
 // Stäng appen snällt. Inspektorn i huvudprocessen måste kopplas från först – annars väntar Node på den.
 async function stoppaApp(app) { try { app.m.stang(); app.s.stang(); } catch {} await H.sov(300); return H.stang(app.p); }
-// Bort med introt och notiserna "Gör AdRaze till huvudwebbläsare" / "Kommer du från …" (de ligger över det vi testar)
+// Bort med introt och notiserna "Gör Säkerkoll till huvudwebbläsare" / "Kommer du från …" (de ligger över det vi testar)
 const stadaSkal = (s) => s.kor(`(() => {
   try { localStorage.setItem('skoll-defbrowser-snooze', String(Date.now() + 864e5)); localStorage.setItem('adraze-flytt-erbjuden', '1'); } catch {}
   try { localStorage.setItem('skoll-skip-close-confirm', '1'); skipCloseConfirm = true; } catch {}   // ingen "Stäng alla flikar?" när testet avslutar

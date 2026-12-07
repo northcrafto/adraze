@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Sond: öppnar riktiga piratsajter osynligt i AdRaze (egen Xvfb + egen profil), klickar på sidan som en människa
+// Sond: öppnar riktiga piratsajter osynligt i Säkerkoll (egen Xvfb + egen profil), klickar på sidan som en människa
 // och listar det som slank igenom: nya flikar/popups, flytande reklamrutor (fixed, högt z-index) och reklam-iframes.
 // Användning (från browser/): node tools/sond/piratsond.js url1 url2 ...   → skärmdumpar i $SOND_UT (standard /tmp/piratsond)
 'use strict';

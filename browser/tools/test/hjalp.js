@@ -1,4 +1,4 @@
-// Gemensamt för de automatiska testerna: AdRaze startas ALLTID osynligt (egen Xvfb, inget Wayland),
+// Gemensamt för de automatiska testerna: Säkerkoll startas ALLTID osynligt (egen Xvfb, inget Wayland),
 // styrs via Chromes felsökningsport (CDP) och städas bort efteråt – även AppImage-monteringen.
 const fs = require('fs');
 const os = require('os');
@@ -119,7 +119,7 @@ async function mal(port, villkor, ms = 15000) {
   return null;
 }
 
-// Antal kärndumpar från AdRaze sedan en tidpunkt (null om coredumpctl saknas)
+// Antal kärndumpar från Säkerkoll sedan en tidpunkt (null om coredumpctl saknas)
 function karndumpar(sedan) {
   try {
     const ut = execFileSync('coredumpctl', ['list', '--no-legend', '--no-pager', '--since', '@' + Math.floor(sedan / 1000)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });

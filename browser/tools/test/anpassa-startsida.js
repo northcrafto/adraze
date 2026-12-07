@@ -2,7 +2,7 @@
 // Test av startsidans widgetar (Anpassa: startsida) mot utvecklingsbygget, osynligt i Xvfb.
 // Täcker: standardutseendet, alla widgetar, väder (ortsök, hämtning, 30 min cache, inget nätanrop när widgeten saknas),
 // redigeringsläget med musen (lägg till, ta bort, storlek, dra och släpp, piltangenter, ångra), inställningsdelen,
-// Blockerat (idag/totalt), Senast stängda + barnspärren, Fråga Falk (utloggad och inloggad) och IPC-vakten.
+// Blockerat (idag/totalt), Senast stängda + barnspärren, Fråga Krypto (utloggad och inloggad) och IPC-vakten.
 // Skärmdumpar i ljust och mörkt läge sparas i bildmappen (titta på dem!).
 // Användning: node tools/test/anpassa-startsida.js [webbläsarmapp] [bildmapp]   (avslutar med 0 om allt gick igenom)
 const path = require('path');
@@ -35,7 +35,7 @@ async function kor(rot, bilder) {
     const J = async (expr) => { const v = await K(`JSON.stringify(${expr})`); try { return JSON.parse(v); } catch { return v; } };
     const mainStat = () => M(`return process.mainModule.require('./anpassa-startsida')._stat`);
     const vanta = async (expr, ms = 8000) => { for (let i = 0; i < ms / 150; i++) { if (await K(`!!(${expr})`) === true) return true; await H.sov(150); } return false; };
-    // Notisen "Gör AdRaze till din huvudwebbläsare?" hör inte till testet och skulle täcka lådan
+    // Notisen "Gör Säkerkoll till din huvudwebbläsare?" hör inte till testet och skulle täcka lådan
     const utanNotis = () => K(`(() => { try { localStorage.setItem('skoll-defbrowser-snooze', String(Date.now() + 864e5)); localStorage.setItem('adraze-flytt-erbjuden', '1'); } catch {}
       for (const id of ['defbrowser-banner', 'flytt-banner']) { const b = document.getElementById(id); if (b) b.remove(); } return 1; })()`);
     const bild = async (namn) => {
@@ -175,7 +175,7 @@ async function kor(rot, bilder) {
     const vantat = fore.filter((w) => w !== 'anteckning'); vantat.splice(vantat.indexOf('vader'), 0, 'anteckning');
     R.ok('dra och släpp flyttar anteckningen före vädret', JSON.stringify(await ordning()) === JSON.stringify(vantat), { fore, efter: await ordning(), fran, till });
     R.ok('sidan och butiken stämmer överens', JSON.stringify(await domOrdning()) === JSON.stringify(await ordning()));
-    // Piltangent: Falk ett steg åt vänster
+    // Piltangent: Krypto ett steg åt vänster
     const f2 = await ordning();
     await K(`document.querySelector('.anp-w-falk').focus(), 1`);
     await tangent('ArrowLeft', 'ArrowLeft', 37); await H.sov(400);
@@ -255,20 +255,20 @@ async function kor(rot, bilder) {
     R.ok('öppnar den stängda fliken i samma flik', await vanta(`active.url && /example\\.com/.test(active.url)`, 4000), await K(`active && active.url`));
     await K(`createTab(null); 1`); await H.sov(400);
 
-    // 9. Fråga Falk: utloggad → inloggningen öppnas och frågan ligger kvar; inloggad (Pro) → frågan skickas in i Falk
+    // 9. Fråga Krypto: utloggad → inloggningen öppnas och frågan ligger kvar; inloggad (Pro) → frågan skickas in i Krypto
     const fraga = async (q) => { await K(`(() => { const i = document.querySelector('.anp-w-falk input'); i.value = ${JSON.stringify(q)}; i.form.requestSubmit(); return 1; })()`); await H.sov(500); };
     await fraga('Är det här ett bluffmejl?');
-    R.ok('Falk utloggad: inloggningen öppnas, frågan kvar', await K(`!document.getElementById('login').classList.contains('hidden') && document.querySelector('.anp-w-falk input').value === 'Är det här ett bluffmejl?' && /Logga in/.test(document.querySelector('.anp-falk-notis').textContent)`));
+    R.ok('Krypto utloggad: inloggningen öppnas, frågan kvar', await K(`!document.getElementById('login').classList.contains('hidden') && document.querySelector('.anp-w-falk input').value === 'Är det här ett bluffmejl?' && /Logga in/.test(document.querySelector('.anp-falk-notis').textContent)`));
     await K(`try { closeLogin(); } catch { document.getElementById('login').classList.add('hidden'); } 1`); await H.sov(300);
     await K(`account = { email: 'test@adraze.test', token: 'test-token', pro: true, name: 'Test' }; 1`);
     await fraga('Hur gör jag ett starkt lösenord?');
     const falkT = await H.mal(cdp, (t) => t.url.includes('/ui/krypto.html'), 10000);
-    R.ok('Falk-panelen öppnades', !!falkT);
+    R.ok('Krypto-panelen öppnades', !!falkT);
     if (falkT) {
       const f = await H.anslut(falkT.webSocketDebuggerUrl); await f.skicka('Runtime.enable');
       let fick = false;
       for (let i = 0; i < 40 && !fick; i++) { fick = (await f.kor(`document.body.innerText.includes('Hur gör jag ett starkt lösenord?')`)) === true; if (!fick) await H.sov(250); }
-      R.ok('frågan kom fram till Falk', fick);
+      R.ok('frågan kom fram till Krypto', fick);
       f.stang();
     }
     R.ok('widgetens fält töms efter skickad fråga', (await K(`document.querySelector('.anp-w-falk input').value`)) === '');

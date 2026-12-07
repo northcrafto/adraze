@@ -1,13 +1,13 @@
 /* adraze://adblock – samma tokens som inställningarna (ui/input.css, #settings) */
 :root {
   --bg: #f6f5f1; --surface: #ffffff; --surface-2: #f1f0eb; --ink: #1c1b19; --mut: #6b6962; --faint: #9a978f;
-  --line: #e5e3dc; --field: #ffffff; --field-line: #d9d7cf; --accent: #ff4b1f; --accent-ink: #c2360e; --accent-soft: rgb(255 75 31 / .09);
+  --line: #e5e3dc; --field: #ffffff; --field-line: #d9d7cf; --accent: #c2643f; --accent-ink: #9a4a2c; --accent-soft: rgb(194 100 63 / .09);
   --hover: rgb(28 27 25 / .045); --shadow: 0 1px 2px rgb(28 27 25 / .05);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #191816; --surface: #1f1e1c; --surface-2: #262523; --ink: #eeede8; --mut: #a2a097; --faint: #77756d;
-  --line: #2c2b28; --field: #232220; --field-line: #3a3935; --accent-ink: #ff7a52; --accent-soft: rgb(255 75 31 / .14);
+  --line: #2c2b28; --field: #232220; --field-line: #3a3935; --accent-ink: #e3906f; --accent-soft: rgb(194 100 63 / .14);
   --hover: rgb(255 255 255 / .05); --shadow: none;
   color-scheme: dark;
 }

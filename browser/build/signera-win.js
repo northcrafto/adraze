@@ -4,7 +4,7 @@
 // Signeringen slås på med ~/.config/adraze/winsign.json, t.ex. (jsign kan Azure Artifact Signing och PKCS#11):
 //   { "kommando": ["jsign", "--storetype", "TRUSTEDSIGNING", "--keystore", "weu.codesigning.azure.net",
 //                  "--storepass", "{env:AZURE_TOKEN}", "--alias", "konto/profil", "--tsaurl", "http://timestamp.acs.microsoft.com",
-//                  "--tsmode", "RFC3161", "--name", "AdRaze", "--url", "https://adraze.app", "{fil}"] }
+//                  "--tsmode", "RFC3161", "--name", "Säkerkoll", "--url", "https://xn--skerkoll-0za.se", "{fil}"] }
 // {fil} byts mot filen som ska signeras, {env:NAMN} mot miljövariabeln NAMN (så hemligheter inte ligger i filen).
 // Utan filen signeras ingenting (bygget blir osignerat) – tools/win/release.sh vägrar då att släppa.
 const { execFileSync } = require('child_process');

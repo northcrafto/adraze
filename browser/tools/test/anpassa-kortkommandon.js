@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Anpassa › kortkommandon, kommandopalett och musgester – osynligt test mot utvecklingsbygget (egen Xvfb).
 // Tangenterna skickas som riktiga X11-tangenter med xdotool: CDP:s Input.dispatchKeyEvent går förbi Electrons
-// before-input-event och når därför aldrig AdRazes kortkommandon. Musen styrs både med xdotool och CDP
+// before-input-event och når därför aldrig Säkerkolls kortkommandon. Musen styrs både med xdotool och CDP
 // (Input.dispatchMouseEvent). Huvudprocessen nås via Node-inspektören.
 // Användning: node tools/test/anpassa-kortkommandon.js [webbläsarmapp] [--bilder <mapp>] [--live]   (0 = allt gick igenom)
 //   --live skriver varje resultat direkt (bra när testet körs i bakgrunden)
@@ -37,7 +37,7 @@ function sidHtml(namn, ram) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>${namn}</title><style>body{margin:0;font:16px system-ui;background:#f7f4ee;color:#1c2b3a}
     main{padding:40px 56px} h1{font-size:44px;margin:0 0 12px} p{max-width:52ch;line-height:1.6;color:#4b5a69}
     iframe{position:absolute;left:640px;top:250px;width:320px;height:200px;border:2px solid #c9b79c;border-radius:10px;background:#fff}</style></head>
-  <body><main><h1>${namn}</h1><p>En testsida för kortkommandon och musgester. Här står lite text så att sidan inte är tom, och så att bilden bakom paletten syns.</p><p>Andra stycket: AdRaze ska inte störa sidans egna tangenter eller högerklick.</p></main>
+  <body><main><h1>${namn}</h1><p>En testsida för kortkommandon och musgester. Här står lite text så att sidan inte är tom, och så att bilden bakom paletten syns.</p><p>Andra stycket: Säkerkoll ska inte störa sidans egna tangenter eller högerklick.</p></main>
   ${ram ? `<iframe src="${ram}"></iframe>` : ''}
   <script>
     window.__log = [];
@@ -140,7 +140,7 @@ async function kor() {
     await S(`switchTab(tabs.find((t) => (t.url || '').startsWith('${BAS}/a')))`); await sov(300); await fokusSida(); await sov(200);
     await A(`__log.length = 0`);
     await tryck('ctrl+t');
-    R.ok('sidan får inte Ctrl+T (AdRaze tog den)', (await A(`__log.includes('keydown:t:ctrl')`)) === false);
+    R.ok('sidan får inte Ctrl+T (Säkerkoll tog den)', (await A(`__log.includes('keydown:t:ctrl')`)) === false);
     if ((await flikar()) > n0) { await S(`closeTab(active)`); await sov(500); await S(`switchTab(tabs.find((t) => (t.url || '').startsWith('${BAS}/a')))`); await sov(300); }
 
     // Flytta Ny flik till Ctrl+Alt+Y: Ctrl+T går då till sidan, Ctrl+Alt+Y öppnar fliken
@@ -299,7 +299,7 @@ async function kor() {
     let k0 = await kmeny();
     xd('mousemove', ...(await skarmPunkt(220, 330)).map(String)); await sov(100); xd('click', '3'); await sov(500);
     R.ok('gester av: högerklick ger sidans contextmenu', (await A(`__log.includes('contextmenu:2')`)) === true, await A(`__log`));
-    R.ok('gester av: AdRazes högerklicksmeny kommer', (await kmeny()) === k0 + 1);
+    R.ok('gester av: Säkerkolls högerklicksmeny kommer', (await kmeny()) === k0 + 1);
     await stangMeny();
     // på
     await S(`Anpassa.set('gester.pa', true, 'test')`); await sov(300);
@@ -307,7 +307,7 @@ async function kor() {
     await A(`__log.length = 0`); k0 = await kmeny();
     xd('mousemove', ...(await skarmPunkt(220, 330)).map(String)); await sov(100); xd('click', '3'); await sov(600);
     R.ok('gester på: vanligt högerklick ger ändå sidans contextmenu', (await A(`__log.includes('contextmenu:2')`)) === true, await A(`__log`));
-    R.ok('gester på: och AdRazes högerklicksmeny', (await kmeny()) === k0 + 1, await kmeny());
+    R.ok('gester på: och Säkerkolls högerklicksmeny', (await kmeny()) === k0 + 1, await kmeny());
     await stangMeny();
     // Vänster = bakåt, höger = framåt
     await S(`guardedNavigate(active, '${BAS}/c')`);
@@ -345,7 +345,7 @@ async function kor() {
     n0 = await flikar();
     await dra([300, 250], [[0, 140], [160, 0]]);
     R.ok('gest ned+höger = stäng fliken', await vanta(async () => (await flikar()) === n0 - 1 && !(await S(`tabs.some((t) => (t.url || '').includes('/b?stang'))`))), await flikar());
-    // Inbäddad ram från en annan sajt: AdRaze rör inte högerklicket där
+    // Inbäddad ram från en annan sajt: Säkerkoll rör inte högerklicket där
     await S(`switchTab(tabs.find((t) => (t.url || '').startsWith('${BAS}/c')))`); await sov(500);
     await S(`guardedNavigate(active, '${BAS}/a')`);
     await vanta(async () => (await aktivUrl()).startsWith(BAS + '/a')); await sov(1200);

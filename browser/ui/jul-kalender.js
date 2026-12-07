@@ -151,7 +151,7 @@
       text: 'Låt en video ligga kvar i ett eget litet fönster medan du gör annat. Tryck {k} när sidan har en video.',
       utanK: 'Låt en video ligga kvar i ett eget litet fönster medan du gör annat. Knappen dyker upp i adressfältet när sidan har en video.' },
     8: { titel: 'Fäst en flik',   // ../main.js tab:menu, shell.js setPinned och restoreTabs
-      text: 'Högerklicka på en flik och välj Fäst flik. Den blir liten, hamnar först och finns kvar nästa gång du startar AdRaze.' },
+      text: 'Högerklicka på en flik och välj Fäst flik. Den blir liten, hamnar först och finns kvar nästa gång du startar Säkerkoll.' },
     9: { titel: 'Skölden',   // anpassa-sajt.js, sajtpanel.html (zoom, mörkt läge, ljud)
       text: 'Klicka på skölden i adressfältet när du är på en sajt. Där ställer du in zoom, mörkt läge och ljud för just den sajten.' },
     10: { titel: 'Sovande flikar', knapp: ['Visa inställningen', INST('anp-flikar')],   // anpassa-flikar.js (flikar.sova)
@@ -179,7 +179,7 @@
     21: { titel: 'Dolda flikar', knapp: ['Visa inställningen', INST('anp-flikar')],   // anpassa-flikar.js (flikar.lage = dolda)
       text: 'Vill du ge sidan hela fönstret? Välj Dolda under Inställningar › Anpassa › Flikar › Placering. Flikraden kommer fram när du för musen till överkanten.' },
     22: { titel: 'Dela ditt tema', knapp: ['Visa under Tema', INST('anp-tema')],   // anpassa-tema.js (Dela ditt tema, Använd en kod)
-      text: 'Nöjd med färgerna? Under Inställningar › Anpassa › Tema kopierar du en kod som en kompis kan klistra in i sin AdRaze.' },
+      text: 'Nöjd med färgerna? Under Inställningar › Anpassa › Tema kopierar du en kod som en kompis kan klistra in i sin Säkerkoll.' },
     23: { titel: 'Inkognito', k: 'inkognito', villkor: vuxen, reserv: RESERV.bokmark, knapp: ['Öppna ett inkognitofönster', skal.inkognito],   // ../anpassa-kortkommandon.js (Ctrl+Shift+N), huvudmenyn i ../main.js
       text: '{k} öppnar ett inkognitofönster. Ingen historik och inga kakor sparas när du stänger det.',
       utanK: 'Öppna menyn och välj Nytt inkognitofönster. Ingen historik och inga kakor sparas när du stänger det.' },
@@ -241,8 +241,8 @@
     if (!fran) return null;
     const n = summa(s.december), jan = januari();
     let mening;
-    if (fran === 1) mening = jan ? tx('annonser och spårare stoppade AdRaze åt dig i december.') : tx('annonser och spårare har AdRaze stoppat åt dig hittills i december.');
-    else mening = jan ? tn('annonser och spårare stoppade AdRaze åt dig {n} december.', fran + '–31') : tn('annonser och spårare har AdRaze stoppat åt dig sedan den {n} december.', fran);
+    if (fran === 1) mening = jan ? tx('annonser och spårare stoppade Säkerkoll åt dig i december.') : tx('annonser och spårare har Säkerkoll stoppat åt dig hittills i december.');
+    else mening = jan ? tn('annonser och spårare stoppade Säkerkoll åt dig {n} december.', fran + '–31') : tn('annonser och spårare har Säkerkoll stoppat åt dig sedan den {n} december.', fran);
     let etikett;
     if (fran === 1) etikett = jan ? tx('annonser och spårare slapp du i december') : tx('annonser och spårare har du sluppit i december');
     else etikett = jan ? tn('annonser och spårare slapp du {n} december', fran + '–31') : tn('annonser och spårare har du sluppit sedan den {n} december', fran);
@@ -520,7 +520,7 @@
     const d = s ? summeringSiffror(s) : null;
     if (!d || !d.n) {
       el.replaceChildren(
-        h('p', { class: 'jul-kal-text', text: !d ? tx('Det finns inga siffror för december. AdRaze började räkna först efteråt.') : januari() ? tx('Inget stoppades i december.') : tx('Inget stoppat än i december.') }),
+        h('p', { class: 'jul-kal-text', text: !d ? tx('Det finns inga siffror för december. Säkerkoll började räkna först efteråt.') : januari() ? tx('Inget stoppades i december.') : tx('Inget stoppat än i december.') }),
         delPa.kalender ? h('p', { class: 'jul-kal-liten', text: tn('Du har öppnat {n} av 24 luckor.', Jul.luckor().length) }) : null);
       return;
     }
@@ -535,7 +535,7 @@
     const knappar = h('div', { class: 'jul-sum-knappar' });
     el.replaceChildren(
       h('div', { class: 'jul-kal-tal', translate: 'no', text: fmt(d.n) }),
-      h('p', { class: 'jul-kal-text', text: tn('annonser och spårare stoppade AdRaze åt dig {n} december.', d.dagar) }),
+      h('p', { class: 'jul-kal-text', text: tn('annonser och spårare stoppade Säkerkoll åt dig {n} december.', d.dagar) }),
       h('dl', { class: 'jul-sum-fakta' }, fakta.map(([k, v]) => [h('dt', { text: k }), h('dd', { text: v })])),
       duk, knappar,
       h('p', { class: 'jul-kal-liten', text: 'Bilden ritas här på datorn och innehåller bara siffrorna ovan. Inget skickas någonstans.' }));
@@ -558,7 +558,7 @@
   /* ── Bilden som går att dela ──
    * 1200 × 630 på en canvas: beige papper, bläck, den orangea klicken, gorillan i luva och personens egna siffror.
    * Inget namn och inget konto. Samma färger och samma ritade linjer som loggan (logo/gorilla). */
-  const BILD = { b: 1200, h: 630, papper: '#f4efe6', ink: '#1b1916', klick: '#ff4b1f', typsnitt: '"AdRaze Display", Charter, Georgia, serif' };
+  const BILD = { b: 1200, h: 630, papper: '#f4efe6', ink: '#1b1916', klick: '#c2643f', typsnitt: '"AdRaze Display", Charter, Georgia, serif' };
   const laddaBild = (src) => new Promise((klar) => { if (!src) { klar(null); return; } const im = new Image(); im.onload = () => klar(im.naturalWidth > 0 ? im : null); im.onerror = () => klar(null); im.src = src; });
   async function ritaBild(duk, d, fakta) {
     const g = duk.getContext('2d'), T = BILD.typsnitt, dov = 'rgb(27 25 22 / .64)';
@@ -607,7 +607,7 @@
       text(etiketter[i], 86 + i * kolumn, 496, 500, liten, dov);
       text(varden[i], 86 + i * kolumn, 535, 600, fet, BILD.ink);
     });
-    text('adraze.app', 1114, 583, 600, 25, BILD.ink, true);
+    text('säkerkoll.se', 1114, 583, 600, 25, BILD.ink, true);
   }
 
   /* ── Statistiken i julspråk (remsan längst ned på nya fliken) ──

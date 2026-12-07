@@ -8,12 +8,12 @@
 // aktiva fliken och den man pekar på, utan att ta klick), snöns paus, inkognito, luckor, räknaren per dag,
 // brytarna i inställningarna, midnatt efter trettondagen (allt tillbaka som innan, det man själv ändrat behålls),
 // nästa jul (frågan igen, Nej tack), att en fråga utan svar ställs EN gång (inte efter omstart, inte i ett nytt
-// fönster, inte i januari), och att den som hade ljust läge har det igen när AdRaze startas efter trettondagen.
+// fönster, inte i januari), och att den som hade ljust läge har det igen när Säkerkoll startas efter trettondagen.
 // Sist julkalendern, statistiken i julspråk och julaftons sammanfattning (ui/jul-kalender.js) med egna profiler:
 // 1 december utan något stoppat, Lucia med siffror från den 3:e, midnatt, julafton (bilden sparas och kopieras),
 // 2 januari, och januari utan siffror för december.
 // Användning: node tools/test/jul.js [webbläsarmapp] [--bilder <mapp>] [--logik | --kalender]   (avslutar med 0 om allt gick igenom)
-//   --logik kör bara de delar som inte startar AdRaze (rena funktioner och julfärgernas regler), på några sekunder.
+//   --logik kör bara de delar som inte startar Säkerkoll (rena funktioner och julfärgernas regler), på några sekunder.
 //   --kalender kör bara julkalendern och statistiken (ungefär två minuter).
 // Instanserna stängs via sina PID:ar, aldrig som processgrupp.
 const path = require('path');
@@ -168,7 +168,7 @@ async function logik(R, rot) {
     Date.now = () => origNow() + hopp;
     global.setTimeout = (...a) => { const t = riktigTimeout(...a); timrar.add(t); return t; };
     global.setInterval = (...a) => { const t = riktigtIntervall(...a); timrar.add(t); return t; };
-    // Påslaget utanför julen (import, Falk) gäller inte
+    // Påslaget utanför julen (import, Krypto) gäller inte
     await starta('2026-07-01');
     A.satt('tema.accent', '#3b6fe0', {}); A.satt('tema.lage', 'morkt', {});
     A.satt('jul.pa', true, {}); await lugn();
@@ -198,7 +198,7 @@ async function logik(R, rot) {
     await starta('2027-01-07');
     R.ok('logik: omstart efter julen mitt i en galleriprovning: temat innan julen kommer tillbaka', tema() === NATT && A.alla()['jul.pa'] === undefined, { tema: tema(), fil: fil() });
     const anpFil = JSON.parse(fs.readFileSync(path.join(mapp, 'adraze-anpassa.json'), 'utf8')).varden;
-    R.ok('logik: både temat och det tömda "innan" ligger på disk direkt (ingen lucka om AdRaze dör)', fil().fore === null && anpFil['tema.palett'] === undefined && anpFil['tema.accent'] === '#3b6fe0', { fore: fil().fore, anpFil });
+    R.ok('logik: både temat och det tömda "innan" ligger på disk direkt (ingen lucka om Säkerkoll dör)', fil().fore === null && anpFil['tema.palett'] === undefined && anpFil['tema.accent'] === '#3b6fe0', { fore: fil().fore, anpFil });
 
     // Man byter själv tema under julen: det ska varken skrivas över vid nästa start eller efter trettondagen
     await starta('2027-12-05');
@@ -219,7 +219,7 @@ async function logik(R, rot) {
     await starta('2029-01-07');
     R.ok('logik: … temat Jul ligger kvar efter julen', tema() === JULEN && A.alla()['jul.pa'] === undefined);
 
-    // AdRaze startas inte mellan två jular: förra julens färger läggs tillbaka och frågan kommer igen
+    // Säkerkoll startas inte mellan två jular: förra julens färger läggs tillbaka och frågan kommer igen
     A.aterstall('tema.'); A.satt('tema.accent', '#3b6fe0', {}); A.satt('tema.lage', 'morkt', {});
     await starta('2029-12-20');
     await hanterare['jul:svara']({}, 'ja'); await lugn();
@@ -459,7 +459,7 @@ async function kalender(R, T) {
   await oppnaKalender(s);
   await s.kor(`__J.tills(() => !!document.querySelector('.jul-kal-blad .jul-kal-tal'), 4000)`);
   const lucia = await panel();
-  R.ok('kalender: Lucia visar först hur mycket som stoppats (summan och bästa dagen), sedan tipset', lucia.datum === 'Lucia, 13 december' && lucia.tal === sv(fran3) && JSON.stringify(lucia.stat.slice(1)) === JSON.stringify(['annonser och spårare har AdRaze stoppat åt dig sedan den 3 december.', 'Flest på en dag: 168 (12 december).', 'Dagens tips']) &&
+  R.ok('kalender: Lucia visar först hur mycket som stoppats (summan och bästa dagen), sedan tipset', lucia.datum === 'Lucia, 13 december' && lucia.tal === sv(fran3) && JSON.stringify(lucia.stat.slice(1)) === JSON.stringify(['annonser och spårare har Säkerkoll stoppat åt dig sedan den 3 december.', 'Flest på en dag: 168 (12 december).', 'Dagens tips']) &&
     lucia.titel === 'Widgetar på startsidan' && lucia.knapp === 'Anpassa startsidan' && lucia.oppnade.join() === '1,3,13' && lucia.kommande === 11 && lucia.fot.join('|') === '3 av 24 öppnade|10 luckor väntar' && !lucia.rullar, lucia);
   await H.sov(700);   // panelen har glidit in och dörren gått upp
   await bild(s, '11-kalender-lucia');
@@ -531,7 +531,7 @@ async function kalender(R, T) {
   const klar = await s.kor(`__J.tills(() => !!document.querySelector('#jul-kalender.jul-bara-summering canvas.jul-sum-bild') && document.querySelectorAll('.jul-sum-knappar button').length === 2, 8000)`);
   const sum = await panel();
   const mb = Math.round(jul23 * 30 / 1024), min = Math.round(jul23 * 0.05 / 60);
-  R.ok('julafton: lucka 24 öppnas och sammanfattningen får hela panelen', klar === true && sum.rubrik === 'Din december' && sum.summering && sum.bak && sum.tal === sv(jul23) && sum.stat[0] === 'annonser och spårare stoppade AdRaze åt dig 1–24 december.' && JSON.stringify(tillstand(profil).luckor) === JSON.stringify({ 2026: serie(1, 24) }), sum);
+  R.ok('julafton: lucka 24 öppnas och sammanfattningen får hela panelen', klar === true && sum.rubrik === 'Din december' && sum.summering && sum.bak && sum.tal === sv(jul23) && sum.stat[0] === 'annonser och spårare stoppade Säkerkoll åt dig 1–24 december.' && JSON.stringify(tillstand(profil).luckor) === JSON.stringify({ 2026: serie(1, 24) }), sum);
   R.ok('julafton: bästa dagen, ungefär sparad data och tid, och öppnade luckor', JSON.stringify(sum.fakta) === JSON.stringify([['Flest på en dag', '212 (23 december)'], ['Mindre data', 'ungefär ' + mb + ' MB'], ['Sparad tid', 'ungefär ' + min + ' minuter'], ['Öppnade luckor', '24 av 24']]) && sum.knappar.join() === 'Spara som bild,Kopiera bilden' && !sum.rullar, sum.fakta);
   // Bilden: 1200 × 630, papper i hörnet, bläckram, det orangea strecket under talet, gorillans röda luva och mörk text
   const duk = await J(s, `JSON.stringify((() => {
@@ -551,14 +551,14 @@ async function kalender(R, T) {
     const b = Buffer.from(await (await it.getType('image/png')).arrayBuffer()); return JSON.stringify(el.nativeImage.createFromBuffer(b).getSize());`);
   R.ok('julafton: "Kopiera bilden" lägger bilden i urklipp och säger till', kopierad === true && urklipp === '{"width":1200,"height":630}', { kopierad, urklipp });
   // Spara: dialogen besvaras åt oss i huvudprocessen (ingen ruta på skärmen), filen ska vara exakt bilden i panelen
-  const malfil = path.join(profil, 'AdRaze-jul-test.png');
+  const malfil = path.join(profil, 'Säkerkoll-jul-test.png');
   await M(`el.dialog.showSaveDialog = async (...a) => { global.__julDialog = a[a.length - 1]; return { canceled: false, filePath: ${JSON.stringify(malfil)} }; }; return 1;`);
   await klickaPa(s, '.jul-sum-knappar button:nth-child(1)');
   const sparad = await s.kor(`__J.tills(() => document.getElementById('apptoast').textContent === 'Bilden är sparad.', 5000)`);
   const iPanelen = await s.kor(`document.querySelector('canvas.jul-sum-bild').toDataURL('image/png').split(',')[1]`);
   const paDisk = fs.existsSync(malfil) ? fs.readFileSync(malfil) : Buffer.alloc(0);
   const dialog = await M(`return JSON.stringify(global.__julDialog || null);`);
-  R.ok('julafton: "Spara som bild" skriver exakt bilden i panelen till filen man valt, med ett förslag på namn', sparad === true && paDisk.length > 20000 && paDisk.toString('base64') === iPanelen && /AdRaze-jul-2026\.png$/.test((JSON.parse(dialog) || {}).defaultPath || ''), { sparad, byte: paDisk.length, dialog });
+  R.ok('julafton: "Spara som bild" skriver exakt bilden i panelen till filen man valt, med ett förslag på namn', sparad === true && paDisk.length > 20000 && paDisk.toString('base64') === iPanelen && /Säkerkoll-jul-2026\.png$/.test((JSON.parse(dialog) || {}).defaultPath || ''), { sparad, byte: paDisk.length, dialog });
   await M(`el.dialog.showSaveDialog = async () => ({ canceled: true }); return 1;`);
   await s.kor(`document.getElementById('apptoast').textContent = ''; 1`);
   await klickaPa(s, '.jul-sum-knappar button:nth-child(1)'); await H.sov(700);
@@ -586,14 +586,14 @@ async function kalender(R, T) {
   await oppnaKalender(s);
   await s.kor(`__J.tills(() => !!document.querySelector('#jul-kalender.jul-bara-summering canvas.jul-sum-bild'), 8000)`);
   const janSum = await panel();
-  R.ok('januari: sammanfattningen gäller hela december, samma summa som remsan', janSum.tal === sv(hela) && janSum.stat[0] === 'annonser och spårare stoppade AdRaze åt dig 1–31 december.' && janSum.fakta[0].join() === 'Flest på en dag,' + (DAG(31).a + DAG(31).s) + ' (31 december)', janSum);
+  R.ok('januari: sammanfattningen gäller hela december, samma summa som remsan', janSum.tal === sv(hela) && janSum.stat[0] === 'annonser och spårare stoppade Säkerkoll åt dig 1–31 december.' && janSum.fakta[0].join() === 'Flest på en dag,' + (DAG(31).a + DAG(31).s) + ' (31 december)', janSum);
   await klickaPa(s, '.jul-kal-bak'); await H.sov(400);
   const tips = [];
   for (let n = 1; n <= 23; n++) tips.push(await valj(n, 320));
   const trasiga = tips.map((t, i) => (!t.titel || !t.text || /[{}]|undefined|null/.test(t.titel + t.text + (t.knapp || '')) || t.datum !== (i === 12 ? 'Lucia, 13 december' : (i + 1) + ' december') || t.rullar ? i + 1 : 0)).filter(Boolean);
   R.ok('januari: alla 24 luckor går att öppna, och varje lucka har datum, rubrik och text som får plats', (await panel()).kommande === 0 && trasiga.length === 0 && JSON.stringify(tillstand(profil).luckor) === JSON.stringify({ 2026: serie(1, 24) }), { trasiga, titlar: tips.map((t) => t.titel) });
   R.ok('kalender: kortkommandona i tipsen är de som gäller', JSON.stringify([1, 2, 4, 7, 23].map((n) => tips[n - 1].kbd.join())) === '["Ctrl+K","Ctrl+Shift+T","F9","Ctrl+Shift+P","Ctrl+Shift+N"]', [1, 2, 4, 7, 23].map((n) => tips[n - 1].kbd));
-  R.ok('kalender: den 6, 13 och 20 december visar luckan också decembers siffror', [6, 13, 20].every((n) => tips[n - 1].tal === sv(hela) && tips[n - 1].stat[1] === 'annonser och spårare stoppade AdRaze åt dig i december.') && tips.filter((t) => t.tal).length === 3, [6, 13, 20].map((n) => tips[n - 1].stat));
+  R.ok('kalender: den 6, 13 och 20 december visar luckan också decembers siffror', [6, 13, 20].every((n) => tips[n - 1].tal === sv(hela) && tips[n - 1].stat[1] === 'annonser och spårare stoppade Säkerkoll åt dig i december.') && tips.filter((t) => t.tal).length === 3, [6, 13, 20].map((n) => tips[n - 1].stat));
   // Byter man kortkommando följer tipset med; utan kortkommando får tipset en annan text
   const kort = await J(s, `(async () => { const v = (ms) => new Promise((r) => setTimeout(r, ms)), ut = {}, B = () => document.querySelector('.jul-kal-blad');
     await Anpassa.set('kortkommandon.palett', ['Alt+P'], 'Kortkommando: Kommandopalett'); await v(300); ${lucka(2)}.click(); await v(250); ${lucka(1)}.click(); await v(300); ut.bytt = [...B().querySelectorAll('kbd')].map((k) => k.textContent).join();
@@ -651,7 +651,7 @@ async function kalender(R, T) {
   const ingen = await panel();
   await klickaPa(s, '.jul-kal-bak'); await H.sov(300);
   const ingen13 = await valj(13, 500);
-  R.ok('inga siffror för december: remsan visar totalen, sammanfattningen säger varför och har ingen bild', !/jul-stat-pa|jul-stat-mer/.test(k7.remsa) && k7.mer === null && ingen.stat[0] === 'Det finns inga siffror för december. AdRaze började räkna först efteråt.' && !ingen.bild && ingen.knappar.length === 0 && ingen.tal === null, { k7, ingen });
+  R.ok('inga siffror för december: remsan visar totalen, sammanfattningen säger varför och har ingen bild', !/jul-stat-pa|jul-stat-mer/.test(k7.remsa) && k7.mer === null && ingen.stat[0] === 'Det finns inga siffror för december. Säkerkoll började räkna först efteråt.' && !ingen.bild && ingen.knappar.length === 0 && ingen.tal === null, { k7, ingen });
   R.ok('inga siffror för december: statistikluckan visar bara tipset', ingen13.tal === null && ingen13.stat.length === 0 && ingen13.titel === 'Widgetar på startsidan' && ingen13.datum === 'Lucia, 13 december', ingen13);
   R.ok('kalender: inga JS-fel utan siffror', !fel(s).length, fel(s));
   await stangApp();
@@ -931,9 +931,9 @@ async function kor(rot, bilder, bara) {
     await H.sov(600);
     const inst = await J(s, `JSON.stringify({ rubrik: (document.querySelector('#anp-jul h3') || {}).textContent, rader: [...document.querySelectorAll('#anp-jul .set-row')].map((r) => [r.querySelector('.set-title').textContent, r.querySelector('input').checked]),
       fore: document.getElementById('anp-jul').compareDocumentPosition(document.getElementById('anp-tema')) & 4, julKort: document.querySelector('#anp-tema [data-forval=jul]').classList.contains('on') })`);
-    R.ok('Inställningar › Anpassa › Jul: Jultema och en brytare per byggd del, alla på', inst.rubrik === 'Jul' && JSON.stringify(inst.rader.slice(0, 4)) === '[["Jultema",true],["Julfärger",true],["Snö på nya fliken",true],["Gorillan i tomteluva",true]]' && inst.rader.every((r) => r[1] === true) && !!inst.fore, inst);
+    R.ok('Inställningar › Anpassa › Jul: Jultema och en brytare per byggd del, alla på', inst.rubrik === 'Jul' && JSON.stringify(inst.rader.slice(0, 4)) === '[["Jultema",true],["Julfärger",true],["Snö på nya fliken",true],["Sigillet i tomteluva",true]]' && inst.rader.every((r) => r[1] === true) && !!inst.fore, inst);
     R.ok('kortet Jul i temalistan är inte markerat: hörnen är användarens egna, inte kortets', inst.julKort === false, inst.julKort);
-    R.ok('alla sex delarna har sin brytare, i ordning', inst.rader.map((r) => r[0]).join('|') === 'Jultema|Julfärger|Snö på nya fliken|Gorillan i tomteluva|Julkalender|Statistik i julspråk|Snö på flikarna', inst.rader.map((r) => r[0]));
+    R.ok('alla sex delarna har sin brytare, i ordning', inst.rader.map((r) => r[0]).join('|') === 'Jultema|Julfärger|Snö på nya fliken|Sigillet i tomteluva|Julkalender|Statistik i julspråk|Snö på flikarna', inst.rader.map((r) => r[0]));
     await bild(s, '04-installningar');
     await s.kor(`closeSettings(); 1`);
     await tangent(s, 10, 'N', 'KeyN', 78);
@@ -977,7 +977,7 @@ async function kor(rot, bilder, bara) {
     R.ok('inga JS-fel den 1 december', !fel(s).length, fel(s));
     await M(`jul.raknaTraff('ad'); return 1;`);
     const snallt = await stangApp();
-    R.ok('räknaren sparas när AdRaze avslutas', !snallt || (tillstand(profil).dagar['2026-12-01'] || {}).a === 6, { snallt, dag: tillstand(profil).dagar['2026-12-01'] });
+    R.ok('räknaren sparas när Säkerkoll avslutas', !snallt || (tillstand(profil).dagar['2026-12-01'] || {}).a === 6, { snallt, dag: tillstand(profil).dagar['2026-12-01'] });
 
     /* ── 6. Lucia: ingen ny fråga, allt kvar; brytarna var för sig ── */
     ({ s, M } = await starta('2026-12-13'));
@@ -990,8 +990,8 @@ async function kor(rot, bilder, bara) {
       const ut = {}, v = (ms = 500) => new Promise((r) => setTimeout(r, ms));
       await Anpassa.set('jul.sno', false, 'Snö på nya fliken'); await v(); ut.utanSno = [__J.delar(), !!document.getElementById('jul-sno'), Object.keys(__J.sno()).length];
       await Anpassa.set('jul.sno', undefined, 'Snö på nya fliken'); await v(); ut.medSno = [__J.delar(), !!document.getElementById('jul-sno')];
-      await Anpassa.set('jul.luva', false, 'Gorillan i tomteluva'); await v(); ut.utanLuva = [__J.delar(), !!document.getElementById('jul-gorilla'), getComputedStyle(document.querySelector('#adblock .ab-mark')).content, __J.ruta('#adblock .ab-mark')];
-      await Anpassa.set('jul.luva', undefined, 'Gorillan i tomteluva'); await v(); ut.medLuva = [__J.delar(), !!document.getElementById('jul-gorilla')];
+      await Anpassa.set('jul.luva', false, 'Sigillet i tomteluva'); await v(); ut.utanLuva = [__J.delar(), !!document.getElementById('jul-gorilla'), getComputedStyle(document.querySelector('#adblock .ab-mark')).content, __J.ruta('#adblock .ab-mark')];
+      await Anpassa.set('jul.luva', undefined, 'Sigillet i tomteluva'); await v(); ut.medLuva = [__J.delar(), !!document.getElementById('jul-gorilla')];
       const flik = () => { const t = document.querySelector('#tabs .tab'); return [getComputedStyle(t).borderTopWidth, getComputedStyle(t, '::before').content === 'none' ? 'ingen' : 'sno', __J.ruta(t.querySelector('.fav'))[1], __J.ruta('#newtab-btn')[1]]; };
       ut.medFlikar0 = [__J.delar(), ...flik()];
       await Anpassa.set('jul.flikar', false, 'Snö på flikarna'); await v(); ut.utanFlikar = [__J.delar(), ...flik()];
@@ -1005,7 +1005,7 @@ async function kor(rot, bilder, bara) {
       return JSON.stringify(ut);
     })()`);
     R.ok('Snö på nya fliken av: lagret tas bort helt; på igen', !har(bryt.utanSno[0], 'sno') && har(bryt.utanSno[0], 'luva') && bryt.utanSno[1] === false && bryt.utanSno[2] === 0 && har(bryt.medSno[0], 'sno', 'luva') && bryt.medSno[1] === true, bryt);
-    R.ok('Gorillan i tomteluva av: vanliga loggan tillbaka i rätt storlek; på igen', har(bryt.utanLuva[0], 'sno') && !har(bryt.utanLuva[0], 'luva') && bryt.utanLuva[1] === false && !/mark-luva/.test(bryt.utanLuva[2]) && bryt.utanLuva[3][2] === 17 && har(bryt.medLuva[0], 'sno', 'luva') && bryt.medLuva[1] === true, bryt.utanLuva);
+    R.ok('Sigillet i tomteluva av: vanliga loggan tillbaka i rätt storlek; på igen', har(bryt.utanLuva[0], 'sno') && !har(bryt.utanLuva[0], 'luva') && bryt.utanLuva[1] === false && !/mark-luva/.test(bryt.utanLuva[2]) && bryt.utanLuva[3][2] === 17 && har(bryt.medLuva[0], 'sno', 'luva') && bryt.medLuva[1] === true, bryt.utanLuva);
     R.ok('Snö på flikarna av: ingen snö, ingen överkant, innehållet och plusknappen 2 px upp igen; på igen', har(bryt.medFlikar0[0], 'flikar') && !har(bryt.utanFlikar[0], 'flikar') && har(bryt.utanFlikar[0], 'sno', 'luva') && bryt.utanFlikar[1] === '0px' && bryt.utanFlikar[2] === 'ingen' &&
       bryt.medFlikar0[3] - bryt.utanFlikar[3] === 2 && bryt.medFlikar0[4] - bryt.utanFlikar[4] === 2 && JSON.stringify(bryt.medFlikar) === JSON.stringify(bryt.medFlikar0) && bryt.medFlikar[1] === '4px' && bryt.medFlikar[2] === 'sno', [bryt.medFlikar0, bryt.utanFlikar, bryt.medFlikar]);
     R.ok('Julfärger av: temat man hade innan kommer tillbaka direkt, pyntet är kvar; på igen', har(bryt.utanFarger[0], 'sno', 'luva') && bryt.utanFarger[1] === null && bryt.utanFarger[2] === TEMA_INNAN && bryt.medFarger[0] === 'jul' && bryt.medFarger[1] === JULTEMA, [bryt.utanFarger, bryt.medFarger]);
@@ -1039,7 +1039,7 @@ async function kor(rot, bilder, bara) {
     R.ok('inga JS-fel den 13 december', !fel(s).length, fel(s));
     await stangApp();
 
-    /* ── 7. Trettondagen: fortfarande på. Vid midnatt går allt tillbaka, medan AdRaze är igång ── */
+    /* ── 7. Trettondagen: fortfarande på. Vid midnatt går allt tillbaka, medan Säkerkoll är igång ── */
     ({ s, M } = await starta('2027-01-06T23:59:30'));
     const tretton = await J(s, `(async () => { const l = ${LAGE}; const lucka = await Jul.oppnaLucka(24); return JSON.stringify({ l, lucka, nu: Jul.nu().getDate() }); })()`);
     const trLage = JSON.parse(tretton.l);
@@ -1102,9 +1102,9 @@ async function kor(rot, bilder, bara) {
     /* ── 9. En fråga utan svar ställs EN gång. Och säsongen börjar på slaget. ── */
     ({ s, M } = await starta('2026-11-30T23:59:50', profilB));
     const borjan = await s.kor(`__J.tills(() => Jul.sasong() === 2026, 30000)`);
-    R.ok('midnatt 1 december: säsongen börjar medan AdRaze är igång, och frågan kommer', borjan === true && (await fragan(s, 14000)) === true && (await J(s, LAGE)).delar === null);
+    R.ok('midnatt 1 december: säsongen börjar medan Säkerkoll är igång, och frågan kommer', borjan === true && (await fragan(s, 14000)) === true && (await J(s, LAGE)).delar === null);
     await stangApp();   // stängs direkt: frågan hann knappt synas
-    R.ok('AdRaze stängdes innan frågan hunnit synas i åtta sekunder: den räknas inte som ställd', (tillstand(profilB).visad || []).length === 0 && tillstand(profilB).fragad === null, tillstand(profilB));
+    R.ok('Säkerkoll stängdes innan frågan hunnit synas i åtta sekunder: den räknas inte som ställd', (tillstand(profilB).visad || []).length === 0 && tillstand(profilB).fragad === null, tillstand(profilB));
     ({ s, M } = await starta('2026-12-02', profilB));
     R.ok('2 december: frågan kommer igen (den hann aldrig synas)', (await fragan(s, 14000)) === true);
     let stalldB = false;
@@ -1133,7 +1133,7 @@ async function kor(rot, bilder, bara) {
     R.ok('3 januari: Jultema går att slå på i inställningarna', janRader.join() === 'Jultema', janRader);
     await stangApp();
 
-    /* ── 9c. Den som hade ljust läge (standard) och sa Ja tack har ljust läge igen när AdRaze startas efter julen ──
+    /* ── 9c. Den som hade ljust läge (standard) och sa Ja tack har ljust läge igen när Säkerkoll startas efter julen ──
      * Huvudprocessen lägger tillbaka temat innan något fönster finns. Fönstrets egen anteckning om läget (skoll-theme)
      * står då kvar på mörkt från julen, och togs förr för ett gammalt val: webbläsaren blev mörk för gott. */
     ({ s, M } = await starta('2026-12-05', profilE));

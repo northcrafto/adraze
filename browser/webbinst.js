@@ -30,7 +30,7 @@ const prefs = Object.assign({
   permDefaults: {},            // kind -> 'ask' | 'block'
   perms: {},                   // origin -> { kind: 'allow' | 'block' }
   falkSamtycke: false,         // Store-policy 10.5.2: uttryckligt ja innan något skickas till AI-tjänsten
-  falkSida: true,              // Falk får granska (läsa och styra) sidan du har öppen
+  falkSida: true,              // Krypto får granska (läsa och styra) sidan du har öppen
 }, (() => { try { return JSON.parse(fs.readFileSync(FILE, 'utf8')); } catch { return {}; } })());
 let saveTimer = null;
 function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { fs.writeFileSync(FILE, JSON.stringify(prefs)); } catch {} }, 200); }
@@ -109,7 +109,7 @@ function installPermissions(sess, incog) {
   try {
     sess.setPermissionRequestHandler(async (wc, perm, cb, details) => {
       const url = (details && details.requestingUrl) || (wc && wc.getURL()) || '';
-      if (url.startsWith(UI_URL)) { cb(true); return; }              // AdRazes egna sidor
+      if (url.startsWith(UI_URL)) { cb(true); return; }              // Säkerkolls egna sidor
       if (perm === 'openExternal' && FARLIGA_PROTOKOLL.test(String((details && details.externalURL) || ''))) { cb(false); return; }
       const kinds = kindsFor(perm, details);
       if (!kinds) { cb(AUTO_OK.has(perm)); return; }

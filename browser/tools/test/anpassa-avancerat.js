@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Test av Anpassa → Avancerat: egen CSS för sajter, egen CSS för AdRaze (nödutgången) och användarskript.
+// Test av Anpassa → Avancerat: egen CSS för sajter, egen CSS för Säkerkoll (nödutgången) och användarskript.
 // Körs osynligt (egen Xvfb) mot dev-bygget. Testsajterna kommer från en egen lokal http-server: alla *.example
 // pekas om till den med --host-resolver-rules, så sidorna har riktiga namn (adraze-test.example, checkout.…).
 // Huvudprocessen nås via Node-inspektören (som i sakerhet.js), skalet och flikarna via felsökningsporten.
@@ -25,7 +25,7 @@ const SIDA = (titel) => `<!doctype html>
   document.documentElement.dataset.sidaSagB = document.documentElement.dataset.bTid ? 'ja' : 'nej';
 </script>
 </head><body>
-<h1 id="prov">Testsida för AdRaze</h1>
+<h1 id="prov">Testsida för Säkerkoll</h1>
 <p id="prov2">Den här raden färgas av egen CSS.</p>
 <p id="prov3">Den här raden har sidans egen !important.</p>
 <iframe id="ram" src="/ram" width="420" height="80"></iframe>
@@ -74,7 +74,7 @@ const CSS = [
   { id: 'c1', mal: 'adraze-test.example', under: true, css: CSS_SAJT, pa: true },
   { id: 'c2', mal: '*', under: true, css: 'body { border-top: 7px solid rgb(0, 128, 0); }\n#prov3 { color: rgb(0, 0, 255) !important; }', pa: true },
 ];
-const SKALCSS = { pa: true, css: ':root { --anp-test: 42px; }\n#tabs { box-shadow: inset 0 -3px 0 rgb(255, 75, 31); }' };
+const SKALCSS = { pa: true, css: ':root { --anp-test: 42px; }\n#tabs { box-shadow: inset 0 -3px 0 rgb(194, 100, 63); }' };
 
 /* ── Små hjälpare ── */
 async function vanta(fn, ms = 8000, steg = 150) {
@@ -126,7 +126,7 @@ function enhet(R, rot) {
     'https://shop.example/checkout/steg1', 'https://shop.example/sv/kassa', 'https://shop.example/wallet', 'https://wallet.shop.example/', 'https://shop.example/pay/123', 'https://shop.example/betalning?x=1', 'https://appleid.apple.com/', 'https://accounts.google.com/signin',
     'adraze://adblock', 'file:///etc/passwd', 'about:blank', 'chrome://settings', 'inte en adress'];
   const fel = kansliga.filter((u) => !T.kanslig(u));
-  R.ok('känsliga sidor (AdRaze, inloggning, betalning, interna) känns igen', !fel.length, fel);
+  R.ok('känsliga sidor (Säkerkoll, inloggning, betalning, interna) känns igen', !fel.length, fel);
   const vanliga = ['https://example.com/', 'https://shop.example/checkoutinfo', 'https://news.example/payments-industry', 'https://adraze.app.evil.example/'];
   R.ok('vanliga sidor räknas inte som känsliga', vanliga.every((u) => !T.kanslig(u)), vanliga.filter((u) => T.kanslig(u)));
   R.ok('sajtnamn normaliseras', T.normVard('https://www.Example.com/x') === 'example.com' && T.normVard('*.example.com') === 'example.com' && T.normVard('räksmörgås.se') === 'xn--rksmrgs-5wao1o.se' && T.normVard('javascript:alert(1)') === '' && T.normVard('*') === '*');
@@ -155,7 +155,7 @@ async function kor(rot) {
   let p = null;
   const anslutningar = [];
 
-  // Startar AdRaze och ansluter till huvudprocessen och skalet
+  // Startar Säkerkoll och ansluter till huvudprocessen och skalet
   async function starta(extra) {
     const [insp, cdp] = [await H.ledigPort(), await H.ledigPort()];
     p = H.starta(electron, ['--inspect=' + insp, rot, '--remote-debugging-port=' + cdp, '--host-resolver-rules=MAP *.example 127.0.0.1:' + P, ...extra], H.testMiljo(x.display, profil), logg);
@@ -186,12 +186,12 @@ async function kor(rot) {
     const satt = (k, v, etikett) => shell.kor(`Anpassa.set(${JSON.stringify(k)}, ${JSON.stringify(v)}, ${JSON.stringify(etikett || 'test')})`);
     R.ok('Anpassa: CSS för sajter sparas', (await satt('avancerat.css', CSS)).ok === true);
     R.ok('Anpassa: användarskript sparas', (await satt('avancerat.skript', SKRIPT)).ok === true);
-    R.ok('Anpassa: CSS för AdRaze sparas', (await satt('avancerat.skalcss', SKALCSS)).ok === true);
+    R.ok('Anpassa: CSS för Säkerkoll sparas', (await satt('avancerat.skalcss', SKALCSS)).ok === true);
     await shell.kor(`window.__toasts = []; (() => { const o = showToast; window.showToast = (m) => { window.__toasts.push(String(m)); return o(m); }; })(); 1`);
 
     // Skalets egen CSS
     const skalVar = () => shell.kor(`getComputedStyle(document.documentElement).getPropertyValue('--anp-test').trim()`);
-    R.ok('egen CSS för AdRaze gäller i skalet', (await vanta(async () => (await skalVar()) === '42px', 5000)) === true);
+    R.ok('egen CSS för Säkerkoll gäller i skalet', (await vanta(async () => (await skalVar()) === '42px', 5000)) === true);
 
     // IPC: kontrollen bara för skalet; skriptlistan bara för flikar, och bara för vanliga sidor
     const ui = `{ senderFrame: { url: el.webContents.getAllWebContents().map((w) => w.getURL()).find((u) => u.includes('/ui/shell.html')), origin: 'file://' }, sender: {} }`;
@@ -213,7 +213,7 @@ async function kor(rot) {
     await vanta(async () => (await data(f1)).aKor === '1', 5000);
     const d1 = await data(f1);
     R.ok('skript körs på sajten (När sidan har laddats)', d1.aKor === '1' && d1.dKor === '1', d1);
-    R.ok('skript kan inte läsa require, process, window.auth, AdRazes API:er eller sidans variabler', d1.aTyper === ODEF, d1.aTyper);
+    R.ok('skript kan inte läsa require, process, window.auth, Säkerkolls API:er eller sidans variabler', d1.aTyper === ODEF, d1.aTyper);
     R.ok('sidan ser inte skriptets variabler', (await f1.kor(`typeof window.skriptHemlis + '/' + typeof window.GM_addStyle + '/' + typeof window.GM_info`)) === 'undefined/undefined/undefined');
     R.ok('GM_addStyle och GM_info finns för skripten', d1.aGm === 'function/object/Test A' && (await stil(f1, 'prov2', 'outlineColor')) === 'rgb(0, 0, 255)', d1.aGm);
     R.ok('"Tidigt"-skript körs före sidans egna skript', d1.bKor === '1' && d1.sidaSagB === 'ja' && Number(d1.bTid) <= Number(d1.sidaTid), { b: d1.bTid, sida: d1.sidaTid, sag: d1.sidaSagB });
@@ -267,8 +267,8 @@ async function kor(rot) {
     R.ok('annan sajt: bara "Alla sajter"-skriptet och -CSS:en', d3.allaKor === '1' && d3.aKor === undefined && d3.bKor === undefined && (await stil(f3, 'prov2', 'color')) === 'rgb(20, 20, 20)' && (await stil(f3, 'prov3', 'color')) === 'rgb(0, 0, 255)' && (await f3.kor('getComputedStyle(document.body).borderTopWidth')) === '7px', d3);
     await shell.kor(`createTab('adraze://adblock'); 1`);
     const f4 = await flik(cdp, 'adraze://adblock', (t) => t.url.startsWith('adraze://adblock'));
-    R.ok('AdRazes egna sidor: inga skript (inte ens <all_urls>)', !!f4 && (await f4.kor('document.documentElement.dataset.allaKor === undefined')) === true);
-    R.ok('AdRazes egna sidor: inget "Redigera CSS"', (await M(`return av.menyval(wcFor('adraze://adblock')).length`)) === 0);
+    R.ok('Säkerkolls egna sidor: inga skript (inte ens <all_urls>)', !!f4 && (await f4.kor('document.documentElement.dataset.allaKor === undefined')) === true);
+    R.ok('Säkerkolls egna sidor: inget "Redigera CSS"', (await M(`return av.menyval(wcFor('adraze://adblock')).length`)) === 0);
 
     // ── SPA: adressbyte utan omladdning
     await shell.kor(`createTab(${JSON.stringify(B + '/start')}); 1`);
@@ -305,7 +305,7 @@ async function kor(rot) {
     const imp = await shell.kor(`(async () => { const json = ${JSON.stringify(JSON.stringify(elak))}; const kod = 'ADRZ1.' + btoa(unescape(encodeURIComponent(json))).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, ''); const r = await Anpassa.importera(kod); return { r, skript: Anpassa.get('avancerat.skript').map((s) => s.id), css: Anpassa.get('avancerat.css').length, skal: Anpassa.get('avancerat.skalcss').css }; })()`);
     R.ok('delningskod med skript/CSS importeras inte', imp && imp.r && imp.r.ok === true && imp.r.antal === 0 && !imp.skript.includes('elak') && imp.css === 2 && imp.skal === SKALCSS.css, imp);
 
-    // ── Värdena skickas bara till AdRazes egna fönster, aldrig till en webbsida i ett eget fönster (popup)
+    // ── Värdena skickas bara till Säkerkolls egna fönster, aldrig till en webbsida i ett eget fönster (popup)
     await M(`const w = new el.BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true } }); await w.loadURL('http://annan.example/popup'); const sent = []; const o = w.webContents.send.bind(w.webContents); w.webContents.send = (k, ...a) => { sent.push(k); return o(k, ...a); }; globalThis.__anpPopup = { w, sent }; return 1`);
     await satt('avancerat.skript', SKRIPT.map((s) => (s.id === 'sE' ? { ...s, namn: 'Avstängt (ändrat)' } : s)));
     await H.sov(300);
@@ -317,12 +317,12 @@ async function kor(rot) {
     const nod = (u) => M(`wcFor(${JSON.stringify(u)}).emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'R', code: 'KeyR', control: true, shift: true, alt: true, meta: false }); return 1`);
     await f1.kor('window.__fore = 1');
     await nod('file://');
-    R.ok('nödutgången (från skalet) stänger av CSS:en för AdRaze', (await vanta(async () => (await skalVar()) === '', 4000)) === true);
+    R.ok('nödutgången (från skalet) stänger av CSS:en för Säkerkoll', (await vanta(async () => (await skalVar()) === '', 4000)) === true);
     R.ok('nödutgången sparar "av"', (await shell.kor(`Anpassa.get('avancerat.skalcss').pa`)) === false);
-    R.ok('nödutgången visar ett meddelande', (await vanta(async () => (await shell.kor(`window.__toasts.join('|')`)).includes('Egen CSS för AdRaze är avstängd'), 3000)) === true);
+    R.ok('nödutgången visar ett meddelande', (await vanta(async () => (await shell.kor(`window.__toasts.join('|')`)).includes('Egen CSS för Säkerkoll är avstängd'), 3000)) === true);
     R.ok('nödutgången laddar inte om fliken (inte Ctrl+Shift+R)', (await f1.kor('window.__fore')) === 1);
     await satt('avancerat.skalcss', SKALCSS);
-    R.ok('CSS:en för AdRaze kan slås på igen', (await vanta(async () => (await skalVar()) === '42px', 4000)) === true);
+    R.ok('CSS:en för Säkerkoll kan slås på igen', (await vanta(async () => (await skalVar()) === '42px', 4000)) === true);
     await nod(B + '/forsta');
     R.ok('nödutgången fungerar även med fokus i en flik', (await vanta(async () => (await skalVar()) === '', 4000)) === true);
     R.ok('…och fliken laddades inte om', (await f1.kor('window.__fore')) === 1);
@@ -334,8 +334,8 @@ async function kor(rot) {
     await shell.kor(VISA('#anp-avancerat'));
     await H.sov(300);
     const ui1 = await shell.kor(`(() => { const r = document.getElementById('anp-avancerat'); return { h3: [...r.querySelectorAll('h3')].map((h) => h.textContent), css: r.querySelectorAll('[data-lista="css"] .anp-rad').length, skript: r.querySelectorAll('[data-lista="skript"] .anp-rad').length, skal: r.querySelector('.anp-skal textarea').value, brytare: r.querySelector('.set-row:not(.anp-rad) .switch input').checked, varning: r.querySelector('.anp-varning').textContent, lostext: [...r.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent) }; })()`);
-    R.ok('inställningarna ritar tre delar med listorna', ui1 && JSON.stringify(ui1.h3) === JSON.stringify(['Egen CSS för sajter', 'Egen CSS för AdRaze', 'Användarskript']) && ui1.css === 2 && ui1.skript === SKRIPT.length, ui1);
-    R.ok('CSS för AdRaze visas med varningen och nödutgången', ui1 && ui1.skal === SKALCSS.css && ui1.brytare === true && /svåranvänt/.test(ui1.varning) && /Ctrl\+Shift\+Alt\+R/.test(ui1.varning.replace(/\s+/g, '')) && /--utan-skal-css/.test(ui1.varning), ui1 && ui1.varning);
+    R.ok('inställningarna ritar tre delar med listorna', ui1 && JSON.stringify(ui1.h3) === JSON.stringify(['Egen CSS för sajter', 'Egen CSS för Säkerkoll', 'Användarskript']) && ui1.css === 2 && ui1.skript === SKRIPT.length, ui1);
+    R.ok('CSS för Säkerkoll visas med varningen och nödutgången', ui1 && ui1.skal === SKALCSS.css && ui1.brytare === true && /svåranvänt/.test(ui1.varning) && /Ctrl\+Shift\+Alt\+R/.test(ui1.varning.replace(/\s+/g, '')) && /--utan-skal-css/.test(ui1.varning), ui1 && ui1.varning);
     R.ok('ingen lös text (t.ex. "null") i delen', ui1 && ui1.lostext.length === 0, ui1 && ui1.lostext);
     await bild(shell, path.join(bilder, '2-installningar.png'));
     await shell.kor(VISA('#anp-avancerat h3:nth-of-type(3)'));
@@ -416,7 +416,7 @@ async function kor(rot) {
     const d7 = f7 ? await data(f7) : null;
     R.ok('barnläge: ny flik får inga skript och ingen CSS', !!d7 && d7.aKor === undefined && d7.bKor === undefined && (await stil(f7, 'prov2', 'color')) === 'rgb(20, 20, 20)', d7);
     await shell.kor(`window.view.barnRegler(null); 1`);
-    R.ok('ur barnläge: CSS:en för AdRaze tillbaka', (await vanta(async () => (await skalVar()) === '42px', 4000)) === true);
+    R.ok('ur barnläge: CSS:en för Säkerkoll tillbaka', (await vanta(async () => (await skalVar()) === '42px', 4000)) === true);
     R.ok('ur barnläge: sajtens CSS tillbaka utan omladdning', (await vanta(async () => (await stil(f1, 'prov2', 'color')) === 'rgb(255, 0, 0)', 4000)) === true);
     await f1.skicka('Page.reload', {});
     await H.sov(600);
@@ -425,7 +425,7 @@ async function kor(rot) {
     await shell.kor(`showSettingsCat('anpassa'); 1`);
     R.ok('ur barnläge: inställningarna går att använda igen', (await shell.kor(`document.querySelectorAll('#anp-avancerat [data-lista="css"] .anp-rad').length`)) === 2);
 
-    // ── Inkognitofönster (Ctrl+Shift+N): ingen CSS för AdRaze där, och inställningarna säger varför
+    // ── Inkognitofönster (Ctrl+Shift+N): ingen CSS för Säkerkoll där, och inställningarna säger varför
     await M(`wcFor('file://').emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'N', code: 'KeyN', control: true, shift: true, alt: false, meta: false }); return 1`);
     const inkT = await H.mal(cdp, (t) => t.url.includes('shell.html?incognito=1'), 10000);
     R.ok('inkognitofönstret öppnades', !!inkT);
@@ -435,7 +435,7 @@ async function kor(rot) {
       await ink.skicka('Runtime.enable');
       await ink.kor(KLAR);
       await H.sov(1200);
-      R.ok('inkognitofönster: ingen egen CSS för AdRaze', (await ink.kor(`getComputedStyle(document.documentElement).getPropertyValue('--anp-test').trim()`)) === '' && (await skalVar()) === '42px');
+      R.ok('inkognitofönster: ingen egen CSS för Säkerkoll', (await ink.kor(`getComputedStyle(document.documentElement).getPropertyValue('--anp-test').trim()`)) === '' && (await skalVar()) === '42px');
       await ink.kor(`(() => { const i = document.getElementById('hxintro'); if (i) { i.click(); i.remove(); } openSettings(); showSettingsCat('anpassa'); return 1; })()`);
       await H.sov(1500);
       await ink.kor(VISA('#anp-avancerat'));

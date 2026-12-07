@@ -45,7 +45,7 @@ function sidHjalp() {
     }
     return ut;
   }
-  // Text som blivit oläslig (under 3:1) jämfört med samma element i AdRazes eget utseende
+  // Text som blivit oläslig (under 3:1) jämfört med samma element i Säkerkolls eget utseende
   function nyaLasfel(bas, rotter) {
     const fel = [];
     for (const [el, k] of lasbarhet(rotter)) {
@@ -125,13 +125,13 @@ async function kor(rot, bilder) {
     const { s, M } = app;
     const J = (expr) => jsonKor(s, expr);
 
-    // 0. Grundläget: inget ändrat = AdRazes eget utseende, orört
+    // 0. Grundläget: inget ändrat = Säkerkolls eget utseende, orört
     const g = await J(`JSON.stringify({ tema: typeof window.AnpassaTema, reg: Object.entries(anpassaBro.alla().register).filter(([k]) => k.startsWith('tema.')).map(([k, v]) => [k, v.standard, v.barnLast, v.importBar]),
       attr: [...document.documentElement.attributes].map((a) => a.name).filter((n) => n.startsWith('data-anp')), terra: __T.rot('--color-terra'), theme: document.documentElement.dataset.theme, system: !!document.getElementById('seg-system') })`);
     R.ok('AnpassaTema laddat', g.tema === 'object', g.tema);
     R.ok('sju tema-nycklar: barn får ändra, kan delas', g.reg.length === 7 && g.reg.every((r) => r[2] === false && r[3] === true), g.reg);
     R.ok('standard: inga data-anp-attribut', g.attr.length === 0, g.attr);
-    R.ok('standard: accenten är AdRazes orange', g.terra.toLowerCase() === '#ff4b1f', g.terra);
+    R.ok('standard: accenten är Säkerkolls orange', g.terra.toLowerCase() === '#c2643f', g.terra);
     R.ok('standard: ljust läge', g.theme === 'light', g.theme);
     R.ok('Utseende har knappen Följ systemet', g.system);
 
@@ -147,10 +147,10 @@ async function kor(rot, bilder) {
         const k = { l: K(p.l, '#f1f5f9'), d: K(p.d, '#171718'), inkL: K(p.inkL, '#ffffff'), inkD: K(p.inkD, '#161618'), onL: K(p.onL, p.l), onD: K(p.onD, p.d) };
         if (k.l < 3 || k.d < 3 || k.inkL < 4.5 || k.inkD < 4.5 || k.onL < 3 || k.onD < 3) fel.push(h + ' ' + JSON.stringify(k));
       }
-      return JSON.stringify({ antal: alla.length, fel, orange: T.textPa('#ff4b1f'), prov: T.ACCENTER.map(([h]) => T.palett(h).l === h) });
+      return JSON.stringify({ antal: alla.length, fel, orange: T.textPa('#c2643f'), prov: T.ACCENTER.map(([h]) => T.palett(h).l === h) });
     })()`);
     R.ok('kontrast håller för ' + matte.antal + ' accentfärger (yta 3:1, text 4,5:1, text på accent 3:1)', matte.fel.length === 0, matte.fel.slice(0, 5));
-    R.ok('vit text på AdRazes orange', matte.orange === '#ffffff', matte.orange);
+    R.ok('vit text på Säkerkolls orange', matte.orange === '#ffffff', matte.orange);
     R.ok('förvalsfärgerna behålls oförändrade i ljust läge (utom Bärnsten)', matte.prov.filter((v) => !v).length <= 1, matte.prov);
 
     // 2. Inställningar › Anpassa › Tema
@@ -166,7 +166,7 @@ async function kor(rot, bilder) {
     // 3. Accenten i hela skalet, och ingen text blir oläslig (ljust och mörkt läge)
     const TESTFARGER = ['#d6336c', '#7354d6', '#3b6fe0', '#0b8a8f', '#2f9e67', '#e8a317', '#5f6b7a', '#ffe066', '#00e5ff', '#1a1a1a', '#f2f2f2'];
     for (const lage of ['ljust', 'morkt']) {
-      await s.kor(`(async () => { await window.AnpassaTema.valjLage('${lage}'); __T.knapp('[data-accent="#ff4b1f"]'); await __T.tills(() => !__T.anp('accent') && document.documentElement.dataset.theme === '${lage === 'morkt' ? 'dark' : 'light'}'); await __T.lugn(); __T.bas.${lage} = __T.lasbarhet(${JSON.stringify(ROTTER)}); return 1; })()`);
+      await s.kor(`(async () => { await window.AnpassaTema.valjLage('${lage}'); __T.knapp('[data-accent="#c2643f"]'); await __T.tills(() => !__T.anp('accent') && document.documentElement.dataset.theme === '${lage === 'morkt' ? 'dark' : 'light'}'); await __T.lugn(); __T.bas.${lage} = __T.lasbarhet(${JSON.stringify(ROTTER)}); return 1; })()`);
       const fl = [], lasfel = [];
       for (const hex of TESTFARGER) {
         const r = await J(`(async () => {
@@ -317,7 +317,7 @@ async function kor(rot, bilder) {
       return JSON.stringify({ fore, efter, urklippOk: urklipp === kod, toast, aterstalld, tom, ogiltig, annat, skrap, efterSkrap, giltig, sammaKod: avkoda(huvud) === avkoda(kod), faltTomt: falt.value === '' });
     })()`);
     R.ok('Kopiera kod lägger koden i urklipp', dela.urklippOk && dela.toast === 'Kod kopierad', { toast: dela.toast });
-    R.ok('Återställ tema ger AdRazes utseende och en tom kod', dela.aterstalld && dela.tom === 'ADRZ1.e30', dela.tom);
+    R.ok('Återställ tema ger Säkerkolls utseende och en tom kod', dela.aterstalld && dela.tom === 'ADRZ1.e30', dela.tom);
     R.ok('felaktig kod ger ett begripligt fel', dela.ogiltig === 'Koden fungerar inte. Kolla att hela koden kom med.', dela.ogiltig);
     R.ok('kod utan tema avvisas', dela.annat === 'Koden innehåller inget tema.', dela.annat);
     R.ok('kod med skräpvärden: bara giltiga tema-värden används, inget annat område', dela.efterSkrap.accent === null && dela.efterSkrap.horn === 'rund' && dela.efterSkrap.css === null && dela.efterSkrap.lage !== 'lila', dela.efterSkrap);

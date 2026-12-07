@@ -6,9 +6,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://js.stripe.com; frame-src https://js.stripe.com https://hooks.stripe.com; connect-src https://api.stripe.com https://m.stripe.network https://r.stripe.com https://q.stripe.com https://merchant-ui-api.stripe.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' file: data: https://*.stripe.com;" />
 <title>Kassa</title>
 <style>
-  /* Kassan i Falk-panelen. Samma tokens som Pro-rutan och inställningarna i mörkt läge. */
+  /* Kassan i Krypto-panelen. Samma tokens som Pro-rutan och inställningarna i mörkt läge. */
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  :root { --bg: #191816; --surface: #1f1e1c; --surface-2: #262523; --line: #2c2b28; --field-line: #3a3935; --ink: #eeede8; --mut: #a2a097; --faint: #77756d; --accent: #ff4b1f; --accent-ink: #ff7a52; }
+  :root { --bg: #191816; --surface: #1f1e1c; --surface-2: #262523; --line: #2c2b28; --field-line: #3a3935; --ink: #eeede8; --mut: #a2a097; --faint: #77756d; --accent: #c2643f; --accent-ink: #e3906f; }
   html, body { height: 100%; }
   /* mörk rullningslist utan color-scheme: dark – det skulle ge Stripes kortfält (iframe) en vit bakgrund */
   html { scrollbar-color: #3f3e3a var(--bg); }
@@ -28,10 +28,10 @@
   .plan + .plan { border-top: 1px solid var(--line); }
   .plan:hover { background: rgb(255 255 255 / .03); }
   .plan .dot { width: 18px; height: 18px; flex: none; border-radius: 50%; border: 1.5px solid #4d4b48; background: transparent; transition: border-color .2s, background .2s, box-shadow .2s; }
-  .plan.on { background: rgb(255 75 31 / .06); }
+  .plan.on { background: rgb(194 100 63 / .06); }
   .plan.on .dot { border-color: var(--accent); background: #fff; box-shadow: inset 0 0 0 3.5px var(--accent); }
   .plan .n { flex: 1; font-size: 14px; font-weight: 600; }
-  .plan .save { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 650; color: var(--accent-ink); background: rgb(255 75 31 / .13); }
+  .plan .save { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 650; color: var(--accent-ink); background: rgb(194 100 63 / .13); }
   .plan .p { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; }
   .plan .p small { font-size: 12px; font-weight: 500; color: var(--mut); }
   .box { border: 1px solid var(--line); border-radius: 12px; background: var(--surface); padding: 14px; }
@@ -39,7 +39,7 @@
   .loading { display: flex; align-items: center; gap: 10px; color: var(--mut); font-size: 13px; padding: 12px 2px; }
   .spin { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgb(255 255 255 / .1); border-top-color: var(--accent); animation: spin .8s linear infinite; flex: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .err { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: #ff9a8a; background: rgb(255 75 31 / .08); box-shadow: inset 0 0 0 1px rgb(255 75 31 / .25); }
+  .err { display: none; margin-top: 12px; padding: 10px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: #ff9a8a; background: rgb(194 100 63 / .08); box-shadow: inset 0 0 0 1px rgb(194 100 63 / .25); }
   .err.on { display: block; }
   .sum { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; padding: 0 2px; font-size: 13px; color: var(--mut); }
   .sum b { color: var(--ink); font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
@@ -71,18 +71,18 @@
 <body>
   <div class="top">
     <a class="back" href="https://krypto.local/back" title="Tillbaka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></a>
-    <div class="brand"><img src="adraze-mark-dark.png" alt=""><span data-brand translate="no">AdRaze</span></div>
+    <div class="brand"><img src="adraze-mark-dark.png" alt=""><span data-brand translate="no">Säkerkoll</span></div>
   </div>
 
   <div class="checkout">
-    <h1 id="title">Skaffa AdRaze Pro</h1>
-    <p class="lead" id="lead">Falk och allt annat i Pro låses upp på ditt konto direkt efter betalningen.</p>
+    <h1 id="title">Skaffa Säkerkoll Pro</h1>
+    <p class="lead" id="lead">Krypto och allt annat i Pro låses upp på ditt konto direkt efter betalningen.</p>
 
     <div id="plans">
       <div class="lbl">Välj period</div>
       <div class="plans">
         <button type="button" class="plan on" data-plan="pro_month"><span class="dot"></span><span class="n">Varje månad</span><span class="p" data-pris="7900" data-per="man"></span></button>
-        <button type="button" class="plan" data-plan="pro_year"><span class="dot"></span><span class="n">Varje år<span class="save">Spara 17 %</span></span><span class="p" data-pris="109000" data-per="ar"></span></button>
+        <button type="button" class="plan" data-plan="pro_year"><span class="dot"></span><span class="n">Varje år<span class="save">Spara 16 %</span></span><span class="p" data-pris="79900" data-per="ar"></span></button>
       </div>
     </div>
     <p class="credits-note" id="credits-note" style="display:none;"></p><!-- texten sätts i checkout.js (en hel mening med {antal}) -->
@@ -102,8 +102,8 @@
   <div class="done">
     <div class="ok"><img src="adraze-mark-dark.png" alt=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></div>
     <h1 id="done-title">Välkommen till Pro</h1>
-    <p id="done-text">Tack! Falk och allt annat i Pro är upplåst på ditt konto.</p>
-    <a class="pay" href="https://krypto.local/recheck">Öppna Falk</a>
+    <p id="done-text">Tack! Krypto och allt annat i Pro är upplåst på ditt konto.</p>
+    <a class="pay" href="https://krypto.local/recheck">Öppna Krypto</a>
   </div>
 
   <script src="i18n.js"></script><!-- window.locale kommer från krypto-preload.js -->

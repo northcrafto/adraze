@@ -8,11 +8,11 @@ const { app, ipcMain, BrowserWindow, nativeTheme } = require('electron');
 const anpassa = require('./anpassa');
 
 // Rena utseendeval: barn får ändra dem (barnLast: false) och de får delas med en kod (importBar).
-// val = de värden som finns (samma som i ui/anpassa-tema.js) – Falk ändrar bara till något av dem.
+// val = de värden som finns (samma som i ui/anpassa-tema.js) – Krypto ändrar bara till något av dem.
 const NYCKLAR = [
-  { nyckel: 'tema.accent', standard: '#ff4b1f', etikett: 'Accentfärg' },
+  { nyckel: 'tema.accent', standard: '#c2643f', etikett: 'Accentfärg' },
   { nyckel: 'tema.lage', standard: 'ljust', etikett: 'Ljust eller mörkt', val: ['ljust', 'morkt', 'system'] },
-  // Webbsidornas eget mörka läge (prefers-color-scheme). 'morka' = alltid, 'tema' = som AdRaze, 'ljusa' = aldrig.
+  // Webbsidornas eget mörka läge (prefers-color-scheme). 'morka' = alltid, 'tema' = som Säkerkoll, 'ljusa' = aldrig.
   { nyckel: 'tema.sajter', standard: 'morka', etikett: 'Webbsidor', val: ['morka', 'tema', 'ljusa'] },
   { nyckel: 'tema.densitet', standard: 'normal', etikett: 'Densitet', val: ['kompakt', 'normal', 'luftig'] },
   { nyckel: 'tema.horn', standard: 'normal', etikett: 'Hörn', val: ['kantig', 'normal', 'rund'] },

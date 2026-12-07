@@ -75,7 +75,7 @@ async function kor() {
     await k(`(() => { document.querySelector('[data-child="${barnId}"] [data-a=las]').click(); return 1; })()`);
     await sov(500);
     T.ok('varningen visas med barnets namn', (await syns('login-las')) && /Alva/.test(await k(`document.getElementById('las-rubrik').textContent + document.getElementById('las-lead').textContent`)));
-    T.ok('varningen säger att låset gäller AdRaze, inte datorn', /inte andra program/.test(await k(`document.getElementById('login-las').textContent`)));
+    T.ok('varningen säger att låset gäller Säkerkoll, inte datorn', /inte andra program/.test(await k(`document.getElementById('login-las').textContent`)));
     T.ok('ingen emoji i låsrutan', !(await k(`/\\p{Extended_Pictographic}/u.test(document.getElementById('login-las').textContent)`)));
     await bild('2-varning');
     // För kort, sedan olika

@@ -48,7 +48,7 @@ if (location.protocol === 'adraze:') {
   window.addEventListener('keydown', (e) => { if (!e.isTrusted) return; if (e.key === 'Enter' || e.key === ' ') report(linkOf(document.activeElement), knappOf(document.activeElement)); }, true);
 })();
 
-/* Få AdRaze att se ut EXAKT som riktiga Google Chrome för sajternas JavaScript
+/* Få Säkerkoll att se ut EXAKT som riktiga Google Chrome för sajternas JavaScript
  * (t.ex. Googles inloggnings-BotGuard). Electron läcker skillnader mot Chrome:
  *   - window.chrome saknar loadTimes/csi/app  → vi lägger till dem
  *   - navigator.languages är duplicerat        → vi normaliserar
@@ -328,7 +328,7 @@ function hookCapture() {
   } catch {}
 }
 
-/* ── AdRaze Wallet: kortfält i kassor ──────────────────────────────────────
+/* ── Säkerkoll Plånbok: kortfält i kassor ──────────────────────────────────────
  * Hittar kortfält (nummer/giltighet/CVC/namn) och fäller ut en väljare med
  * dina sparade kort under fältet du klickar i (Chrome-stil). Ett klick fyller
  * i hela kortet. Vid köp fångas nya kort → erbjudande om att spara.
@@ -813,7 +813,7 @@ if (/^https?:$/.test(location.protocol)) {
 
 /* ── Översätt sidan på plats ──
  * Huvudprocessen ber oss (oversatt:kor) översätta sidans text till ett språk. Vi samlar textnoderna, skickar texten i
- * omgångar till huvudprocessen (som frågar AdRazes server, aldrig Google direkt) och byter texten på plats. Originalet
+ * omgångar till huvudprocessen (som frågar Säkerkolls server, aldrig Google direkt) och byter texten på plats. Originalet
  * sparas per nod, så att "Visa originalet" lägger tillbaka allt. Det som sidan lägger till efteråt översätts också.
  * Bara huvudramen. Formulärfält, kod och det sidan själv märkt translate="no" rörs inte. */
 (() => {

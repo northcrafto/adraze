@@ -16,14 +16,14 @@
   const $ = (id) => document.getElementById(id);
 
   /* ── Valen ── */
-  const STANDARD = { accent: '#ff4b1f', lage: 'ljust', densitet: 'normal', horn: 'normal', typsnitt: 'system', storlek: 'normal', palett: 'standard', sajter: 'morka' };
+  const STANDARD = { accent: '#c2643f', lage: 'ljust', densitet: 'normal', horn: 'normal', typsnitt: 'system', storlek: 'normal', palett: 'standard', sajter: 'morka' };
   const ETIKETT = { accent: 'Accentfärg', lage: 'Ljust eller mörkt', densitet: 'Densitet', horn: 'Hörn', typsnitt: 'Typsnitt', storlek: 'Textstorlek', palett: 'Färguppsättning', sajter: 'Webbsidor' };
   // Åtta kulörer runt färghjulet. Alla håller minst 3:1 mot ljus och mörk yta, utom Bärnsten som mörkas lite i ljust läge.
-  const ACCENTER = [['#ff4b1f', 'AdRaze'], ['#d6336c', 'Hallon'], ['#7354d6', 'Viol'], ['#3b6fe0', 'Blå'],
+  const ACCENTER = [['#c2643f', 'Säkerkoll'], ['#d6336c', 'Hallon'], ['#7354d6', 'Viol'], ['#3b6fe0', 'Blå'],
     ['#0b8a8f', 'Hav'], ['#2f9e67', 'Skog'], ['#e8a317', 'Bärnsten'], ['#5f6b7a', 'Grafit']];
   const VAL = {
     lage: [['ljust', 'Ljust'], ['morkt', 'Mörkt'], ['system', 'Följ systemet']],
-    sajter: [['morka', 'Mörka'], ['tema', 'Som AdRaze'], ['ljusa', 'Ljusa']],
+    sajter: [['morka', 'Mörka'], ['tema', 'Som Säkerkoll'], ['ljusa', 'Ljusa']],
     densitet: [['kompakt', 'Kompakt'], ['normal', 'Normal'], ['luftig', 'Luftig']],
     horn: [['kantig', 'Kantig'], ['normal', 'Normal'], ['rund', 'Rund']],
     typsnitt: [['system', 'Standard'], ['klassisk', 'Klassisk'], ['tydlig', 'Tydlig'], ['serif', 'Serif'], ['mono', 'Mono']],
@@ -33,7 +33,7 @@
   // Färdiga teman sätter färg, läge, hörn och densitet (och färguppsättning: bara Jul har en egen, övriga standard).
   // Typsnitt och textstorlek är personliga val och rörs inte.
   const FORVAL = [
-    { id: 'adraze', namn: 'AdRaze', v: { accent: '#ff4b1f', lage: 'ljust', horn: 'normal', densitet: 'normal' } },
+    { id: 'adraze', namn: 'Säkerkoll', v: { accent: '#c2643f', lage: 'ljust', horn: 'normal', densitet: 'normal' } },
     { id: 'skog', namn: 'Skog', v: { accent: '#2f9e67', lage: 'ljust', horn: 'rund', densitet: 'luftig' } },
     { id: 'natt', namn: 'Natt', v: { accent: '#3b6fe0', lage: 'morkt', horn: 'normal', densitet: 'normal' } },
     { id: 'sand', namn: 'Sand', v: { accent: '#e8a317', lage: 'ljust', horn: 'rund', densitet: 'normal' } },
@@ -59,7 +59,7 @@
   const luminans = (rgb) => { const [r, g, b] = rgb.map(tillLin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   function kontrast(a, b) { const x = luminans(a), y = luminans(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
   // APCA (läsbarhetsmåttet i WCAG 3-utkastet) väljer svart eller vit text. Det träffar mättade mellantoner bättre än
-  // WCAG 2: vit text på AdRazes orange får Lc 65 mot svartens 45, vilket stämmer med hur det faktiskt läses.
+  // WCAG 2: vit text på Säkerkolls orange får Lc 65 mot svartens 45, vilket stämmer med hur det faktiskt läses.
   // Vit väljs bara om den också klarar WCAG 2:s 3:1 (stor och fet text); annars svart, som då klarar över 6:1.
   function apca(text, bg) {
     const y = (rgb) => { const [r, g, b] = rgb.map((c) => Math.pow(c / 255, 2.4)); const v = 0.2126729 * r + 0.7151522 * g + 0.0721750 * b; return v > 0.022 ? v : v + Math.pow(0.022 - v, 1.414); };
@@ -203,7 +203,7 @@
   // Flytten görs EN gång (märket adraze-tema-flyttat). skoll-theme skrivs om varje gång läget byts (setTheme) och
   // står kvar på "dark" när huvudprocessen lägger tillbaka ett ljust tema utan att något fönster hinner visa det:
   // julfärgerna efter trettondagen, en avbruten provning från galleriet, ett minimerat fönster. Utan märket togs det
-  // för ett gammalt val nästa gång AdRaze startade, och den som hade ljust läge blev kvar i mörkt.
+  // för ett gammalt val nästa gång Säkerkoll startade, och den som hade ljust läge blev kvar i mörkt.
   let gammalt = null;
   try {
     if (!localStorage.getItem('adraze-tema-flyttat')) {
@@ -216,7 +216,7 @@
   } catch {}
   const lage = () => lagrat('lage') || gammalt || STANDARD.lage;
   const mm = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  // Datorns riktiga läge: huvudprocessen vet (matchMedia här visar det AdRaze har valt åt webbsidorna)
+  // Datorns riktiga läge: huvudprocessen vet (matchMedia här visar det Säkerkoll har valt åt webbsidorna)
   const T = window.anpassaTema;
   const systemMorkt = () => (T && T.systemMorkt ? T.systemMorkt() : !!(mm && mm.matches));
   const effektivt = (l) => (l === 'system' ? (systemMorkt() ? 'dark' : 'light') : l === 'morkt' ? 'dark' : 'light');
@@ -228,7 +228,7 @@
     const hex = varde('accent');
     if (hex === senastAccent) return;
     senastAccent = hex;
-    if (hex === STANDARD.accent) {   // AdRazes orange: inga variabler alls, grundutseendet gäller orört
+    if (hex === STANDARD.accent) {   // Säkerkolls terrakotta: inga variabler alls, grundutseendet gäller orört
       root.removeAttribute('data-anp-accent');
       for (const v of Object.values(ACCENT_VARS)) root.style.removeProperty(v);
       return;
@@ -421,10 +421,10 @@
         rad('Typsnitt', 'Gäller webbläsaren. Webbsidorna behåller sina typsnitt.', '<div class="anp-tema-typsnitt" role="group" aria-label="Typsnitt">' + VAL.typsnitt.map(fontKort).join('') + '</div>', true) +
         rad('Textstorlek', 'Flikar, adressfält och inställningar. Webbsidor ändrar du under Utseende.', seg('storlek')) +
         '<div class="anp-tema-grupp">Dela</div>' +
-        rad('Dela ditt tema', 'Kopiera en kod som någon annan kan klistra in i sin AdRaze.', '<button type="button" class="pill flex-none" data-kopiera>Kopiera kod</button>') +
+        rad('Dela ditt tema', 'Kopiera en kod som någon annan kan klistra in i sin Säkerkoll.', '<button type="button" class="pill flex-none" data-kopiera>Kopiera kod</button>') +
         rad('Använd en kod', '<span data-kodstatus>Klistra in en kod du har fått.</span>',
           '<div class="anp-tema-kod"><input type="text" data-kod spellcheck="false" autocomplete="off" placeholder="ADRZ1." aria-label="Temakod"><button type="button" class="set-btn" data-anvand>Använd</button></div>', true) +
-        rad('Återställ tema', 'Tillbaka till AdRazes eget utseende.', '<button type="button" class="pill flex-none" data-aterstall>Återställ</button>');
+        rad('Återställ tema', 'Tillbaka till Säkerkolls eget utseende.', '<button type="button" class="pill flex-none" data-aterstall>Återställ</button>');
       koppla(s);
       ritaForval();
     }

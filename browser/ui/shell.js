@@ -1,5 +1,5 @@
 'use strict';
-/* AdRaze – skalets logik. Webbsidorna renderas av huvudprocessen
+/* Säkerkoll – skalets logik. Webbsidorna renderas av huvudprocessen
  * (WebContentsView); här styr vi flikar, adressfält, granskning och varning. */
 
 const $ = (id) => document.getElementById(id);
@@ -56,19 +56,19 @@ function updateTitlebar() {
 /* ── URL-hjälp ── */
 const ENGINES = {
   google: { label: 'Google', url: 'https://www.google.com/search?q=' },
-  adraze: { label: 'AdRaze Search', url: 'https://search.adraze.app/search?q=' },
+  adraze: { label: 'Säkerkoll Sök', url: 'https://search.adraze.app/search?q=' },
   duckduckgo: { label: 'DuckDuckGo', url: 'https://duckduckgo.com/?q=' },
   brave: { label: 'Brave Search', url: 'https://search.brave.com/search?q=' },
   startpage: { label: 'Startpage', url: 'https://www.startpage.com/sp/search?query=' },
 };
-/* Inkognito söker alltid via AdRaze Search (vår egen motor, loggar inget). */
-const INCOG_ENGINE = { label: 'AdRaze Search', url: 'https://search.adraze.app/search?q=' };
-let searchEngine = 'google';   // standard = Google; AdRaze Search går att välja (och används alltid i inkognito)
+/* Inkognito söker alltid via Säkerkoll Sök (vår egen motor, loggar inget). */
+const INCOG_ENGINE = { label: 'Säkerkoll Sök', url: 'https://search.adraze.app/search?q=' };
+let searchEngine = 'google';   // standard = Google; Säkerkoll Sök går att välja (och används alltid i inkognito)
 try { const e = localStorage.getItem('skoll-engine'); if (e && ENGINES[e]) searchEngine = e; } catch {}
 function searchUrl(q) {
   // Anpassa: snabbord ("yt katter") och egen standardsökmotor, se ui/anpassa-sokmotorer.js. null = som förut (alltid i barnläge).
   const egen = window.AnpassaSok ? window.AnpassaSok.url(q, !!(active && active.incognito)) : null; if (egen) return egen;
-  // Vanligt: vald sökmotor. Inkognito: alltid AdRaze Search (ingen logg).
+  // Vanligt: vald sökmotor. Inkognito: alltid Säkerkoll Sök (ingen logg).
   if (active && active.incognito) return INCOG_ENGINE.url + encodeURIComponent(q);
   return (ENGINES[searchEngine] || ENGINES.google).url + encodeURIComponent(q);
 }
@@ -77,6 +77,8 @@ function motorEtikett() { return (window.AnpassaSok && window.AnpassaSok.etikett
 function normalizeUrl(raw) {
   let s = (raw || '').trim();
   if (!s) return null;
+  // Webbläsarens egna sidor visas som säkerkoll://… men heter adraze://… internt (sparade flikar, IPC-vakten)
+  s = s.replace(/^s(ä|a|%C3%A4)kerkoll:/i, 'adraze:');
   // file: släpps ALDRIG in i en flik: lokala filer delar ursprung (file://) med skalet och kom då åt skalets
   // localStorage (inloggningstoken, historik) och kakvalvet på disken. Texten blir en sökning i stället.
   if (/^(https?|about|adraze):/i.test(s)) return s;
@@ -85,7 +87,7 @@ function normalizeUrl(raw) {
   return searchUrl(s);
 }
 function pretty(url) {
-  if (/^adraze:/i.test(url || '')) return url.replace(/\/$/, '');
+  if (/^adraze:/i.test(url || '')) return url.replace(/\/$/, '').replace(/^adraze:/i, 'säkerkoll:');
   try { const u = new URL(url); return u.hostname.replace(/^www\./, '') + (u.pathname !== '/' ? u.pathname : '') + u.search; }
   catch { return url; }
 }
@@ -108,7 +110,7 @@ function instantDanger(url) {
   } catch { return false; }
 }
 const localDanger = () => ({ status: 'danger', title: 'Den här sidan ser farlig ut', reasons: [
-  'AdRaze känner igen den här som en bluff-/phishingsida.',
+  'Säkerkoll känner igen den här som en bluff-/phishingsida.',
   'Sidor som denna försöker lura dig att lämna lösenord, BankID eller kortuppgifter.'] });
 
 /* ── Flikar ── */
@@ -161,7 +163,7 @@ function restoreTabs() {
   let ai = -1; try { ai = parseInt(localStorage.getItem('adraze-active-tab') || '-1', 10); } catch {}   // läs innan createTab skriver över
   const back = [];
   for (let i = 0; i < urls.length; i++) { const t = createTab(urls[i]); back.push(t); if (pins.includes(urls[i])) setPinned(t, true); }
-  // Landa på fliken man var på när AdRaze stängdes (eller startsidan om det var den / inga flikar fanns)
+  // Landa på fliken man var på när Säkerkoll stängdes (eller startsidan om det var den / inga flikar fanns)
   switchTab(back[ai] || createTab(null));
   saveOpenTabs();
 }
@@ -578,13 +580,13 @@ $('danger-proceed').addEventListener('click', () => {
   if (pending.httpHost) { window.view.allowHttp(pending.httpHost); guardedNavigate(tab, url, { bypass: true }); return; }
   Promise.resolve(window.view.adrazeOpenAnyway(url)).catch(() => {}).then(() => guardedNavigate(tab, url, { bypass: true }));
 });
-// AdRaze-blockeraren stoppade en sida från sin lista över bedrägerier/skadlig kod
+// Säkerkoll-blockeraren stoppade en sida från sin lista över bedrägerier/skadlig kod
 window.view.onAdrazeDanger((id, url) => {
   const t = byId(id); if (!t || t.bypassed.has(url)) return;
   t.url = url;
   if (t === active) addressInput.value = pretty(url);
-  t.verdict = { status: 'danger', title: 'AdRaze stoppade den här sidan', reasons: [
-    'Adressen finns på AdRazes listor över bedrägerier, nätfiske och skadlig kod.',
+  t.verdict = { status: 'danger', title: 'Säkerkoll stoppade den här sidan', reasons: [
+    'Adressen finns på Säkerkolls listor över bedrägerier, nätfiske och skadlig kod.',
     'Sidan laddades aldrig, så inget hann hända.'] };
   showDanger(t, url, t.verdict);
 });
@@ -662,16 +664,16 @@ window.skoll.onAdblockHit((type) => { const k = { ad: 'ads', tracker: 'trackers'
 renderStats();
 $('adblock').addEventListener('click', () => setAdblock($('adblock').classList.contains('off')));
 
-/* ── Falk (kräver inloggning + Pro) ── */
+/* ── Krypto (kräver inloggning + Pro) ── */
 let kryptoOpen = false;
-// Falk finns för alla inloggade vuxna: gratis med liten kvot (servern håller koll), Pro med stor. Barnkonton har inte Falk än.
+// Krypto finns för alla inloggade vuxna: gratis med liten kvot (servern håller koll), Pro med stor. Barnkonton har inte Krypto än.
 function kryptoMode() { return account ? (account.pro || !account.isChild ? 'pro' : 'nopro') : 'signedout'; }
 let pendingKryptoAfterLogin = false;
-// Falk och chatten visas en i taget. Öppnar du den ena göms den andra och kommer tillbaka när du stänger.
+// Krypto och chatten visas en i taget. Öppnar du den ena göms den andra och kommer tillbaka när du stänger.
 var parkedKrypto = false, parkedChatt = false;
 function openKrypto(open, parking) {
-  // Inställningar › Falk › Använd Falk av: Falk öppnas inte från något håll (knapp, kortkommando, startsidan)
-  if (open && window.FalkInst && window.FalkInst.av()) { showToast('Falk är avstängd. Slå på den under Inställningar › Falk.'); return; }
+  // Inställningar › Krypto › Använd Krypto av: Krypto öppnas inte från något håll (knapp, kortkommando, startsidan)
+  if (open && window.FalkInst && window.FalkInst.av()) { showToast('Krypto är avstängd. Slå på den under Inställningar › Krypto.'); return; }
   if (open && !account) { pendingKryptoAfterLogin = true; openLogin(); return; }
   if (open) { parkedKrypto = false; if (chattOpen) { parkedChatt = true; chattOpen = false; chattSync(); } }
   kryptoOpen = open;
@@ -681,7 +683,7 @@ function openKrypto(open, parking) {
   rememberPanel();
 }
 $('krypto-btn').addEventListener('click', () => openKrypto(!kryptoOpen));
-// Falk stängs av helt (ui/falk-inst.js): panelen bort i alla flikar. Huvudprocessen har redan rivit vyn.
+// Krypto stängs av helt (ui/falk-inst.js): panelen bort i alla flikar. Huvudprocessen har redan rivit vyn.
 function falkStangAllt() {
   pendingKryptoAfterLogin = false;
   if (kryptoOpen) openKrypto(false);
@@ -759,13 +761,13 @@ function openSettings() {
   renderTabs();
 }
 /* Profilhuvudet överst i inställningarna: bild, namn, mejl och plan.
-   Utloggad visas AdRazes märke och en inloggningsknapp. */
+   Utloggad visas Säkerkolls märke och en inloggningsknapp. */
 function renderSetHero() {
   const av = $('set-hero-avatar'), nm = $('set-hero-name'), em = $('set-hero-email'), side = $('set-hero-side');
   if (!av) return;
   if (!account) {
     av.innerHTML = '<img class="set-hero-mark" src="adraze-mark.png" alt="">'; av.classList.remove('has-img');
-    nm.textContent = 'AdRaze'; em.textContent = 'Inte inloggad';
+    nm.textContent = 'Säkerkoll'; em.textContent = 'Inte inloggad';
     side.innerHTML = '<button class="set-btn liq" id="set-hero-login">Logga in</button>';
     const b = $('set-hero-login'); if (b) b.addEventListener('click', () => { closeSettings(); openLogin(); });
     return;
@@ -774,7 +776,7 @@ function renderSetHero() {
   const pic = (socMe && socMe.avatar) ? socMe.avatar : null;
   av.innerHTML = pic ? '<img src="' + pic + '" alt="">' : escapeHtml((name[0] || '?').toUpperCase());
   nm.textContent = name; nm.setAttribute('translate', 'no');
-  em.textContent = account.isChild ? 'Familjens regler gäller' : (account.email || '');
+  em.textContent = account.isChild ? 'Familjens regler gäller' : kontoEtikett(account);
   side.innerHTML = account.isChild ? '<span class="set-chip">Barnkonto</span>' : '';
   av.classList.toggle('has-img', !!pic);
 }
@@ -850,7 +852,7 @@ $('set-search').addEventListener('keydown', (e) => { if (e.key === 'Escape' && $
 $('tgl-protection').addEventListener('change', (e) => setProtection(e.target.checked));
 $('tgl-adblock').addEventListener('change', (e) => setAdblock(e.target.checked));
 $('adblock-more').addEventListener('click', () => { closeSettings(); createTab('adraze://adblock'); });
-/* Falk-kategori */
+/* Krypto-kategori */
 $('open-krypto-btn').addEventListener('click', () => {
   closeSettings();
   openKrypto(true);
@@ -909,7 +911,7 @@ if ($('seg-light')) $('seg-light').addEventListener('click', () => valjTema('lig
 if ($('seg-dark')) $('seg-dark').addEventListener('click', () => valjTema('dark'));
 setTheme(theme);
 
-/* ── Falk-agent: låt AI:n ändra inställningar via naturligt språk ── */
+/* ── Krypto-agent: låt AI:n ändra inställningar via naturligt språk ── */
 function kryptoOnOff(v) { v = ('' + (v || '')).normalize('NFKC').toLowerCase().trim(); return !/(^av$|off|nej|stäng|stang|inaktiv|false|^0$|\bav\b)/.test(v); }
 function matchEngine(v) {
   v = ('' + (v || '')).toLowerCase();
@@ -937,7 +939,7 @@ function applyKryptoSetting(a) {
   if (!a || !a.name) return;
   const name = ('' + a.name).toLowerCase().replace(/[åä]/g, 'a').replace(/ö/g, 'o');
   const val = a.value; let msg = '';
-  if (name === 'adblock' || name === 'annonsblockerare') { const on = kryptoOnOff(val); setAdblock(on); msg = on ? tf('AdRaze på') : tf('AdRaze av'); }
+  if (name === 'adblock' || name === 'annonsblockerare') { const on = kryptoOnOff(val); setAdblock(on); msg = on ? tf('Säkerkoll på') : tf('Säkerkoll av'); }
   else if (name === 'realtidsskydd' || name === 'skydd') { const on = kryptoOnOff(val); setProtection(on); msg = on ? tf('Realtidsskydd på') : tf('Realtidsskydd av'); }
   else if (name === 'minska_rorelse' || name === 'reduce_motion' || name === 'rorelse') { const on = kryptoOnOff(val); setReduceMotion(on); msg = on ? tf('Minska rörelse på') : tf('Minska rörelse av'); }
   else if (name === 'sokmotor' || name === 'sok') { const k = matchEngine(val); if (k && setEngine(k)) msg = tf('Sökmotor: {namn}', { namn: tf(ENGINES[k].label) }); }
@@ -963,25 +965,25 @@ function applyKryptoSetting(a) {
 window.view.onKryptoSet(applyKryptoSetting);
 try { if (localStorage.getItem('skoll-krypto-btn') === '0') $('krypto-btn').style.display = 'none'; } catch {}
 window.view.defaultZoom(defaultZoom / 100);
-/* Standardwebbläsare: visa läget och låt användaren sätta AdRaze som standard. */
+/* Standardwebbläsare: visa läget och låt användaren sätta Säkerkoll som standard. */
 async function refreshDefaultBrowser() {
   try {
     const st = await window.defaultBrowser.state();
     const btn = $('defbrowser-btn'), desc = $('defbrowser-desc');
     if (st && st.default) {
       btn.textContent = 'Standard'; btn.disabled = true; btn.style.opacity = '.55';
-      desc.textContent = 'AdRaze är din standardwebbläsare — länkar öppnas här.';
+      desc.textContent = 'Säkerkoll är din standardwebbläsare — länkar öppnas här.';
     } else {
       btn.textContent = 'Sätt som standard'; btn.disabled = false; btn.style.opacity = '';
-      desc.textContent = 'Öppna länkar från andra program i AdRaze.';
+      desc.textContent = 'Öppna länkar från andra program i Säkerkoll.';
     }
   } catch {}
 }
 $('defbrowser-btn').addEventListener('click', async () => {
   const r = await window.defaultBrowser.set();
-  if (r && r.ok) showToast('AdRaze är nu din standardwebbläsare');
-  else if (r && r.manual) showToast('Välj AdRaze i systeminställningarna som öppnades.');
-  else showToast('Kunde inte sätta AdRaze som standard.');
+  if (r && r.ok) showToast('Säkerkoll är nu din standardwebbläsare');
+  else if (r && r.manual) showToast('Välj Säkerkoll i systeminställningarna som öppnades.');
+  else showToast('Kunde inte sätta Säkerkoll som standard.');
   refreshDefaultBrowser();
 });
 $('settings-reset').addEventListener('click', () => {
@@ -997,7 +999,7 @@ $('settings-reset').addEventListener('click', () => {
 let account = null;   // { email, token, pro }
 // Deklareras HÄR (före updateAccountBtn() vid uppstart) – låg den längre ner kastade
 // let-TDZ "Cannot access 'socMe' before initialization" för inloggade → vit skärm, inga flikar.
-let socMe = null;   // { avatar } från AdRaze-kontot
+let socMe = null;   // { avatar } från Säkerkoll-kontot
 let chattOpen = false, chattUnread = 0, pendingChattAfterLogin = false;   // chattpanelen (chattSync körs via updateAccountBtn redan vid start)
 try { account = JSON.parse(localStorage.getItem('skoll-account')); } catch {}
 /* Eget konto i varje fönster (standard, Inställningar → Konto): fönstrets konto kommer från huvudprocessen
@@ -1036,11 +1038,11 @@ if (lasPa() && LAS.konto && (!account || !account.isChild || account.childId !==
 /* ── Familj + barnläge: deklareras HÄR, före restoreTabs() längre ner (förr låg `let fam` efter den, och
  * en barnflik som återställdes vid start kastade TDZ-fel i famBlocked). ── */
 const FAM_KEY = 'adraze-family';
-// AdRazes egen webbproxy öppnar vilken sajt som helst inuti sig → alltid spärrad för barnkonton.
+// Säkerkolls egen webbproxy öppnar vilken sajt som helst inuti sig → alltid spärrad för barnkonton.
 // Används av famBlocked, som körs redan när flikarna återställs vid start (restoreTabs) – därför HÄR uppe.
 // Låg de längre ner kastade de TDZ-fel när ett barn var aktiverat, skalet stannade halvvägs och ingen sida gick att öppna.
 const FAM_ALLTID = ['proxy.adraze.app'];
-// Låst barnläge: bara inloggningen (AdRaze-kontot och Googles inloggning dit) – exakta värdar
+// Låst barnläge: bara inloggningen (Säkerkoll-kontot och Googles inloggning dit) – exakta värdar
 const famLasOk = (h) => h === 'accounts.adraze.app' || h === 'accounts.youtube.com' || /^accounts\.google\.[a-z.]+$/.test(h);
 function famLoad() { try { const f = JSON.parse(localStorage.getItem(FAM_KEY)); if (f && Array.isArray(f.children)) return f; } catch {} return { children: [], activeChild: null }; }
 function famSave() { try { localStorage.setItem(FAM_KEY, JSON.stringify(fam)); } catch {} famSkickaTillMain(); }
@@ -1105,7 +1107,7 @@ function updateAccountBtn() {
   try { if (typeof historyOpen !== 'undefined' && historyOpen) renderHistory(); } catch {}
 }
 function setLoginView(name) {
-  const map = { profiles: 'login-profiles', login: 'login-form', pw: 'login-pw-view', signup: 'login-signup', signuppw: 'login-signup-pw', code: 'login-code', reset: 'login-reset', resetconfirm: 'login-reset-confirm', resetpw: 'login-reset-pw', account: 'login-account-view', child: 'login-child', las: 'login-las', lasupp: 'login-lasupp', lasglomt: 'login-lasglomt' };
+  const map = { profiles: 'login-profiles', login: 'login-form', pw: 'login-pw-view', signup: 'login-signup', signuppw: 'login-signup-pw', code: 'login-code', reset: 'login-reset', resetconfirm: 'login-reset-confirm', resetpw: 'login-reset-pw', account: 'login-account-view', child: 'login-child', konto: 'login-konto', las: 'login-las', lasupp: 'login-lasupp', lasglomt: 'login-lasglomt' };
   // Barnlås: inga profiler och ingen vuxeninloggning, bara barnets egen inloggning och upplåsningen
   if (lasPa() && name !== 'lasupp' && name !== 'lasglomt') name = account ? 'account' : 'child';
   try {
@@ -1118,7 +1120,7 @@ function openLogin() {
   window.view.hide(); hideInfobar();
   if (account) {
     setLoginView('account');
-    $('login-email-shown').textContent = (account.name ? account.name + ' · ' : '') + (account.email || '');
+    $('login-email-shown').textContent = (account.name ? account.name + ' · ' : '') + kontoEtikett(account);
     $('login-pro-badge').style.display = account.pro ? 'inline-flex' : 'none';
   } else {
     $('login-email').value = ''; $('login-pw').value = ''; $('login-error').style.display = 'none'; $('start-error').style.display = 'none';
@@ -1228,14 +1230,14 @@ async function valjProfil(p, el) {
       $('child-error').textContent = 'Inloggningen har gått ut. Skriv din barnkod igen.'; $('child-error').style.display = 'block';
       return;
     }
-    profilFel((me && me.message) || 'Kunde inte nå AdRaze. Kontrollera din uppkoppling.'); return;
+    profilFel((me && me.message) || 'Kunde inte nå Säkerkoll. Kontrollera din uppkoppling.'); return;
   }
   let s; try { s = await window.auth.session(a.token); } catch { s = null; }
   el.classList.remove('laddar');
   if (s && s.ok) {
     if (account) return;
-    loginAs(a.token, s.email || a.email, s.pro, s.name || a.name);
-    closeLogin(); showToast(tf('Inloggad som {namn}', { namn: s.name || s.email || a.email }));
+    loginAs(a.token, s.email || a.email, s.pro, s.name || a.name, a.skId ? { skId: a.skId, konto4: a.konto4 } : null);
+    closeLogin(); showToast(tf('Inloggad som {namn}', { namn: s.name || s.email || a.email || kontoEtikett(a) }));
     return;
   }
   if (s && s.error === 'no_session') {
@@ -1243,9 +1245,9 @@ async function valjProfil(p, el) {
     profilTillLosenord(a.email, 'Inloggningen har gått ut. Logga in igen med Google eller med mejl och lösenord.');
     return;
   }
-  profilFel((s && s.message) || 'Kunde inte nå AdRaze. Kontrollera din uppkoppling.');
+  profilFel((s && s.message) || 'Kunde inte nå Säkerkoll. Kontrollera din uppkoppling.');
 }
-function accountKey(a) { a = a || account; if (!a) return null; return 'k:' + (a.email || a.childId || a.name || a.token || 'user'); }
+function accountKey(a) { a = a || account; if (!a) return null; return 'k:' + (a.email || a.skId || a.childId || a.name || a.token || 'user'); }   // skId: kontonummerkonton (inget mejl)
 // Barnets dator: en märkning från servern som finns kvar när barnet loggar ut. Loggar någon annan än föräldern
 // sedan in med ett vuxenkonto här släpper spärren som vanligt, men föräldern får ett mejl om det.
 var BARN_ENHET_KEY = 'adraze-barnenhet';
@@ -1264,10 +1266,11 @@ async function barnEnhetAnmal(token) {
   // Föräldern själv loggade in, eller märkningen finns inte längre → datorn är inte barnets längre
   if (r && r.ok && (r.foralder || r.kand === false)) { try { localStorage.removeItem(BARN_ENHET_KEY); } catch {} }
 }
-function loginAs(token, email, pro, name) {
+function loginAs(token, email, pro, name, extra) {
   if (lasPa()) { try { showToast('Webbläsaren är låst till ett barnkonto.'); } catch {} return; }
   try { window.auth.googleAvbryt(); } catch {}   // ett väntande "Fortsätt med Google" gäller inte längre
   account = { token, email: email || '', pro: !!pro, name: name || '' };
+  if (extra && extra.skId) { account.skId = extra.skId; account.konto4 = extra.konto4 || ''; }   // inloggad med Säkerkoll-kontonummer
   socMe = null;   // förra kontots profil (bild m.m.) får inte hänga kvar
   unlockHistoryForParent();   // vuxenkonto → historiken går att rensa igen
   satBarnlage(false);         // … och barnläget släpper (spärrarna gäller bara barnkonton)
@@ -1315,7 +1318,7 @@ function doLogout(reopenKrypto, glom) {
   if (glom && !sk && t) { try { window.auth.logout(t); } catch {} }
   hamtaProfiler().then(() => { if (!account) { if (profilLista.length) visaProfiler(); else setLoginView('login'); } });
   setLoginView(profilLista.length ? 'profiles' : 'login');
-  if (reopenKrypto !== false && kryptoOpen) openKrypto(true);  // lås Falk igen
+  if (reopenKrypto !== false && kryptoOpen) openKrypto(true);  // lås Krypto igen
 }
 function busyBtn(id, busy, busyText, text) {
   const b = $(id); if (!b) return; b.disabled = busy; b.style.opacity = busy ? '0.7' : '1'; b.textContent = busy ? busyText : text;
@@ -1344,6 +1347,33 @@ async function doLogin() {
   if (!r || !r.ok) { err.textContent = (r && r.message) || 'Inloggningen misslyckades.'; err.style.display = 'block'; return; }
   if (r.needCode) { pendingEmail = email; pendingSubmit = { type: 'login', email, password: pw }; showCodeStep(); return; }
   loginAs(r.token, r.email, r.pro, r.name); closeLogin();
+}
+// Säkerkoll-kontonummer: 16 siffror (grupperade 4-4-4-4 medan man skriver) och ett valfritt användarnamn.
+// Servern (api.adraze.app /auth/sakerkoll) svarar som vanlig inloggning, så resten går genom loginAs().
+const kontoSiffror = (v) => String(v || '').replace(/\D/g, '').slice(0, 16);
+const kontoGruppera = (d) => d.replace(/(\d{4})(?=\d)/g, '$1 ');
+function kontoEtikett(a) { return (a && a.email) || (a && a.konto4 ? tf('Kontonummer •••• {n}', { n: a.konto4 }) : ''); }
+async function kontoId(siffror) {   // stabil nyckel för kontots profil och kakor, utan att numret sparas
+  try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sakerkoll-konto:' + siffror)); return 'sk-' + [...new Uint8Array(h)].slice(0, 10).map((b) => b.toString(16).padStart(2, '0')).join(''); }
+  catch { return 'sk-' + siffror.slice(-4); }
+}
+function visaKontoLogin() {
+  $('konto-nummer').value = ''; $('konto-namn').value = ''; $('konto-error').style.display = 'none';
+  setLoginView('konto'); setTimeout(() => $('konto-nummer').focus(), 30);
+}
+async function doKontoLogin() {
+  const err = $('konto-error'), d = kontoSiffror($('konto-nummer').value), namn = $('konto-namn').value.trim();
+  if (d.length !== 16) { err.textContent = 'Kontonumret har 16 siffror.'; err.style.display = 'block'; return; }
+  err.style.display = 'none';
+  busyBtn('konto-submit', true, 'Loggar in…', 'Logga in');
+  let r; try { r = await window.auth.konto(d, namn); } catch { r = { ok: false }; }
+  busyBtn('konto-submit', false, 'Loggar in…', 'Logga in');
+  if (!r || !r.ok) {
+    err.textContent = (r && r.kopplatTillMejl) ? 'Kontonumret är kopplat till ett konto med mejl. Logga in med din mejl i stället.'
+      : (r && r.message) || 'Inloggningen misslyckades.';
+    err.style.display = 'block'; return;
+  }
+  loginAs(r.token, r.email, r.pro, r.name, { skId: await kontoId(d), konto4: r.konto4 || d.slice(-4) }); closeLogin();
 }
 // Google: webbläsaren öppnar adraze.app/app-google i ett eget fönster och får tillbaka nyckeln
 async function doGoogle(errId, btnId) {
@@ -1533,9 +1563,9 @@ async function renderKonto() {
   const nm = account.name || (account.isChild ? tf('Barnkonto') : (account.email ? account.email.split('@')[0] : tf('Du')));
   $('kn-avatar').innerHTML = escapeHtml((nm[0] || '?').toUpperCase());
   $('kn-name').textContent = nm; $('kn-name').setAttribute('translate', 'no');
-  $('kn-email').textContent = account.isChild ? 'Barnkonto (loggar in med kod)' : (account.email || '');
+  $('kn-email').textContent = account.isChild ? 'Barnkonto (loggar in med kod)' : kontoEtikett(account);
   $('kn-badge').style.display = account.pro ? 'inline-flex' : 'none';
-  const rows = [['Typ', account.isChild ? 'Barnkonto' : 'Vuxenkonto'], ['Status', account.pro ? 'AdRaze Pro' : 'Gratis']];
+  const rows = [['Typ', account.isChild ? 'Barnkonto' : 'Vuxenkonto'], ['Status', account.pro ? 'Säkerkoll Pro' : 'Gratis']];
   if (account.email && !account.isChild) rows.push(['Mejl', account.email, true]);
   $('kn-rows').innerHTML = rows.map((r) => '<div class="kn-row"><span class="k">' + r[0] + '</span><span class="v"' + (r[2] ? ' translate="no"' : '') + '>' + escapeHtml(r[1]) + '</span></div>').join('');
   const dz = $('kn-danger'); if (dz) dz.style.display = account.isChild ? 'none' : '';
@@ -1549,7 +1579,7 @@ async function renderKonto() {
   if (socMe && socMe.avatar) $('kn-avatar').innerHTML = '<img src="' + socMe.avatar + '" alt="">';
   if (typeof renderSetHero === 'function') renderSetHero();
 }
-// ── AdRaze Pro i Konto: status, säga upp och ångra ──
+// ── Säkerkoll Pro i Konto: status, säga upp och ångra ──
 const tp = (k) => (typeof window.t === 'function') ? window.t(k) : k;
 function proDate(ms) { try { return new Date(ms).toLocaleDateString(uiLang(), { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return ''; } }
 function proPrice(p) {
@@ -1582,10 +1612,12 @@ async function renderPro() {
     }
   } else if (st.pro) {
     $('pro-chip').textContent = tp('Aktiv'); $('pro-chip').className = 'set-chip';
-    $('pro-desc').textContent = new Date(st.until).getFullYear() >= 2099 ? tp('Pro för alltid på det här kontot.') : tf('Pro gäller till {datum}.', { datum: proDate(st.until) });
+    $('pro-desc').textContent = new Date(st.until).getFullYear() >= 2099 ? tp('Pro för alltid på det här kontot.')
+      : st.kalla === 'sakerkoll' ? tf('Pro via ditt Säkerkoll-konto, gäller till {datum}.', { datum: proDate(st.sakerkollTill || st.until) })
+      : tf('Pro gäller till {datum}.', { datum: proDate(st.until) });
   } else {
     $('pro-chip').textContent = tp('Gratis'); $('pro-chip').className = 'set-chip dim';
-    $('pro-desc').textContent = tp('Falk, din AI-assistent, ingår i Pro för 79 kr i månaden.');
+    $('pro-desc').textContent = tp('Krypto, din AI-assistent, ingår i Pro för 79 kr i månaden.');
     $('pro-get').hidden = false;
   }
 }
@@ -1593,7 +1625,7 @@ function proError(msg) { const e = $('pro-err'); e.textContent = msg; e.hidden =
 $('pro-cancel').addEventListener('click', async () => {
   let st = null; try { st = await window.view.proStatus(account && account.token); } catch {}
   const end = st && st.prenumeration ? proDate(st.prenumeration.periodSlut) : '';
-  $('pro-confirm-txt').textContent = tf('Du behåller Pro till {datum}.', { datum: end }) + ' ' + tp('Efter det förnyas den inte och du debiteras inte igen. Falk slutar då att fungera.');
+  $('pro-confirm-txt').textContent = tf('Du behåller Pro till {datum}.', { datum: end }) + ' ' + tp('Efter det förnyas den inte och du debiteras inte igen. Krypto slutar då att fungera.');
   $('pro-confirm').hidden = false; $('pro-actions').hidden = true;
 });
 $('pro-keep').addEventListener('click', () => { $('pro-confirm').hidden = true; $('pro-actions').hidden = false; });
@@ -1622,8 +1654,8 @@ function showConfirmDelete() {
   ov.innerHTML = '<div style="width:min(420px,94vw);background:#fff;border-radius:18px;padding:24px;box-shadow:0 30px 70px rgba(8,20,35,.4)">'
     + ''
     + '<div style="font-size:18px;font-weight:800;color:var(--color-navy-900);text-align:center;margin-bottom:8px">Ta bort kontot?</div>'
-    + '<p style="font-size:13.5px;color:rgb(28 43 58 / .6);text-align:center;margin-bottom:14px;line-height:1.5">Ditt AdRaze-konto, dina barnkonton och din statistik raderas permanent. Det gäller även på adraze.app. Det går inte att ångra.</p>'
-    + '<input id="kn-del-pw" type="password" autocomplete="current-password" placeholder="Ditt lösenord" style="width:100%;height:42px;padding:0 12px;border:1px solid #dcdad4;border-radius:6px;margin-bottom:14px;font-size:14px;outline:none">'
+    + '<p style="font-size:13.5px;color:rgb(28 43 58 / .6);text-align:center;margin-bottom:14px;line-height:1.5">Ditt Säkerkoll-konto, dina barnkonton och din statistik raderas permanent. Det gäller även på webben. Det går inte att ångra.</p>'
+    + '<input id="kn-del-pw" type="' + (account.skId ? 'text" inputmode="numeric" autocomplete="off' : 'password" autocomplete="current-password') + '" placeholder="' + escapeHtml(account.skId ? tf('Ditt kontonummer') : tf('Ditt lösenord')) + '" style="width:100%;height:42px;padding:0 12px;border:1px solid #dcdad4;border-radius:6px;margin-bottom:14px;font-size:14px;outline:none">'
     + '<div style="display:flex;gap:9px"><button id="kn-del-cancel" class="btn btn-ghost" style="flex:1;height:44px">Avbryt</button><button id="kn-del-yes" class="kn-del-btn" style="flex:1;height:44px">Ja, ta bort</button></div></div>';
   document.body.appendChild(ov);
   const close = () => ov.remove();
@@ -1631,12 +1663,13 @@ function showConfirmDelete() {
   ov.querySelector('#kn-del-cancel').addEventListener('click', close);
   ov.querySelector('#kn-del-yes').addEventListener('click', async () => {
     const btn = ov.querySelector('#kn-del-yes'); btn.disabled = true; btn.textContent = 'Tar bort…';
-    let r; try { r = await window.auth.deleteAccount(account.token, ov.querySelector('#kn-del-pw').value); } catch { r = { ok: false }; }
+    const svar = ov.querySelector('#kn-del-pw').value;
+    let r; try { r = await window.auth.deleteAccount(account.token, account.skId ? '' : svar, account.skId ? kontoSiffror(svar) : ''); } catch { r = { ok: false }; }
     if (!r || !r.ok) { btn.disabled = false; btn.textContent = 'Ja, ta bort'; showToast((r && r.message) || 'Kunde inte ta bort kontot.'); return; }
     close(); doLogout(false, true); renderKonto(); showToast('Ditt konto är borttaget.');
   });
 }
-/* ── Profilbild (AdRaze-kontots, samma som på adraze.app) ── */
+/* ── Profilbild (Säkerkoll-kontots, samma som på adraze.app) ── */
 async function loadSocMe() {
   if (!account || !account.token || account.isChild) { socMe = null; return null; }
   try { const r = await window.auth.session(account.token); if (r && r.ok) socMe = { avatar: r.avatar || null }; } catch {}
@@ -1647,7 +1680,7 @@ function closeMsgMenu() { const m = $('fr-msgmenu'); if (m) m.remove(); }   // t
 /* ── Chatt: E2E-chatten (vänner, DM, grupper) i en egen panel, se ui/chatt.html ── */
 // bakgrund: chattpanelen finns (dold) så länge man är inloggad, så att samtal ringer och online-statusen stämmer även när chatten är stängd
 function chattOpts() { return { token: (account && account.token) || null, child: !!(account && account.isChild), theme, lang: (window.i18n && window.i18n.lang) || 'sv', accent: chattAccent(), bakgrund: true }; }
-// Accentfärgen från Anpassa (anpassa-tema.js sätter nyanserna som variabler på roten; ingen = AdRazes orange)
+// Accentfärgen från Anpassa (anpassa-tema.js sätter nyanserna som variabler på roten; ingen = Säkerkolls orange)
 function chattAccent() {
   const r = document.documentElement; if (!r.hasAttribute('data-anp-accent')) return null;
   const v = (n) => r.style.getPropertyValue(n).trim();
@@ -1665,8 +1698,8 @@ function openChatt(open) {
   rememberPanel();
 }
 function restoreKrypto() { if (parkedKrypto) { parkedKrypto = false; if (account) openKrypto(true); } }
-// Falk och chatten hör till fliken där de öppnades: en ny flik eller en annan flik har ingen panel,
-// och går du tillbaka kommer panelen fram igen (även en "parkerad" Falk bakom chatten).
+// Krypto och chatten hör till fliken där de öppnades: en ny flik eller en annan flik har ingen panel,
+// och går du tillbaka kommer panelen fram igen (även en "parkerad" Krypto bakom chatten).
 function panelNow() { return kryptoOpen ? 'krypto' : (chattOpen ? 'chatt' : null); }
 function rememberPanel() { if (!active) return; active.panel = panelNow(); active.parked = parkedKrypto ? 'krypto' : (parkedChatt ? 'chatt' : null); }
 function applyTabPanel(tab) {
@@ -1686,14 +1719,14 @@ function renderChattBtn() {
 }
 $('chatt-btn') && $('chatt-btn').addEventListener('click', () => openChatt(!chattOpen));
 window.view.onChattClosed(() => { chattOpen = false; renderChattBtn(); restoreKrypto(); rememberPanel(); });
-// Falk/chatten tar en egen kolumn till höger: startsidan, inställningarna och rutorna krymper i stället för att hamna under panelen
+// Krypto/chatten tar en egen kolumn till höger: startsidan, inställningarna och rutorna krymper i stället för att hamna under panelen
 window.view.onPanelInset && window.view.onPanelInset((px) => { document.documentElement.style.setProperty('--pw', (px | 0) + 'px'); fitOmni(); });
-// Med Falk/chatten öppen krymper adressfältet så att det (och förslagsrutan under) slutar före panelen
+// Med Krypto/chatten öppen krymper adressfältet så att det (och förslagsrutan under) slutar före panelen
 function fitOmni() {
   const o = $('omnibox'); if (!o) return;
   o.style.maxWidth = '';
   const pw = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--pw'), 10) || 0;
-  // Bara en panel vid sidan (Falk/chatten som kolumn) trycker ihop fältet. I helskärm täcker panelen hela
+  // Bara en panel vid sidan (Krypto/chatten som kolumn) trycker ihop fältet. I helskärm täcker panelen hela
   // webbytan och --pw blir lika bred som fönstret: då ska adressfältet ha sin vanliga bredd.
   if (pw > 0 && pw < innerWidth * 0.75) {
     const r = o.getBoundingClientRect(), lim = innerWidth - pw - 12;
@@ -1708,7 +1741,7 @@ function renderFriends() {
   const wrap = $('fr-body'); if (!wrap) return;
   if (!account) { wrap.innerHTML = '<div class="fr-note">' + escapeHtml(t('Logga in för att lägga till vänner och chatta.')) + '</div><button id="fr-login" class="btn btn-safe" style="height:40px;padding:0 16px;">' + escapeHtml(t('Logga in')) + '</button>'; const _l = $('fr-login'); if (_l) _l.addEventListener('click', () => openLogin()); return; }
   if (account.isChild) { wrap.innerHTML = '<div class="fr-note">' + escapeHtml(t('Här chattar du med din familj. Bara din familj kan skriva till dig.')) + '</div><button id="fr-open-chatt" class="btn btn-safe" style="height:40px;padding:0 16px;">' + escapeHtml(t('Öppna chatten')) + '</button>'; $('fr-open-chatt').addEventListener('click', () => { closeSettings(); openChatt(true); }); return; }
-  wrap.innerHTML = '<div class="fr-note">' + escapeHtml(t('Allt du skriver krypteras på din dator innan det skickas. Bara du och de du chattar med kan läsa det, aldrig AdRaze.')) + '</div><button id="fr-open-chatt" class="btn btn-safe" style="height:40px;padding:0 16px;">' + escapeHtml(t('Öppna chatten')) + '</button>';
+  wrap.innerHTML = '<div class="fr-note">' + escapeHtml(t('Allt du skriver krypteras på din dator innan det skickas. Bara du och de du chattar med kan läsa det, aldrig Säkerkoll.')) + '</div><button id="fr-open-chatt" class="btn btn-safe" style="height:40px;padding:0 16px;">' + escapeHtml(t('Öppna chatten')) + '</button>';
   $('fr-open-chatt').addEventListener('click', () => { closeSettings(); openChatt(true); });
 }
 /* Profil: bild-uppladdning + användarnamn (i Konto) */
@@ -1860,7 +1893,7 @@ async function doLas() {
   lasFel('las-error');
   busyBtn('las-submit', true, 'Låser…', 'Lås webbläsaren');
   let r; try { r = await window.family.las(account.token, c.id); } catch { r = null; }
-  if (!r || !r.ok || !r.token) { busyBtn('las-submit', false, 'Låser…', 'Lås webbläsaren'); lasFel('las-error', (r && r.message) || 'Kunde inte nå AdRaze. Kontrollera din uppkoppling.'); return; }
+  if (!r || !r.ok || !r.token) { busyBtn('las-submit', false, 'Låser…', 'Lås webbläsaren'); lasFel('las-error', (r && r.message) || 'Kunde inte nå Säkerkoll. Kontrollera din uppkoppling.'); return; }
   const konto = { token: r.token, name: r.child.name, isChild: true, childId: r.child.id };
   let s; try { s = await window.barnlas.satt({ konto, key: 'k:' + r.child.id, las: r.las, losenord: pw }); } catch { s = null; }
   busyBtn('las-submit', false, 'Låser…', 'Lås webbläsaren');
@@ -1923,7 +1956,7 @@ function lasSlapp() {
 }
 async function lasSkickaKod(visaVy) {
   let r; try { r = await window.barnlas.kod(); } catch { r = null; }
-  if (!r || !r.ok) { lasFel(visaVy ? 'lasupp-error' : 'lasglomt-error', (r && r.message) || 'Kunde inte nå AdRaze. Kontrollera din uppkoppling.'); return false; }
+  if (!r || !r.ok) { lasFel(visaVy ? 'lasupp-error' : 'lasglomt-error', (r && r.message) || 'Kunde inte nå Säkerkoll. Kontrollera din uppkoppling.'); return false; }
   if (visaVy) { $('lasglomt-kod').value = ''; $('lasglomt-pw1').value = ''; $('lasglomt-pw2').value = ''; lasFel('lasglomt-error'); setLoginView('lasglomt'); setTimeout(() => $('lasglomt-kod').focus(), 30); }
   else showToast('Ny kod skickad till förälderns mejl.');
   return true;
@@ -1958,6 +1991,12 @@ $('lasglomt-igen').addEventListener('click', () => lasSkickaKod(false));
 try { window.barnlas.onAndrad(() => { try { location.reload(); } catch {} }); } catch {}
 $('prof-hantera').addEventListener('click', () => { profilHantera = !profilHantera; $('prof-error').style.display = 'none'; ritaProfiler(); });
 $('to-profiles').addEventListener('click', () => { if (profilLista.length) visaProfiler(); });
+$('to-konto').addEventListener('click', visaKontoLogin);
+$('konto-back').addEventListener('click', () => { setLoginView('login'); visaTillbakaTillProfiler(); setTimeout(() => $('login-email').focus(), 20); });
+$('konto-mejl').addEventListener('click', () => { setLoginView('login'); visaTillbakaTillProfiler(); setTimeout(() => $('login-email').focus(), 20); });
+$('konto-submit').addEventListener('click', doKontoLogin);
+$('konto-nummer').addEventListener('input', (e) => { const el = e.target, d = kontoSiffror(el.value), g = kontoGruppera(d); if (el.value !== g) el.value = g; });
+for (const id of ['konto-nummer', 'konto-namn']) $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') doKontoLogin(); });
 $('to-child').addEventListener('click', () => { childPendingCode = null; $('child-code-input').value = ''; setLoginView('child'); showChildStep(1); });
 $('child-back').addEventListener('click', () => {
   if (childPendingCode) { childPendingCode = null; showChildStep(1); return; }
@@ -2613,14 +2652,14 @@ async function refreshUpdatePanel(force) {
   $('upd-install').hidden = true; $('upd-download').hidden = true;
   if (st.available) {
     card.dataset.state = 'new';
-    $('upd-title').textContent = tf('En ny version finns: AdRaze {v}', { v: st.latest });
+    $('upd-title').textContent = tf('En ny version finns: Säkerkoll {v}', { v: st.latest });
     if (st.ready) { $('upd-desc').textContent = tt('Den är redan hämtad. Starta om så är du klar.'); $('upd-install').hidden = false; }
     else if (st.auto) { $('upd-desc').textContent = tt('Den hämtas i bakgrunden. Starta om när den är klar.'); $('upd-install').hidden = false; }
     else { $('upd-desc').textContent = tt('Ladda ner den nya versionen och ersätt den du har.'); $('upd-download').hidden = false; }
     if (st.notes) { notes.hidden = false; notes.innerHTML = '<b>' + escapeHtml(tf('Nytt i {v}', { v: st.latest })) + '</b>' + escapeHtml(st.notes); } else notes.hidden = true;
   } else {
     card.dataset.state = 'ok';
-    $('upd-title').textContent = tt('AdRaze är uppdaterad');
+    $('upd-title').textContent = tt('Säkerkoll är uppdaterad');
     $('upd-desc').textContent = tf('Du har den senaste versionen ({v}).', { v: st.current });
     notes.hidden = true;
   }
@@ -2682,7 +2721,7 @@ function showUpdateBanner(version) {
   const starta = (el) => { el.dataset.busy = '1'; const b = el.querySelector('.notis-knapp'); (b.querySelector('.notis-kt') || b).textContent = tt('Startar om…'); b.disabled = true; pushNotiser(); };
   const bar = visaNotis({
     id: 'update-banner', ikon: 'i-update',
-    titel: tt('Uppdatera AdRaze?'),
+    titel: tt('Uppdatera Säkerkoll?'),
     under: version ? tf('Version {v} är klar. Starta om, så kommer dina flikar tillbaka.', { v: version }) : tt('Den nya versionen är klar. Starta om, så kommer dina flikar tillbaka.'),
     knapp: tt('Starta om'), sek: tt('Senare'),
     onKnapp: (el) => { starta(el); try { window.view.installUpdate(); } catch {} },
@@ -2690,7 +2729,7 @@ function showUpdateBanner(version) {
   });
   if (busy) starta(bar);
 }
-// Nudge: om AdRaze inte är standardwebbläsare, visa en banner (som uppdateringsnotisen).
+// Nudge: om Säkerkoll inte är standardwebbläsare, visa en banner (som uppdateringsnotisen).
 async function maybeShowDefaultBanner() {
   try {
     if (windowIncognito) return;
@@ -2708,15 +2747,15 @@ function showDefaultBrowserBanner() {
   if (document.getElementById('defbrowser-banner')) return;
   visaNotis({
     id: 'defbrowser-banner', ikon: 'i-shield-check',
-    titel: tw('Gör AdRaze till din huvudwebbläsare?'),
+    titel: tw('Gör Säkerkoll till din huvudwebbläsare?'),
     under: tw('Då öppnas länkar från andra program utan reklam.'),
     knapp: tw('Ja, gör det'), sek: tw('Senare'),
     onKnapp: async (el) => {
       const b = el.querySelector('.notis-knapp'); b.textContent = tw('Sätter…'); b.disabled = true; pushNotiser();
       let r; try { r = await window.defaultBrowser.set(); } catch { r = null; }
-      if (r && r.ok) { showToast(tw('AdRaze är nu din huvudwebbläsare')); el.stang(); }
-      else if (r && r.manual) { showToast(tw('Välj AdRaze i systeminställningarna som öppnades.')); el.stang(); }
-      else { b.textContent = tw('Ja, gör det'); b.disabled = false; pushNotiser(); showToast(tw('Kunde inte sätta AdRaze som standard.')); }
+      if (r && r.ok) { showToast(tw('Säkerkoll är nu din huvudwebbläsare')); el.stang(); }
+      else if (r && r.manual) { showToast(tw('Välj Säkerkoll i systeminställningarna som öppnades.')); el.stang(); }
+      else { b.textContent = tw('Ja, gör det'); b.disabled = false; pushNotiser(); showToast(tw('Kunde inte sätta Säkerkoll som standard.')); }
     },
     onSek: () => { try { localStorage.setItem('skoll-defbrowser-snooze', String(Date.now() + 7 * 24 * 3600 * 1000)); } catch {} },
   });
@@ -3180,7 +3219,7 @@ async function tillampaUtseende(x, rad) {
 // Inställningar: sökmotor, vid start, nedladdningar, säkerhet, webbplatsbehörigheter
 async function tillampaInstallningar(x, rad, miss) {
   if (x.motor && setEngine(x.motor)) rad(tf('Sökmotor: {namn}', { namn: tf(ENGINES[x.motor].label) }));
-  else if (x.motorNamn) miss(tf('Sökmotorn {namn} finns inte i AdRaze — välj en under Sökmotor.', { namn: x.motorNamn }));
+  else if (x.motorNamn) miss(tf('Sökmotorn {namn} finns inte i Säkerkoll — välj en under Sökmotor.', { namn: x.motorNamn }));
   if (x.start && (x.start.mode !== 'sida' || x.start.url)) {
     startMode = x.start.mode; try { localStorage.setItem('adraze-start', startMode); } catch {}
     if (x.start.url) { startUrl = x.start.url; try { localStorage.setItem('adraze-start-url', startUrl); } catch {} }
@@ -3192,7 +3231,7 @@ async function tillampaInstallningar(x, rad, miss) {
   }
   if (typeof x.httpsOnly === 'boolean') { await window.view.webbSet('httpsOnly', x.httpsOnly); if (x.httpsOnly) rad(tw('Endast HTTPS')); }
   if (x.dns) { await window.view.webbSet('dns', x.dns); rad(tw('Säker DNS')); }
-  // Behörigheter: bara där du inte redan har gjort ett val i AdRaze
+  // Behörigheter: bara där du inte redan har gjort ett val i Säkerkoll
   let nu = null; try { nu = await window.view.webbGet(); } catch {}
   const finns = (nu && nu.perms) || {}, std = (nu && nu.permDefaults) || {};
   let np = 0;
@@ -3218,7 +3257,7 @@ function impVisaLista(ok, missar) {
 }
 function impUppdateraVal() {
   const ff = impVal && impVal.typ === 'firefox';
-  const w = $('imp-ext-wrap'); if (w) w.title = ff ? tw('Firefox-tillägg fungerar inte i AdRaze') : '';
+  const w = $('imp-ext-wrap'); if (w) w.title = ff ? tw('Firefox-tillägg fungerar inte i Säkerkoll') : '';
   if ($('imp-ext')) $('imp-ext').disabled = !!ff;
 }
 if ($('imp-go')) $('imp-go').addEventListener('click', async () => {
@@ -3339,7 +3378,7 @@ if ($('ext-add-btn')) {
 /* ── Spara lösenord: flytande notis uppe till höger (ui/pwpopup.html), vit i ljust läge, mörk i mörkt ── */
 window.pw.onOffer((c) => { try { window.pw.openPopup({ cred: c, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light' }); } catch {} });
 
-/* ── AdRaze Wallet ── */
+/* ── Säkerkoll Plånbok ── */
 function fmtNum(s) { return (s || '').replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim(); }
 function fmtExp(s) { const d = (s || '').replace(/\D/g, '').slice(0, 4); return d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d; }
 let wlEditing = null; // kort-id under redigering, 'new', eller null
@@ -3392,9 +3431,9 @@ function walletEditForm(id) {
 }
 function openWallet() { openSettings(); showSettingsCat('wallet'); renderWallet(); }
 $('wallet-add-btn') && $('wallet-add-btn').addEventListener('click', () => { wlEditing = 'new'; renderWallet(); setTimeout(() => { const f = document.querySelector('#wallet-list .wl-in[data-f=number]'); if (f) f.focus(); }, 0); });
-$('wl-buy-toggle') && $('wl-buy-toggle').addEventListener('change', (e) => { try { localStorage.setItem('adraze-krypto-buy', e.target.checked ? '1' : '0'); } catch {} showToast(e.target.checked ? 'Falk får nu handla åt dig – du godkänner varje köp.' : 'Falk handlar inte längre åt dig.'); });
+$('wl-buy-toggle') && $('wl-buy-toggle').addEventListener('change', (e) => { try { localStorage.setItem('adraze-krypto-buy', e.target.checked ? '1' : '0'); } catch {} showToast(e.target.checked ? 'Krypto får nu handla åt dig – du godkänner varje köp.' : 'Krypto handlar inte längre åt dig.'); });
 
-/* ── Falk handlar åt användaren (tillstånd + säkerhetskoll + bekräftelse) ── */
+/* ── Krypto handlar åt användaren (tillstånd + säkerhetskoll + bekräftelse) ── */
 function kbuyAllowed() { try { return localStorage.getItem('adraze-krypto-buy') === '1'; } catch { return false; } }
 // Kortnätets märke som liten bild på kortet (okänt nät: bara texten)
 const KORTMARKEN = {
@@ -3431,10 +3470,10 @@ function startKryptoPurchase(val) {
 function showBuyConsent(order) {
   const ov = kbuyOverlay(
     ''
-    + '<div style="font-size:18px;font-weight:800;text-align:center;color:var(--color-navy-900);margin-bottom:8px">Låta Falk handla åt dig?</div>'
-    + '<p style="font-size:13.5px;color:rgb(28 43 58 / .62);text-align:center;line-height:1.55;margin-bottom:18px">' + htmlTf('Falk vill kunna köpa saker åt dig med dina sparade kort. Du får alltid {godkann} innan betalning – och kan stänga av det när som helst i AdRaze Wallet.', { godkann: '<b>' + escapeHtml(tf('godkänna varje köp')) + '</b>' }) + '</p>'
+    + '<div style="font-size:18px;font-weight:800;text-align:center;color:var(--color-navy-900);margin-bottom:8px">Låta Krypto handla åt dig?</div>'
+    + '<p style="font-size:13.5px;color:rgb(28 43 58 / .62);text-align:center;line-height:1.55;margin-bottom:18px">' + htmlTf('Krypto vill kunna köpa saker åt dig med dina sparade kort. Du får alltid {godkann} innan betalning – och kan stänga av det när som helst i Säkerkoll Plånbok.', { godkann: '<b>' + escapeHtml(tf('godkänna varje köp')) + '</b>' }) + '</p>'
     + '<div style="display:flex;gap:9px"><button id="kbuy-no" class="btn btn-ghost" style="flex:1;height:44px">Nej tack</button><button id="kbuy-yes" class="btn btn-safe" style="flex:1;height:44px">Tillåt</button></div>');
-  ov.querySelector('#kbuy-no').addEventListener('click', () => { ov.remove(); showToast('Falk handlar inte utan ditt tillstånd.'); });
+  ov.querySelector('#kbuy-no').addEventListener('click', () => { ov.remove(); showToast('Krypto handlar inte utan ditt tillstånd.'); });
   ov.querySelector('#kbuy-yes').addEventListener('click', () => { try { localStorage.setItem('adraze-krypto-buy', '1'); } catch {} const t = $('wl-buy-toggle'); if (t) t.checked = true; ov.remove(); showBuyConfirm(order); });
 }
 async function showBuyConfirm(order) {
@@ -3443,15 +3482,15 @@ async function showBuyConfirm(order) {
     const ov = kbuyOverlay(
       ''
       + '<div style="font-size:17px;font-weight:800;text-align:center;color:var(--color-navy-900);margin-bottom:8px">Inget kort sparat</div>'
-      + '<p style="font-size:13.5px;color:rgb(28 43 58 / .62);text-align:center;margin-bottom:18px">Lägg till ett kort i AdRaze Wallet så kan Falk betala åt dig.</p>'
-      + '<div style="display:flex;gap:9px"><button id="kbuy-cancel" class="btn btn-ghost" style="flex:1;height:44px">Avbryt</button><button id="kbuy-wallet" class="btn btn-safe" style="flex:1;height:44px">Öppna Wallet</button></div>');
+      + '<p style="font-size:13.5px;color:rgb(28 43 58 / .62);text-align:center;margin-bottom:18px">Lägg till ett kort i Säkerkoll Plånbok så kan Krypto betala åt dig.</p>'
+      + '<div style="display:flex;gap:9px"><button id="kbuy-cancel" class="btn btn-ghost" style="flex:1;height:44px">Avbryt</button><button id="kbuy-wallet" class="btn btn-safe" style="flex:1;height:44px">Öppna Plånboken</button></div>');
     ov.querySelector('#kbuy-cancel').addEventListener('click', () => ov.remove());
     ov.querySelector('#kbuy-wallet').addEventListener('click', () => { ov.remove(); openWallet(); });
     return;
   }
   const opts = cards.map((c, i) => '<option value="' + i + '">' + escapeHtml(cardLabel(c)) + '</option>').join('');
   const ov = kbuyOverlay(
-    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="font-size:16px;font-weight:800;color:var(--color-navy-900)">Falk vill göra ett köp åt dig</div></div>'
+    '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><div style="font-size:16px;font-weight:800;color:var(--color-navy-900)">Krypto vill göra ett köp åt dig</div></div>'
     + '<div style="background:var(--color-paper);border:1px solid var(--color-line);border-radius:14px;padding:14px 16px;margin-bottom:14px">'
     +   '<div style="font-size:15px;font-weight:700;color:var(--color-navy-900)">' + escapeHtml(order.desc) + '</div>'
     +   '<div style="font-size:13px;color:rgb(28 43 58 / .6);margin-top:2px">' + escapeHtml(tf('från {butik}', { butik: order.merchant })) + '</div>'
@@ -3466,7 +3505,7 @@ async function showBuyConfirm(order) {
   const scan = ov.querySelector('#kbuy-scan');
   const renderScan = () => {
     const c = cards[+ov.querySelector('#kbuy-card').value] || cards[0];
-    scan.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Falks koll innan betalning</div>'
+    scan.innerHTML = '<div style="font-weight:700;margin-bottom:4px">Kryptos koll innan betalning</div>'
       + escapeHtml(tf('Betalar med {kort}', { kort: cardLabel(c) })) + '<br>'
       + escapeHtml(tf('Mottagare: {butik}', { butik: order.merchant })) + '<br>'
       + (order.amount
@@ -3502,7 +3541,7 @@ window.wallet.onOffer((c) => {
   $('wsavebar-sub').textContent = tf('{kort} •••• {siffror} · sparas krypterat på din dator', { kort: c.brand || tf('Kort'), siffror: c.last4 });
   showBar('wsavebar');
 });
-$('wsavebar-save').addEventListener('click', async () => { if (wlSaveOffer) await window.wallet.save(wlSaveOffer); wlSaveOffer = null; hideBar('wsavebar'); showToast('Kort sparat i AdRaze Wallet.'); });
+$('wsavebar-save').addEventListener('click', async () => { if (wlSaveOffer) await window.wallet.save(wlSaveOffer); wlSaveOffer = null; hideBar('wsavebar'); showToast('Kort sparat i Säkerkoll Plånbok.'); });
 $('wsavebar-no').addEventListener('click', () => { wlSaveOffer = null; hideBar('wsavebar'); });
 let wlFillId = null;
 window.wallet.onFillOffer((cards) => {
@@ -3702,9 +3741,9 @@ function updateAllowTimer() {
   if (txt) txt.textContent = a.host.replace(/^www\./, '').slice(0, 16) + ' ' + mm + ':' + ('0' + ss).slice(-2) + (acts.length > 1 ? ' +' + (acts.length - 1) : '');
   chip.style.display = 'inline-flex';
 }
-// Barnet med exakt det namnet – aldrig en gissning (Falk kan ha fått namnet från en sida den läst)
+// Barnet med exakt det namnet – aldrig en gissning (Krypto kan ha fått namnet från en sida den läst)
 function famBarnMedNamn(namn) { const n = String(namn || '').trim().toLowerCase(); return n ? (fam.children.find((x) => String(x.name || '').toLowerCase() === n) || null) : null; }
-// Exponera för Falk-agenten ("blockera X för barnet")
+// Exponera för Krypto-agenten ("blockera X för barnet")
 window.famBlockFor = function (childName, hosts) {
   if (account && account.isChild) return 0;   // bara föräldern styr spärrar
   const c = famBarnMedNamn(childName);   // okänt namn → inget händer (förr: "första barnet" som reserv)
@@ -3810,7 +3849,7 @@ function showBlockScreen(url, lage) {
   const dom = visaDoman(host);
   const q = (s) => ov.querySelector(s);
   if (famLocked()) {   // barnet är utloggat → låst tills en förälder (eller barnet med sin kod) loggar in
-    kbRita(ov, { tecken: ':(', dom, rubrik: 'AdRaze är låst.', text: lasPa() ? 'Barnkontot är utloggat. Logga in igen med din barnkod, eller be en förälder låsa upp.' : 'Barnkontot är utloggat. Be en förälder logga in, eller logga in igen med din barnkod.',
+    kbRita(ov, { tecken: ':(', dom, rubrik: 'Säkerkoll är låst.', text: lasPa() ? 'Barnkontot är utloggat. Logga in igen med din barnkod, eller be en förälder låsa upp.' : 'Barnkontot är utloggat. Be en förälder logga in, eller logga in igen med din barnkod.',
       inne: '<div class="kb-knappar"><button class="liq" id="kidblock-login">Logga in</button><button class="liq-ghost" id="kidblock-back">Tillbaka</button></div>' });
     q('#kidblock-login').onclick = () => { kbStang(true); try { openLogin(); } catch {} };
     q('#kidblock-back').onclick = () => kbStang(true);
@@ -3837,7 +3876,7 @@ function showBlockScreen(url, lage) {
     return;
   }
   if (lage === 'vantar' && _kbVantar) {
-    kbRita(ov, { tecken: ':|', dom, rubrik: 'Frågan är skickad.', text: 'Din förälder får frågan i sin AdRaze. Säger hen ja öppnas sidan av sig själv.',
+    kbRita(ov, { tecken: ':|', dom, rubrik: 'Frågan är skickad.', text: 'Din förälder får frågan i sin Säkerkoll. Säger hen ja öppnas sidan av sig själv.',
       inne: '<div class="kb-vantar"><i></i>Väntar på svar …</div><div class="kb-knappar"><button class="liq-ghost" id="kidblock-back">Tillbaka</button></div>' });
     q('#kidblock-back').onclick = () => kbStang(true);
     if (!_kbVantar.poll) _kbVantar.poll = setInterval(() => { try { syncChild(); } catch {} }, 4000);   // tätare koll medan barnet väntar
@@ -3850,7 +3889,7 @@ function showBlockScreen(url, lage) {
     return;
   }
   kbRita(ov, { tecken: ':(', dom, rubrik: 'Den här är stängd.',
-    text: kanFraga ? 'Din familj har spärrat sidan i AdRaze. Tycker du att du behöver den? Fråga, så svarar de direkt.' : 'Din familj har spärrat sidan i AdRaze.',
+    text: kanFraga ? 'Din familj har spärrat sidan i Säkerkoll. Tycker du att du behöver den? Fråga, så svarar de direkt.' : 'Din familj har spärrat sidan i Säkerkoll.',
     inne: '<div class="kb-knappar">' + (kanFraga ? '<button class="liq" id="kb-fraga">Fråga om lov</button><button class="liq-ghost" id="kidblock-back">Tillbaka</button>' : '<button class="liq" id="kidblock-back">Tillbaka</button>') + '</div>' });
   if (kanFraga) q('#kb-fraga').onclick = () => showBlockScreen(url, 'fraga');
   q('#kidblock-back').onclick = () => kbStang(true);
@@ -3945,7 +3984,7 @@ function renderFamChild(host) {
   const now = Date.now();
   const al = ((c && c.allows) || []).filter((a) => a && a.until > now);
   if (al.length) html += '<div class="fam-sub">Öppet en stund till</div><div class="fam-bl">' + al.map((a) => '<span class="fam-tag" style="background:rgba(23,138,90,.08);border-color:rgba(23,138,90,.25);padding-right:12px;">' + escapeHtml(a.host) + ' <span style="opacity:.6">' + escapeHtml(tf('till {tid}', { tid: fmtTime(a.until) })) + '</span></span>').join('') + '</div>';
-  html += '<div class="fam-krypto">' + htmlTf('Vill du besöka en blockerad sida? Fråga dina föräldrar, så kan de tillåta den i {app}.', { app: '<b>' + escapeHtml(tf('AdRaze Familj')) + '</b>' }) + '</div>';
+  html += '<div class="fam-krypto">' + htmlTf('Vill du besöka en blockerad sida? Fråga dina föräldrar, så kan de tillåta den i {app}.', { app: '<b>' + escapeHtml(tf('Säkerkoll Familj')) + '</b>' }) + '</div>';
   html += '</div>';
   host.innerHTML = html;
 }
@@ -4183,7 +4222,7 @@ function famChildCard(c) {
     + '<div class="fam-sub">Blockerade sidor</div>' + tags + allowsHtml
     + '<div class="fam-addsite"><input class="fam-in" placeholder="t.ex. exempel.se" spellcheck="false" /><button class="btn btn-safe flex-none" style="height:40px;padding:0 14px;">Blockera</button></div>'
     + famLjudHtml(c)
-    + '<div class="fam-krypto falk-bara">' + escapeHtml(tn('Säg till Falk: "blockera de här sidorna för {n}" — eller "tillåt X för {n} i en timme".', c.name)).replace('Falk', '<b>Falk</b>') + '</div>'
+    + '<div class="fam-krypto falk-bara">' + escapeHtml(tn('Säg till Krypto: "blockera de här sidorna för {n}" — eller "tillåt X för {n} i en timme".', c.name)).replace('Krypto', '<b>Krypto</b>') + '</div>'
     + ((c.code && account && !account.isChild) ? '<button class="fam-knapp" data-a="las" style="display:block;font-size:12.5px;padding:8px 12px;margin-top:10px;">' + escapeHtml(tn('Lås webbläsaren till {n}', c.name)) + '</button>' : '')
     + '<button class="fam-histbtn fam-knapp" data-a="hist" style="display:block;font-size:12.5px;padding:8px 12px;margin-top:10px;">' + escapeHtml(tn('Se historik för {n}', c.name)) + '</button>'
     + '<button class="fam-del" data-a="del">' + escapeHtml(tn('Ta bort {n} ur familjen', c.name)) + '</button></div>';
@@ -4387,7 +4426,7 @@ function startParentSync() {
   _parentSyncTimer = setInterval(() => { try { famSyncParent(); } catch {} }, 12000);
 }
 function stopParentSync() { if (_parentSyncTimer) { clearInterval(_parentSyncTimer); _parentSyncTimer = null; } }
-// Växlar man tillbaka till AdRaze-fönstret -> synka direkt (som en refresh).
+// Växlar man tillbaka till Säkerkoll-fönstret -> synka direkt (som en refresh).
 window.addEventListener('focus', () => { if (account && account.token && !account.isChild) { try { famSyncParent(); } catch {} } });
 async function famSyncParent() {
   if (!account || !account.token || account.isChild) return;

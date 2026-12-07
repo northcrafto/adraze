@@ -30,7 +30,7 @@ function sidserver() {
     const s = http.createServer((req, ut) => {
       ut.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       ut.end('<!doctype html><meta charset="utf-8"><title>Testsida</title><style>html,body{margin:0;height:100%;font:600 26px system-ui;background:#dfe8f3;color:#0e2a47}'
-        + '.r{position:fixed;inset:0;border:6px solid #ff4b1f;box-sizing:border-box;display:grid;place-items:center}</style><div class="r">Webbsidan</div>');
+        + '.r{position:fixed;inset:0;border:6px solid #c2643f;box-sizing:border-box;display:grid;place-items:center}</style><div class="r">Webbsidan</div>');
     });
     s.listen(0, '127.0.0.1', () => res({ url: 'http://127.0.0.1:' + s.address().port + '/', stang: () => s.close() }));
   });
@@ -157,9 +157,9 @@ async function kor(rot) {
     const pub = async (v, namn, varden, beskrivning, anonym) => (await srv.api(v, 'POST', '/galleri/publicera', { namn, beskrivning, kod: kod(varden), anonym })).tema;
     const T = {};
     // Tema-områdets riktiga nycklar och värden (browser/anpassa-tema.js)
-    T.midnatt = await pub(A, 'Midnatt', { 'tema.lage': 'morkt', 'tema.accent': '#ff4b1f', 'tema.horn': 'rund' }, 'Mörkt med orange accent och runda hörn.');
+    T.midnatt = await pub(A, 'Midnatt', { 'tema.lage': 'morkt', 'tema.accent': '#c2643f', 'tema.horn': 'rund' }, 'Mörkt med orange accent och runda hörn.');
     T.skog = await pub(A, 'Skogsglänta', { 'tema.accent': '#2f9e67', 'tema.densitet': 'luftig', 'tema.horn': 'rund' }, 'Ljust och grönt, lugnt för ögonen.');
-    T.persika = await pub(C, 'Persika', { 'tema.accent': '#ff7a52', 'tema.densitet': 'luftig' }, 'Varma toner hela dagen.');
+    T.persika = await pub(C, 'Persika', { 'tema.accent': '#e3906f', 'tema.densitet': 'luftig' }, 'Varma toner hela dagen.');
     T.kontor = await pub(C, 'Kontorsgrå', { 'tema.accent': '#1d4a76', 'tema.horn': 'kantig', 'tema.densitet': 'kompakt' }, '', true);
     T.neon = await pub(D, 'Neonnatt', { 'tema.lage': 'morkt', 'tema.accent': '#5fd08a' }, 'Grönt som lyser i mörkret.');
     T.sand = await pub(D, 'Sand', { 'tema.accent': '#cf9128', 'tema.lage': 'system' }, '');
@@ -186,7 +186,7 @@ async function kor(rot) {
     R.ok('antal gillar och användare', (await E(`const k = document.querySelector('#anp-galleri .gal-kort[data-id="${T.midnatt.id}"]'); return k.querySelector('.gal-gilla .gal-antal').textContent + '|' + k.querySelector('.gal-av').textContent`)) === '2|av Anna_A · 3 använder');
     const gp = (id) => E(`const g = document.querySelector('#anp-galleri .gal-kort[data-id="${id}"] .gp'); const s = (sel, p) => getComputedStyle(sel ? g.querySelector(sel) : g)[p];
       return [s(null, 'backgroundColor'), s('.gp-cta', 'backgroundColor'), s('.gp-flik', 'borderTopLeftRadius'), s('.gp-ram', 'height')].join('|')`);
-    R.ok('förhandsvisningen: mörkt läge, accentfärgen och runda hörn (Midnatt)', (await gp(T.midnatt.id)) === 'rgb(14, 14, 16)|rgb(255, 75, 31)|6px|21px', await gp(T.midnatt.id));
+    R.ok('förhandsvisningen: mörkt läge, accentfärgen och runda hörn (Midnatt)', (await gp(T.midnatt.id)) === 'rgb(14, 14, 16)|rgb(194, 100, 63)|6px|21px', await gp(T.midnatt.id));
     R.ok('förhandsvisningen: ljust, kantiga hörn och kompakt (Kontorsgrå)', (await gp(T.kontor.id)) === 'rgb(249, 251, 253)|rgb(29, 74, 118)|1px|17px', await gp(T.kontor.id));
     R.ok('publicera-raden finns för vuxna', !!(await E(`return document.querySelector('#anp-galleri .gal-pubrad [data-g="pub"]') ? 1 : 0`)));
     R.ok('fliken Mina finns för vuxna', !!(await E(`return document.querySelector('#anp-galleri [data-flik="mina"]') ? 1 : 0`)));
@@ -225,7 +225,7 @@ async function kor(rot) {
     const raden = await vanta(`const r = document.getElementById('gal-provbar'); return r && !r.hidden ? r.textContent : ''`);
     R.ok('prova: raden "Du provar" visas', /Du provar Midnatt av Anna_A/.test(raden), raden);
     let t1 = await tema();
-    R.ok('prova: temats värden läggs på (accent, mörkt, runda hörn)', t1['tema.accent'] === '#ff4b1f' && t1['tema.lage'] === 'morkt' && t1['tema.horn'] === 'rund', t1);
+    R.ok('prova: temats värden läggs på (accent, mörkt, runda hörn)', t1['tema.accent'] === '#c2643f' && t1['tema.lage'] === 'morkt' && t1['tema.horn'] === 'rund', t1);
     R.ok('prova: min densitet går till temats (standard)', !('tema.densitet' in t1), t1);
     R.ok('prova: typsnitt och textstorlek (personliga) rörs inte', t1['tema.typsnitt'] === 'klassisk' && t1['tema.storlek'] === 'stor', t1);
     R.ok('prova: skalet blir mörkt', (await E(`return document.documentElement.dataset.theme`)) === 'dark');
@@ -239,7 +239,7 @@ async function kor(rot) {
     await E(`document.querySelector('#anp-galleri .gal-kort[data-id="${T.persika.id}"] .gal-prova').click(); return 1`);
     await vanta(`return /Persika/.test(document.getElementById('gal-provbar').textContent) ? 1 : 0`);
     t1 = await tema();
-    R.ok('byt till ett annat tema: läge och hörn går tillbaka till standard', t1['tema.accent'] === '#ff7a52' && t1['tema.densitet'] === 'luftig' && !('tema.lage' in t1) && !('tema.horn' in t1) && t1['tema.typsnitt'] === 'klassisk', t1);
+    R.ok('byt till ett annat tema: läge och hörn går tillbaka till standard', t1['tema.accent'] === '#e3906f' && t1['tema.densitet'] === 'luftig' && !('tema.lage' in t1) && !('tema.horn' in t1) && t1['tema.typsnitt'] === 'klassisk', t1);
 
     // Raden och webbsidan i alla lägen: flikar upptill/på sidan/dolda × verktygsraden uppe/nere, sidopanelen
     // till vänster (standard), till höger och av. Webbsidan är en egen vy i huvudprocessen; den ska ligga exakt
@@ -308,7 +308,7 @@ async function kor(rot) {
     await E(`document.querySelector('#gal-provbar .gpb-behall').click(); return 1`);
     await vanta(`return document.getElementById('gal-provbar').hidden ? 1 : 0`);
     const behallet = await tema();
-    R.ok('behåll: temat ligger kvar, typsnitt och textstorlek orörda', behallet['tema.accent'] === '#ff4b1f' && behallet['tema.lage'] === 'morkt' && behallet['tema.horn'] === 'rund' && !('tema.densitet' in behallet) && behallet['tema.typsnitt'] === 'klassisk' && behallet['tema.storlek'] === 'stor', behallet);
+    R.ok('behåll: temat ligger kvar, typsnitt och textstorlek orörda', behallet['tema.accent'] === '#c2643f' && behallet['tema.lage'] === 'morkt' && behallet['tema.horn'] === 'rund' && !('tema.densitet' in behallet) && behallet['tema.typsnitt'] === 'klassisk' && behallet['tema.storlek'] === 'stor', behallet);
     const hist = JSON.parse(await E(`return JSON.stringify((await Anpassa.historik()).slice(0, 6).map((h) => [h.nyckel, h.etikett, h.fore]))`));
     R.ok('behåll: ändringen hamnar i historiken (går att ångra)', hist.filter((h) => h[1] === 'Tema från galleriet: Midnatt').length === 4 && hist.some((h) => h[0] === 'tema.accent' && h[2] === '#123abc'), hist);
     await H.sov(500);

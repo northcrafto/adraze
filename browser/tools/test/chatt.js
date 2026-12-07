@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Chatten: online-prick, nya bubblan, reaktioner (båda hållen + väljaren), röstsamtal (ringer, svara, ljud kommer
 // fram, lägg på, liten ruta över webbsidan, missat samtal med rad och loggat mejl) och skärmdelning av en flik
-// (sändaren och tittaren får bild). Två dolda AdRaze-instanser i var sin Xvfb med låtsas-mikrofon/kamera, mot en
+// (sändaren och tittaren får bild). Två dolda Säkerkoll-instanser i var sin Xvfb med låtsas-mikrofon/kamera, mot en
 // egen kopia av adraze-api med tom temp-databas (mejl loggas, skickas aldrig). Rör inga riktiga konton.
 // Användning: node tools/test/chatt.js [webbläsarmapp]   (avslutar med 0 om allt gick igenom)
 //   ADRAZE_TEST_BILDER = mapp att spara skärmdumpar i (valfritt, t.ex. chatt-bilder)
@@ -139,7 +139,7 @@ async function kor(rot) {
     if (BILDER) await b.bild(path.join(BILDER, 'samtal-mini-ringer-ruta.png'));
     R.ok('missat: Alvas klient ger upp efter ~30 s', await a.vanta(`!samtal`, 40000));
     R.ok('missat: ringningen slutar hos Bosse', await b.vanta(`!samtal`, 10000));
-    R.ok('missat: mejlet loggat (inte skickat)', /\[mejl loggat\] bosse@example\.com Alva försökte ringa dig i AdRaze/.test(srv.logg()), srv.logg().split('\n').filter((r) => r.includes('mejl')).slice(-3));
+    R.ok('missat: mejlet loggat (inte skickat)', /\[mejl loggat\] bosse@example\.com Alva försökte ringa dig i (Säkerkoll|AdRaze)/.test(srv.logg()), srv.logg().split('\n').filter((r) => r.includes('mejl')).slice(-3));
     // Samtalets signaler (svar, avslut, ringningen) räknas inte, det missade samtalet räknas som ett oläst och ger notis
     R.ok('olästa: missat samtal = 1 oläst (signalerna räknas inte)', await bOlast('(n) => n === 1'), await b.K(`chattUnread`));
     R.ok('olästa: notis om missat samtal', (await bNotiser()).some((t) => t === 'Missat samtal från Alva'), await bNotiser());

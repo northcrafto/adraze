@@ -169,7 +169,7 @@ async function ring(c) {
     samtal.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
   } catch {
     samtal = null; gomSamtal();
-    alertBox(T('AdRaze kommer inte åt mikrofonen. Kontrollera att en mikrofon är inkopplad och att den inte används av något annat program.'));
+    alertBox(T('Säkerkoll kommer inte åt mikrofonen. Kontrollera att en mikrofon är inkopplad och att den inte används av något annat program.'));
     return;
   }
   try {
@@ -178,7 +178,7 @@ async function ring(c) {
     await pc.setLocalDescription(await pc.createOffer());
     await insamlad(pc);
     if (!samtal || samtal.id !== id) return;
-    samtal.offerId = await sendCtrl(conv, { t: 'ring', h: 'offer', s: id, sdp: pc.localDescription.sdp }, T('Ringde dig i AdRaze. Uppdatera AdRaze för att kunna svara på samtal.'));
+    samtal.offerId = await sendCtrl(conv, { t: 'ring', h: 'offer', s: id, sdp: pc.localDescription.sdp }, T('Ringde dig i Säkerkoll. Uppdatera Säkerkoll för att kunna svara på samtal.'));
     samtalRader[id] = { s: id, msgId: samtal.offerId, conv: { kind: 'contact', id: c.id }, mine: true, ts: Date.now() + serverSkew, slut: null };
     await POST('/samtal/ring', { to_id: c.id, call_id: id });
     if (!samtal || samtal.id !== id) return;
@@ -250,7 +250,7 @@ function inkommande(inc) {
   if (!panelVisible) setMini('ring');
   spela('in');
   if (chatPref('notify') && 'Notification' in window && Notification.permission === 'granted' && !document.hasFocus()) {
-    try { const n = new Notification('AdRaze', { body: tf('{u} ringer dig', { u: samtal.peerName }), tag: 'adraze-samtal', silent: true }); n.onclick = () => { try { window.chatt.oppna(); } catch {} }; } catch {}
+    try { const n = new Notification('Säkerkoll', { body: tf('{u} ringer dig', { u: samtal.peerName }), tag: 'adraze-samtal', silent: true }); n.onclick = () => { try { window.chatt.oppna(); } catch {} }; } catch {}
   }
   const id = inc.call_id;
   samtal.ringT = setTimeout(() => { if (samtal && samtal.id === id && samtal.fas === 'ringer') { stangUtanSvar(); } }, Math.max(5000, (inc.ring_ms || SAMTAL_RING_MS) - (Date.now() + serverSkew - inc.started_at)) + 1500);
@@ -263,7 +263,7 @@ async function svara() {
   try {
     await POST('/samtal/svar', { call_id: sm.id, svar: 'svara' });
     sm.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false })
-      .catch(() => { throw new Error(T('AdRaze kommer inte åt mikrofonen. Kontrollera att en mikrofon är inkopplad.')); });
+      .catch(() => { throw new Error(T('Säkerkoll kommer inte åt mikrofonen. Kontrollera att en mikrofon är inkopplad.')); });
     sm.conv = await convFor('contact', sm.peerId);
     for (let i = 0; i < 8 && !samtalOffers[sm.id] && samtal === sm; i++) {
       await sigPoll(sm.conv, (sm.inc.started_at || Date.now() + serverSkew) - 20000).catch(() => {});
@@ -358,7 +358,7 @@ function gomSamtal() {
 let klockaT = null;
 function samtalStatus(sm) {
   if (sm.fas === 'slut') return sm.slutText || T('Samtalet avslutat');
-  if (sm.fas === 'ringer') return sm.ut ? T('Ringer…') : T('Ringer dig i AdRaze…');
+  if (sm.fas === 'ringer') return sm.ut ? T('Ringer…') : T('Ringer dig i Säkerkoll…');
   if (sm.fas === 'ansluter') return T('Ansluter…');
   return tid((Date.now() - sm.kopplad) / 1000);
 }
@@ -547,7 +547,7 @@ async function startaDelning(ref, f) {
   delning = { s, conv, stream, titel, tittare: new Map() };
   stream.getVideoTracks().forEach((t) => { try { t.contentHint = 'detail'; } catch {} t.addEventListener('ended', () => { if (delning && delning.s === s) stoppaDelning(); }); });
   try {
-    const id = await sendCtrl(conv, { t: 'sk', h: 'start', s, n: titel }, tf('Visar sin flik: {n}. Uppdatera AdRaze för att kunna titta.', { n: titel || T('flik') }));
+    const id = await sendCtrl(conv, { t: 'sk', h: 'start', s, n: titel }, tf('Visar sin flik: {n}. Uppdatera Säkerkoll för att kunna titta.', { n: titel || T('flik') }));
     skRader[s] = { s, msgId: id, conv: { kind: conv.kind, id: conv.id }, fran: { id: state.id, name: state.username, mine: true }, n: titel, ts: Date.now() + serverSkew, slut: false };
   } catch (e) { stoppaDelning(true); throw e; }
   ritaDelningBar(); samtalKnappar();

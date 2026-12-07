@@ -1,4 +1,4 @@
-// Anpassning: EN gemensam inställningsbutik för allt användaren kan ändra i AdRazes utseende och beteende
+// Anpassning: EN gemensam inställningsbutik för allt användaren kan ändra i Säkerkolls utseende och beteende
 // (teman, flikar, verktygsfält, startsida, kortkommandon, per-sajt, egen CSS m.m.).
 // Huvudprocessen äger värdena (userData/adraze-anpassa.json); varje fönster har en kopia och får ändringar direkt.
 // Varje ändring hamnar i historiken så att allt går att ångra, och nycklar som är barnlåsta kan inte ändras i barnläge.
@@ -119,9 +119,9 @@ function importera(kod, prefix) {
   }
   return { ok: true, antal: n };
 }
-// val (valfritt) talar om vilka värden nyckeln kan ha, för den som ändrar med ord (Falk, anpassa-falk.js):
+// val (valfritt) talar om vilka värden nyckeln kan ha, för den som ändrar med ord (Krypto, anpassa-falk.js):
 //   ['a', 'b', 'c'] = ett av värdena · { min, max } = ett tal i intervallet · 'text' = valfri text.
-// Utan val ändrar Falk bara på/av (standard true/false) och färger (standard '#rrggbb'); resten görs i Inställningar.
+// Utan val ändrar Krypto bara på/av (standard true/false) och färger (standard '#rrggbb'); resten görs i Inställningar.
 function rensaVal(v) {
   if (Array.isArray(v)) { const l = v.filter((x) => ['string', 'number', 'boolean'].includes(typeof x)).slice(0, 50); return l.length ? l : undefined; }
   if (v === 'text') return v;
@@ -147,5 +147,5 @@ function init({ barnKoll } = {}) {
 }
 
 module.exports = { init, hamta, alla, satt, angra, aterstall, exportera, importera, registrera, lyssna, sparaNu };
-// Till Falk och Ångra-panelen (anpassa-falk.js, anpassa-angra.js): registret, barnlåset och hela historiken – som kopior
+// Till Krypto och Ångra-panelen (anpassa-falk.js, anpassa-angra.js): registret, barnlåset och hela historiken – som kopior
 Object.assign(module.exports, { registret: () => Object.fromEntries([...register].map(([k, v]) => [k, kopia(v)])), last, historik: () => kopia(las().historik) });

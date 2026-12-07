@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self';" />
-  <title>AdRaze</title>
+  <title>Säkerkoll</title>
   <link rel="stylesheet" href="tailwind.css" />
   <link rel="stylesheet" href="jul.css" /><!-- jultemat: temat Jul, snö, tomteluva (vanlig CSS, byggs inte av Tailwind) -->
 <style>#bm-star{color:var(--color-navy-900);opacity:.55;transition:all .15s;cursor:pointer}#bm-star:hover{opacity:1;background:rgba(28,43,58,.09)}#bm-star.on{opacity:1;color:var(--color-terra,#d9663f)}#bm-star.on svg{fill:currentColor}</style>
 <style>
 @keyframes dlpulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
-#dl-btn.dl-busy svg { animation: dlpulse 1.1s ease-in-out infinite; color: var(--color-terra, #ff4b1f); }
+#dl-btn.dl-busy svg { animation: dlpulse 1.1s ease-in-out infinite; color: var(--color-terra, #c2643f); }
 </style>
 <script src="fokus.js"></script>
 </head>
@@ -22,7 +22,7 @@
     <div style="display:flex;gap:12px;align-items:flex-start;">
       <span style="flex:none;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:#fbeaea;color:var(--color-danger);"><svg class="ic" style="width:20px;height:20px;stroke-width:1.8"><use href="#i-shield-x" /></svg></span>
       <div style="flex:1;min-width:0;">
-        <div style="font-weight:800;font-size:14px;color:#c0362f;">AdRaze blockerade en farlig fil</div>
+        <div style="font-weight:800;font-size:14px;color:#c0362f;">Säkerkoll blockerade en farlig fil</div>
         <div id="dlthreat-msg" style="font-size:12.5px;color:#5a6b7a;margin-top:3px;line-height:1.45;"></div>
         <div style="display:flex;gap:8px;margin-top:12px;">
           <button id="dlthreat-remove" class="btn btn-risk" style="height:34px;">Ta bort filen</button>
@@ -109,9 +109,9 @@
       <input id="address" type="text" spellcheck="false" placeholder="Sök tryggt eller skriv en adress"
              class="flex-1 bg-transparent outline-none text-[14.5px] text-navy-900 placeholder:text-navy-900/40" />
       <button id="reader-btn" class="grid place-items-center w-7 h-7 rounded-lg flex-none" title="Läsläge" hidden><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H2zM22 4h-7a3 3 0 0 0-3 3v13a2 2 0 0 1 2-2h8z"/></svg></button>
-      <span id="falk-granskar" class="flex-none" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Falk granskar sidan</span></span>
+      <span id="falk-granskar" class="flex-none" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Krypto granskar sidan</span></span>
       <button id="pip-btn" class="grid place-items-center w-7 h-7 rounded-lg flex-none" title="Bild-i-bild" hidden><svg class="ic" viewBox="0 0 24 24" style="width:18px;height:18px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="2.5"/><rect x="12" y="11.5" width="7" height="5" rx="1.2" fill="currentColor" stroke="none"/></svg></button>
-      <button id="adblock" class="omni-ab" title="AdRaze – blockerar reklam och spårare"><img src="adraze-mark.png" alt="AdRaze" class="ab-mark" width="18" height="18"><span id="adcount" class="tabular-nums">0</span></button>
+      <button id="adblock" class="omni-ab" title="Säkerkoll – blockerar reklam och spårare"><img src="adraze-mark.png" alt="Säkerkoll" class="ab-mark" width="18" height="18"><span id="adcount" class="tabular-nums">0</span></button>
       <span id="search-engine" class="text-[11px] font-semibold text-navy-900/35 select-none">Google</span>
     </div>
     </div>
@@ -120,9 +120,9 @@
     <button id="allow-chip" class="pill" title="Tillfälligt tillåten sida – tid kvar" style="display:none;background:rgba(23,138,90,.13);color:#0f7a4e;font-weight:800;">
       <svg class="ic ic-sm"><use href="#i-unlock" /></svg><span id="allow-chip-txt" class="tabular-nums"></span>
     </button>
-    <button id="krypto-btn" class="icon-btn falk-btn off" title="Falk AI: din säkerhetsassistent"><svg class="ic"><use href="#i-sparkle" /></svg></button>
+    <button id="krypto-btn" class="icon-btn falk-btn off" title="Krypto AI: din säkerhetsassistent"><svg class="ic"><use href="#i-sparkle" /></svg></button>
     <button id="chatt-btn" class="icon-btn relative" title="Chatt: vänner och grupper"><svg class="ic"><use href="#i-chat" /></svg><span id="chatt-badge" style="display:none;position:absolute;top:1px;right:0;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--color-terra);color:#fff;font-size:9.5px;font-weight:800;line-height:16px;text-align:center;box-shadow:0 0 0 2px var(--color-chrome,#f4f1ed)"></span></button>
-    <button id="dl-btn" class="icon-btn relative" title="Nedladdningar" style="display:none"><svg class="ic"><use href="#i-download" /></svg><span id="dl-badge" style="display:none;position:absolute;bottom:2px;right:2px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--color-terra,#ff4b1f);color:#fff;font-size:9px;font-weight:700;line-height:15px;text-align:center;box-shadow:0 0 0 2px var(--color-chrome,#f4f1ed)"></span></button>
+    <button id="dl-btn" class="icon-btn relative" title="Nedladdningar" style="display:none"><svg class="ic"><use href="#i-download" /></svg><span id="dl-badge" style="display:none;position:absolute;bottom:2px;right:2px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--color-terra,#c2643f);color:#fff;font-size:9px;font-weight:700;line-height:15px;text-align:center;box-shadow:0 0 0 2px var(--color-chrome,#f4f1ed)"></span></button>
     <button id="settings-btn" class="icon-btn" title="Inställningar"><svg class="ic"><use href="#i-settings" /></svg></button>
     <button id="account-btn" class="icon-btn relative" title="Konto"><svg class="ic"><use href="#i-user" /></svg></button>
     <button id="menu-btn" class="icon-btn" title="Meny"><svg class="ic"><use href="#i-menu" /></svg></button>
@@ -159,7 +159,7 @@
       <button id="permbar-allow" class="permbar-btn on">Tillåt</button>
     </div>
 
-    <!-- AdRaze Wallet: spara kort-notis -->
+    <!-- Säkerkoll Plånbok: spara kort-notis -->
     <div id="wsavebar" class="absolute top-0 left-0 right-0 z-[60] flex items-center gap-3 px-4 text-navy-900" style="height:56px;display:none;background:#fff;border-bottom:1px solid var(--color-line);box-shadow:0 6px 20px rgba(31,30,27,.12);">
       <span class="grid place-items-center w-8 h-8 rounded-[7px] flex-none" style="background:var(--color-paper);color:var(--color-navy-700);"><svg class="ic ic-sm"><use href="#i-card" /></svg></span>
       <div class="min-w-0 flex-1">
@@ -170,7 +170,7 @@
       <button id="wsavebar-no" class="h-8 px-3 rounded-lg text-[13px] font-semibold flex-none" style="background:var(--color-paper);color:var(--color-navy-900);">Inte nu</button>
     </div>
 
-    <!-- AdRaze Wallet: fyll i kort-notis -->
+    <!-- Säkerkoll Plånbok: fyll i kort-notis -->
     <div id="wfillbar" class="absolute top-0 left-0 right-0 z-[60] flex items-center gap-3 px-4 text-navy-900" style="height:56px;display:none;background:#fff;border-bottom:1px solid var(--color-line);box-shadow:0 6px 20px rgba(31,30,27,.12);">
       <span class="grid place-items-center w-8 h-8 rounded-[7px] flex-none" style="background:var(--color-paper);color:var(--color-navy-700);"><svg class="ic ic-sm"><use href="#i-card" /></svg></span>
       <div class="min-w-0 flex-1">
@@ -227,17 +227,17 @@
         transition: color .6s ease, box-shadow .3s ease, transform .2s ease, background-color 0s; }
       .notis button svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
       .notis button::before { content: ""; position: absolute; z-index: -1; left: -15%; width: 130%; bottom: 0; height: 165%;
-        transform: translateY(100%); background: linear-gradient(180deg, #ff6a43 0%, #ff4b1f 100%); border-radius: 46% 46% 0 0;
+        transform: translateY(100%); background: linear-gradient(180deg, #d47b57 0%, #c2643f 100%); border-radius: 46% 46% 0 0;
         transition: transform .95s cubic-bezier(.2,.75,.25,1); pointer-events: none; }
       .notis button:hover::before, .notis button:focus-visible::before { transform: translateY(0); }
       .notis button:active { transform: translateY(1px); }
       .notis .notis-knapp { background: #13110e; color: #fff; }
-      .notis .notis-knapp:hover, .notis .notis-knapp:focus-visible { color: #13110e; background-color: #ff4b1f; transition: color .6s ease, transform .2s ease, background-color 0s .6s; }
+      .notis .notis-knapp:hover, .notis .notis-knapp:focus-visible { color: #13110e; background-color: #c2643f; transition: color .6s ease, transform .2s ease, background-color 0s .6s; }
       .notis .notis-sek { background: transparent; color: #13110e; box-shadow: inset 0 0 0 1px rgba(17,17,19,.18); }
       .notis .notis-sek:hover, .notis .notis-sek:focus-visible { color: #13110e; box-shadow: inset 0 0 0 1px transparent; }
       .notis .notis-knapp:disabled { cursor: default; color: #fff; background: #13110e; }
       .notis .notis-knapp:disabled::before { transform: translateY(100%); }
-      .notis button:focus-visible { outline: 2px solid #ff4b1f; outline-offset: 2px; }
+      .notis button:focus-visible { outline: 2px solid #c2643f; outline-offset: 2px; }
       body.reduce-motion .notis button::before { transition: none; }
       :root[data-theme="dark"] .notis { background: #1e1c19; color: #eeede8; border-color: #2f2d2a; box-shadow: 0 22px 60px rgb(0 0 0 / .55), 0 2px 8px rgb(0 0 0 / .3); }
       :root[data-theme="dark"] .notis-titel { color: #f8f5f1; }
@@ -262,16 +262,16 @@
       #closeconf p { font-size: 13px; color: #5a6b7b; margin: 0; line-height: 1.5; }
       #closeconf p b { color: var(--color-navy-900, #1f1e1b); font-weight: 700; }
       #closeconf label { display: flex; align-items: center; gap: 9px; margin-top: 13px; cursor: pointer; user-select: none; }
-      #closeconf label input { width: 15px; height: 15px; accent-color: var(--color-terra, #ff4b1f); cursor: pointer; }
+      #closeconf label input { width: 15px; height: 15px; accent-color: var(--color-terra, #c2643f); cursor: pointer; }
       #closeconf label span { font-size: 12.5px; color: #5a6b7b; }
       #closeconf .row { display: flex; justify-content: flex-end; gap: 9px; margin-top: 15px; }
       #closeconf button { height: 36px; padding: 0 18px; border-radius: 999px; font-weight: 600; font-size: 13px;
         cursor: pointer; border: 1px solid transparent; transition: filter .15s, background .15s; }
       #closeconf #cc-cancel { background: #fff; color: var(--color-navy-900, #1f1e1b); border-color: #d3dce6; }   /* #closeconf först: annars vinner "border: transparent" ovan och Avbryt saknar kant */
       #cc-cancel:hover { background: #f9f6f2; }
-      #cc-yes { background: var(--color-terra, #ff4b1f); color: #fff; }
+      #cc-yes { background: var(--color-terra, #c2643f); color: #fff; }
       #cc-yes:hover { filter: brightness(1.06); }
-      #closeconf button:focus-visible { outline: 2px solid var(--color-terra, #ff4b1f); outline-offset: 2px; }
+      #closeconf button:focus-visible { outline: 2px solid var(--color-terra, #c2643f); outline-offset: 2px; }
       /* mörkt läge: mörkt kort i stället för en vit ruta */
       :root[data-theme="dark"] #closeconf { background: #1f1e1c; border-color: #2e2d2a; box-shadow: 0 18px 50px rgb(0 0 0 / .55), 0 2px 8px rgb(0 0 0 / .3); }
       :root[data-theme="dark"] #closeconf h1, :root[data-theme="dark"] #closeconf p b { color: #eeede8; }
@@ -304,7 +304,7 @@
             <li><svg class="ic"><use href="#i-lock" /></svg>Inga kakor sparas</li>
             <li><svg class="ic"><use href="#i-eye" /></svg>Inga spår</li>
           </ul>
-          <p class="incog2-not"><svg class="ic ic-sm"><use href="#i-shield-check" /></svg><span>AdRaze skyddar dig</span></p>
+          <p class="incog2-not"><svg class="ic ic-sm"><use href="#i-shield-check" /></svg><span>Säkerkoll skyddar dig</span></p>
         </div>
         <img class="incog2-bild" src="illu/inkognito.svg" alt="" width="460" height="400">
       </div>
@@ -328,7 +328,7 @@
     <!-- Inloggning — ett steg i taget, centrerat (2026-11-01) -->
     <div id="login" class="hidden absolute inset-0 z-[70]">
       <button id="login-close" class="lg-close" title="Stäng"><svg class="ic ic-sm"><use href="#i-close" /></svg></button>
-      <div class="lg-brand"><img src="adraze-mark.png" alt="" width="26" height="26"><span class="lg-brand-name">AdRaze</span></div>
+      <div class="lg-brand"><img src="adraze-mark.png" alt="" width="26" height="26"><span class="lg-brand-name">Säkerkoll</span></div>
       <div class="lg-card">
 
         <!-- Profiler (som Netflix): konton som loggat in på enheten -->
@@ -342,14 +342,15 @@
 
         <!-- Steg 1: Google eller mejl -->
         <div id="login-form" class="lg-view">
-          <h1 class="lg-h">Logga in på AdRaze</h1>
+          <h1 class="lg-h">Logga in på Säkerkoll</h1>
           <p class="lg-lead">eller skapa ett konto. Det tar en minut.</p>
           <button id="login-google" type="button" class="lg-google"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Fortsätt med Google</button>
           <div class="lg-or"><span>eller</span></div>
           <input id="login-email" type="email" inputmode="email" autocomplete="email" placeholder="Ange din mejladress" class="lg-in" />
           <div id="start-error" class="lg-err" style="display:none;"></div>
           <button id="login-next" class="lg-btn">Fortsätt med mejl</button>
-          <button id="to-child" type="button" class="lg-alt">Är du ett barn? <span>Logga in med din kod</span></button>
+          <button id="to-konto" type="button" class="lg-alt"><span>Logga in med Säkerkoll-kontonummer</span></button>
+          <button id="to-child" type="button" class="lg-alt lg-alt-tat">Är du ett barn? <span>Logga in med din kod</span></button>
           <button id="to-profiles" type="button" class="lg-link dim" style="display:none;margin:18px auto 0;font-size:13.5px">← Tillbaka till profilerna</button>
         </div>
 
@@ -366,7 +367,7 @@
         <!-- Skapa konto 1: namn -->
         <div id="login-signup" class="lg-view" style="display:none;">
           <h1 class="lg-h">Vad heter du?</h1>
-          <p class="lg-lead">Så att AdRaze vet vad du vill bli kallad.</p>
+          <p class="lg-lead">Så att Säkerkoll vet vad du vill bli kallad.</p>
           <input id="signup-name" autocomplete="name" maxlength="40" placeholder="Ange ditt namn" class="lg-in" />
           <div id="name-error" class="lg-err" style="display:none;"></div>
           <button id="signup-next" class="lg-btn">Fortsätt</button>
@@ -443,7 +444,7 @@
         <div id="login-las" class="lg-view" style="display:none;">
           <h1 class="lg-h" id="las-rubrik">Lås webbläsaren</h1>
           <p class="lg-lead" id="las-lead"></p>
-          <p class="lg-lead" style="margin-top:-6px;font-size:13.5px;">Låset gäller AdRaze, inte andra program på datorn.</p>
+          <p class="lg-lead" style="margin-top:-6px;font-size:13.5px;">Låset gäller Säkerkoll, inte andra program på datorn.</p>
           <input id="las-pw1" type="password" autocomplete="new-password" placeholder="Välj ett lösenord till låset" class="lg-in" />
           <input id="las-pw2" type="password" autocomplete="new-password" placeholder="Skriv lösenordet igen" class="lg-in" style="margin-top:10px;" />
           <div id="las-error" class="lg-err" style="display:none;"></div>
@@ -480,6 +481,21 @@
         </div>
 
         <!-- Logga in som barn (hemlig kod) -->
+        <!-- Säkerkoll-kontonummer (16 siffror, som på säkerkoll.se). Mejl är fortfarande standard och det vi rekommenderar. -->
+        <div id="login-konto" class="lg-view" style="display:none;">
+          <h1 class="lg-h">Logga in med Säkerkoll-kontonummer</h1>
+          <p class="lg-lead">Skriv ditt kontonummer med 16 siffror. Har du ett användarnamn kan du skriva det också.</p>
+          <input id="konto-nummer" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="19" placeholder="0000 0000 0000 0000" class="lg-code konto" aria-label="Kontonummer" />
+          <input id="konto-namn" autocomplete="username" spellcheck="false" maxlength="32" placeholder="Användarnamn (valfritt)" class="lg-in lg-konto-namn" aria-label="Användarnamn (valfritt)" />
+          <div id="konto-error" class="lg-err" style="display:none;"></div>
+          <button id="konto-submit" class="lg-btn">Logga in</button>
+          <p class="lg-not">Vi rekommenderar inloggning med mejl: då kan du återställa kontot om du tappar bort numret.</p>
+          <div class="lg-row">
+            <button id="konto-back" type="button" class="lg-link dim">← Tillbaka</button>
+            <button id="konto-mejl" type="button" class="lg-link dim">Logga in med mejl</button>
+          </div>
+        </div>
+
         <div id="login-child" class="lg-view" style="display:none;">
           <div id="child-step1">
             <h1 class="lg-h">Logga in som barn</h1>
@@ -518,14 +534,14 @@
         #qr h1{margin:16px 0 4px;font-size:19px;font-weight:650;letter-spacing:-.01em;color:#f6f3ef}
         #qr .qr-sub{margin:0 0 20px;font-size:13px;color:#908d89}
         #qr .qr-ram{position:relative;width:236px;height:236px;margin:0 auto;padding:14px;border-radius:16px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.4)}
-        #qr .qr-ram::before{content:"";position:absolute;inset:-6px;border-radius:21px;border:1.5px solid rgba(255,75,31,.55);pointer-events:none}
+        #qr .qr-ram::before{content:"";position:absolute;inset:-6px;border-radius:21px;border:1.5px solid rgba(194,100,63,.55);pointer-events:none}
         #qr #qr-img{display:block;width:208px;height:208px;image-rendering:pixelated}
         #qr .qr-logo{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 0 0 3px #fff}
         #qr .qr-logo img{width:100%;height:100%;display:block}
         #qr #qr-url{margin:18px auto 0;max-width:280px;font:11.5px ui-monospace,monospace;color:#716f6c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-        #qr .qr-knapp{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:#ff4b1f;color:#fff;border:0;font:600 13.5px system-ui,sans-serif;cursor:pointer;transition:background .15s}
-        #qr .qr-knapp:hover{background:#e8401a}
-        #qr .qr-knapp:focus-visible,#qr .qr-x:focus-visible{outline:2px solid #ff4b1f;outline-offset:3px}
+        #qr .qr-knapp{margin-top:16px;display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:999px;background:#c2643f;color:#fff;border:0;font:600 13.5px system-ui,sans-serif;cursor:pointer;transition:background .15s}
+        #qr .qr-knapp:hover{background:#a9532f}
+        #qr .qr-knapp:focus-visible,#qr .qr-x:focus-visible{outline:2px solid #c2643f;outline-offset:3px}
       </style>
       <div class="qr-kort" role="dialog" aria-labelledby="qr-titel">
         <button id="qr-close" class="qr-x" title="Stäng"><svg class="ic ic-sm"><use href="#i-close" /></svg></button>
@@ -551,7 +567,7 @@
             <button class="set-tab" style="--i:1" data-cat="konto"><svg class="ic"><use href="#i-user" /></svg>Konto</button>
             <button class="set-tab" style="--i:2" data-cat="vanner"><svg class="ic"><use href="#i-chat" /></svg>Vänner &amp; chatt</button>
             <button class="set-tab" style="--i:3" data-cat="familj"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Familj</button>
-            <button class="set-tab" style="--i:4" data-cat="wallet"><svg class="ic"><use href="#i-card" /></svg>AdRaze Wallet</button>
+            <button class="set-tab" style="--i:4" data-cat="wallet"><svg class="ic"><use href="#i-card" /></svg>Säkerkoll Plånbok</button>
             <div class="set-glbl">Webbläsaren</div>
             <button class="set-tab" style="--i:5" data-cat="utseende"><svg class="ic"><use href="#i-palette" /></svg>Utseende</button>
             <button class="set-tab" style="--i:5" data-cat="anpassa"><svg class="ic"><use href="#i-sparkle" /></svg>Anpassa</button>
@@ -565,7 +581,7 @@
             <button class="set-tab" style="--i:10" data-cat="integritet"><svg class="ic"><use href="#i-shield" /></svg>Integritet &amp; säkerhet</button>
             <button class="set-tab" style="--i:11" data-cat="tillagg"><svg class="ic"><use href="#i-puzzle" /></svg>Tillägg</button>
             <button class="set-tab" style="--i:12" data-cat="losenord"><svg class="ic"><use href="#i-key" /></svg>Autofyll &amp; lösenord</button>
-            <button class="set-tab" style="--i:13" data-cat="krypto"><svg class="ic"><use href="#i-sparkle" /></svg>Falk</button>
+            <button class="set-tab" style="--i:13" data-cat="krypto"><svg class="ic"><use href="#i-sparkle" /></svg>Krypto</button>
             <button class="set-tab" style="--i:15" data-cat="uppdatering"><svg class="ic"><use href="#i-update" /></svg>Programuppdatering<span class="upd-dot" id="upd-dot" hidden></span></button>
             <button class="set-tab" style="--i:16" data-cat="om"><svg class="ic"><use href="#i-info" /></svg>Om</button>
             <p id="set-search-none" class="set-search-none" hidden>Inget hittades.</p>
@@ -577,7 +593,7 @@
           <header id="set-hero" class="set-hero">
             <div class="set-hero-avatar" id="set-hero-avatar">?</div>
             <div class="set-hero-txt">
-              <div class="set-hero-name" id="set-hero-name">AdRaze</div>
+              <div class="set-hero-name" id="set-hero-name">Säkerkoll</div>
               <div class="set-hero-email" id="set-hero-email">Inte inloggad</div>
             </div>
             <div class="set-hero-side" id="set-hero-side"></div>
@@ -635,7 +651,7 @@
 
           <div class="set-panel hidden" data-cat="start">
             <h2 class="set-h">Vid start</h2>
-            <p class="set-lead">Vad AdRaze ska visa när du öppnar den.</p>
+            <p class="set-lead">Vad Säkerkoll ska visa när du öppnar den.</p>
             <div class="flex flex-col gap-2 mt-4" id="start-opts">
               <button class="engine-opt flex items-center" data-start="tidigare"><span class="engine-radio"></span><span class="flex-1 text-left"><b class="block font-semibold">Fortsätt där du slutade</b><span class="start-sub">Flikarna från förra gången öppnas igen.</span></span></button>
               <button class="engine-opt flex items-center" data-start="ny"><span class="engine-radio"></span><span class="flex-1 text-left"><b class="block font-semibold">Öppna en ny flik</b><span class="start-sub">Börja från startsidan varje gång.</span></span></button>
@@ -653,7 +669,7 @@
             <div id="engine-list" class="flex flex-col gap-2"></div>
             <div class="mt-5 flex items-start gap-2.5 p-3.5 rounded-xl text-[12.5px]" style="background:var(--color-paper);">
               <svg class="ic ic-sm" style="color:var(--color-safe); flex:none;"><use href="#i-shield-check" /></svg>
-              <span style="color:rgb(28 43 58 / .72);">Inkognitoflikar söker alltid via AdRaze Search, vår egen sökmotor som inte loggar något.</span>
+              <span style="color:rgb(28 43 58 / .72);">Inkognitoflikar söker alltid via Säkerkoll Sök, vår egen sökmotor som inte loggar något.</span>
             </div>
           </div>
 
@@ -666,12 +682,12 @@
             </div>
             <div class="set-row">
               <span class="set-ico"><img src="adraze-mark.png" alt="" class="ab-mark"></span>
-              <div class="set-txt"><div class="set-title">AdRaze</div><div class="set-desc">Blockerar reklam, spårare och popups på sidorna du besöker.</div></div>
+              <div class="set-txt"><div class="set-title">Säkerkoll</div><div class="set-desc">Blockerar reklam, spårare och popups på sidorna du besöker.</div></div>
               <label class="switch"><input id="tgl-adblock" type="checkbox" /><span class="track"></span></label>
             </div>
             <div class="set-row" id="adblock-more" style="cursor:pointer;">
               <span class="set-ico" style="color:var(--color-navy-700);"><svg class="ic ic-sm"><use href="#i-settings" /></svg></span>
-              <div class="set-txt"><div class="set-title">Blockerarens inställningar</div><div class="set-desc">Nivå, kakor, skript, fingeravtryck, filterlistor och egna filter (adraze://adblock).</div></div>
+              <div class="set-txt"><div class="set-title">Blockerarens inställningar</div><div class="set-desc">Nivå, kakor, skript, fingeravtryck, filterlistor och egna filter (säkerkoll://adblock).</div></div>
               <svg class="ic ic-sm" style="opacity:.5;"><use href="#i-fwd" /></svg>
             </div>
             <div class="set-row">
@@ -712,23 +728,23 @@
           </div>
 
           <div class="set-panel hidden" data-cat="krypto" id="falk-inst">
-            <h2 class="set-h">Falk</h2>
-            <p class="set-lead mb-4" style="max-width:460px;">Falk är AdRazes AI-assistent. Du bestämmer om den ska finnas, hur den ser ut och hur den svarar.</p>
+            <h2 class="set-h">Krypto</h2>
+            <p class="set-lead mb-4" style="max-width:460px;">Krypto är Säkerkolls AI-assistent. Du bestämmer om den ska finnas, hur den ser ut och hur den svarar.</p>
             <div class="set-row">
               <span class="set-ico" style="color:var(--color-terra);"><svg class="ic ic-sm"><use href="#i-sparkle" /></svg></span>
-              <div class="set-txt"><div class="set-title">Använd Falk</div><div class="set-desc">Av: knappen, panelen och kortkommandot försvinner, och ingenting skickas till någon AI-tjänst. Dina samtal ligger kvar på datorn.</div></div>
+              <div class="set-txt"><div class="set-title">Använd Krypto</div><div class="set-desc">Av: knappen, panelen och kortkommandot försvinner, och ingenting skickas till någon AI-tjänst. Dina samtal ligger kvar på datorn.</div></div>
               <label class="switch"><input id="tgl-falk-pa" type="checkbox" checked /><span class="track"></span></label>
             </div>
-            <p class="set-desc falk-av-not" id="falk-av-not" hidden>Falk är avstängd. Ingen AI används i AdRaze.</p>
+            <p class="set-desc falk-av-not" id="falk-av-not" hidden>Krypto är avstängd. Ingen AI används i Säkerkoll.</p>
 
             <div id="falk-inst-resten">
               <div class="anp-tema-grupp">Utseende</div>
               <div class="set-row anp-tema-hel">
-                <div class="set-txt"><div class="set-title">Färg</div><div class="set-desc">Falks knappar, länkar och gnistan medan den tänker.</div></div>
-                <div class="anp-tema-farger" role="group" aria-label="Falks färg" id="falk-farger"></div>
+                <div class="set-txt"><div class="set-title">Färg</div><div class="set-desc">Kryptos knappar, länkar och gnistan medan den tänker.</div></div>
+                <div class="anp-tema-farger" role="group" aria-label="Kryptos färg" id="falk-farger"></div>
               </div>
               <div class="set-row">
-                <div class="set-txt"><div class="set-title">Panelens bredd</div><div class="set-desc">Hur mycket plats Falk tar bredvid sidan.</div></div>
+                <div class="set-txt"><div class="set-title">Panelens bredd</div><div class="set-desc">Hur mycket plats Krypto tar bredvid sidan.</div></div>
                 <div class="seg flex-none" role="group" aria-label="Panelens bredd">
                   <button type="button" class="seg-btn" data-falk="bredd" data-v="smal" aria-pressed="false">Smal</button>
                   <button type="button" class="seg-btn" data-falk="bredd" data-v="normal" aria-pressed="false">Normal</button>
@@ -737,14 +753,14 @@
               </div>
               <div class="set-row">
                 <div class="set-txt"><div class="set-title">Textstorlek</div><div class="set-desc">Texten i samtalet och i skrivfältet.</div></div>
-                <div class="seg flex-none" role="group" aria-label="Textstorlek i Falk">
+                <div class="seg flex-none" role="group" aria-label="Textstorlek i Krypto">
                   <button type="button" class="seg-btn" data-falk="text" data-v="liten" aria-pressed="false">Liten</button>
                   <button type="button" class="seg-btn" data-falk="text" data-v="normal" aria-pressed="false">Normal</button>
                   <button type="button" class="seg-btn" data-falk="text" data-v="stor" aria-pressed="false">Stor</button>
                 </div>
               </div>
               <div class="set-row">
-                <div class="set-txt"><div class="set-title">Visa Falk-knappen</div><div class="set-desc">Snabbknappen i verktygsraden. Utan den öppnar du Falk härifrån eller med ett kortkommando.</div></div>
+                <div class="set-txt"><div class="set-title">Visa Krypto-knappen</div><div class="set-desc">Snabbknappen i verktygsraden. Utan den öppnar du Krypto härifrån eller med ett kortkommando.</div></div>
                 <label class="switch"><input id="tgl-krypto" type="checkbox" checked /><span class="track"></span></label>
               </div>
 
@@ -758,37 +774,37 @@
                 </div>
               </div>
               <div class="set-row">
-                <div class="set-txt"><div class="set-title">Hälsning</div><div class="set-desc">Falk hälsar med ditt namn när du öppnar ett nytt samtal.</div></div>
+                <div class="set-txt"><div class="set-title">Hälsning</div><div class="set-desc">Krypto hälsar med ditt namn när du öppnar ett nytt samtal.</div></div>
                 <label class="switch"><input id="tgl-falk-halsning" type="checkbox" checked /><span class="track"></span></label>
               </div>
               <div class="set-row">
-                <div class="set-txt"><div class="set-title">Tänkord</div><div class="set-desc">Orden som växlar medan Falk tänker, till exempel Spanar och Grubblar. Av: det står bara att Falk tänker.</div></div>
+                <div class="set-txt"><div class="set-title">Tänkord</div><div class="set-desc">Orden som växlar medan Krypto tänker, till exempel Spanar och Grubblar. Av: det står bara att Krypto tänker.</div></div>
                 <label class="switch"><input id="tgl-falk-tankord" type="checkbox" checked /><span class="track"></span></label>
               </div>
 
               <div class="anp-tema-grupp">Integritet</div>
               <div class="set-row">
-                <div class="set-txt"><div class="set-title">Granska sidan</div><div class="set-desc">Falk får läsa sidan du har öppen och klicka och skriva på den när du ber om det. Av: Falk ser bara det du skriver i chatten.</div></div>
+                <div class="set-txt"><div class="set-title">Granska sidan</div><div class="set-desc">Krypto får läsa sidan du har öppen och klicka och skriva på den när du ber om det. Av: Krypto ser bara det du skriver i chatten.</div></div>
                 <label class="switch"><input id="tgl-falksida" type="checkbox" checked /><span class="track"></span></label>
               </div>
               <div class="set-row">
-                <div class="set-txt"><div class="set-title">Dela med AI-tjänsten</div><div class="set-desc">Ditt ja till att Falk skickar det du skriver (och sidan, om Granska sidan är på) till AI-tjänsten DeepSeek via OpenRouter. Av: Falk frågar igen innan något skickas.</div></div>
+                <div class="set-txt"><div class="set-title">Dela med AI-tjänsten</div><div class="set-desc">Ditt ja till att Krypto skickar det du skriver (och sidan, om Granska sidan är på) till AI-tjänsten DeepSeek via OpenRouter. Av: Krypto frågar igen innan något skickas.</div></div>
                 <label class="switch"><input id="tgl-falksamtycke" type="checkbox" /><span class="track"></span></label>
               </div>
 
               <div class="falk-inst-knappar">
-                <button id="open-krypto-btn" class="btn text-white" style="height:42px;background:var(--color-terra);">Öppna Falk</button>
-                <button id="falk-aterstall" type="button" class="pill">Återställ Falks utseende</button>
+                <button id="open-krypto-btn" class="btn text-white" style="height:42px;background:var(--color-terra);">Öppna Krypto</button>
+                <button id="falk-aterstall" type="button" class="pill">Återställ Kryptos utseende</button>
               </div>
             </div>
           </div>
 
           <div class="set-panel hidden" data-cat="tillagg">
             <h2 class="set-h">Tillägg</h2>
-            <p class="set-lead mb-4" style="max-width:450px;">AdRaze har skyddet inbyggt, så du slipper installera osäkra tredjeparts-tillägg. Dessa är alltid aktiva:</p>
+            <p class="set-lead mb-4" style="max-width:450px;">Säkerkoll har skyddet inbyggt, så du slipper installera osäkra tredjeparts-tillägg. Dessa är alltid aktiva:</p>
             <div class="set-row">
               <span class="set-ico"><img src="adraze-mark.png" alt="" class="ab-mark"></span>
-              <div class="set-txt"><div class="set-title">AdRaze</div><div class="set-desc">Blockerar reklam, spårare och popups.</div></div>
+              <div class="set-txt"><div class="set-title">Säkerkoll</div><div class="set-desc">Blockerar reklam, spårare och popups.</div></div>
               <span class="badge-built">Inbyggt</span>
             </div>
             <div class="set-row">
@@ -798,7 +814,7 @@
             </div>
             <div class="set-row">
               <span class="set-ico" style="color:var(--color-terra);"><svg class="ic ic-sm"><use href="#i-chat" /></svg></span>
-              <div class="set-txt"><div class="set-title">Falk-assistent</div><div class="set-desc">Din AI för säkerhetsfrågor.</div></div>
+              <div class="set-txt"><div class="set-title">Krypto-assistent</div><div class="set-desc">Din AI för säkerhetsfrågor.</div></div>
               <span class="badge-built">Inbyggt</span>
             </div>
 
@@ -821,14 +837,14 @@
             </style>
             <div class="ext-card">
               <h3>Lägg till från Chrome Web Store</h3>
-              <p class="ext-lead">Klistra in en länk från Chrome Web Store eller tilläggets id. Tillägget laddas ner och körs i AdRaze.</p>
+              <p class="ext-lead">Klistra in en länk från Chrome Web Store eller tilläggets id. Tillägget laddas ner och körs i Säkerkoll.</p>
               <div class="ext-add">
                 <input id="ext-url" placeholder="https://chromewebstore.google.com/detail/… eller id" spellcheck="false" autocomplete="off" />
                 <button id="ext-add-btn" class="btn btn-safe flex-none" style="height:40px;padding:0 16px;">Lägg till</button>
               </div>
               <p id="ext-msg" class="ext-msg" hidden></p>
               <div id="ext-list"></div>
-              <p class="ext-note">AdRaze kör Chromium, så de flesta tillägg fungerar. Enstaka som kräver Googles egna funktioner kanske inte gör det fullt ut. Installera bara tillägg du litar på.</p>
+              <p class="ext-note">Säkerkoll kör Chromium, så de flesta tillägg fungerar. Enstaka som kräver Googles egna funktioner kanske inte gör det fullt ut. Installera bara tillägg du litar på.</p>
             </div>
           </div>
 
@@ -902,7 +918,7 @@
               <button id="imp-csv" class="pill flex-none" style="height:34px;">Välj fil…</button>
             </div>
             <div style="height:22px"></div>
-            <p class="set-lead mb-3">Sparade inloggningar. AdRaze fyller i dem åt dig.</p>
+            <p class="set-lead mb-3">Sparade inloggningar. Säkerkoll fyller i dem åt dig.</p>
             <div class="flex gap-2 mb-3">
               <input id="pw-add-origin" placeholder="https://sajt.se" class="pw-in flex-1" />
               <input id="pw-add-user" placeholder="användare" class="pw-in" style="width:120px;" />
@@ -915,7 +931,7 @@
           <style>
             .fam-open { display: flex; align-items: center; gap: 8px; font-size: 12.5px; line-height: 1.45; color: inherit; margin-top: -2px; }
             .fam-open span { opacity: .62; }
-            .fam-open svg { flex: none; color: #ff4b1f; }
+            .fam-open svg { flex: none; color: #c2643f; }
             .fam-create { border: 1px dashed var(--color-line); border-radius: 16px; padding: 28px; text-align: center; }
             .fam-create p { color: rgb(28 43 58 / .6); font-size: 13.5px; margin-bottom: 14px; }
             .fam-in { height: 40px; border: 1px solid var(--color-line); border-radius: 10px; padding: 0 12px; font-size: 13.5px; color: var(--color-navy-900); outline: none; background: #fff; }
@@ -958,15 +974,15 @@
           </div>
 
           <div class="set-panel hidden" data-cat="wallet">
-            <h2 class="set-h">AdRaze Wallet</h2>
-            <p class="set-lead mb-2">Dina sparade kort. AdRaze fyller i dem i kassan – med ett tryck.</p>
+            <h2 class="set-h">Säkerkoll Plånbok</h2>
+            <p class="set-lead mb-2">Dina sparade kort. Säkerkoll fyller i dem i kassan – med ett tryck.</p>
             <div class="wl-secure mb-4"><svg class="ic ic-sm"><use href="#i-lock" /></svg><span>End-to-end-krypterat på din dator. Vi kan inte se dina kort – de lämnar aldrig enheten.</span></div>
             <div id="wallet-list" class="flex flex-col gap-3"></div>
             <button id="wallet-add-btn" class="wl-addbtn"><svg class="ic ic-sm"><use href="#i-card" /></svg>Lägg till kort</button>
             <div class="falk-bara" style="margin-top:20px;border-top:1px solid var(--color-line);padding-top:16px;">
               <label style="display:flex;align-items:flex-start;gap:12px;cursor:pointer;">
                 <input type="checkbox" id="wl-buy-toggle" style="margin-top:3px;width:18px;height:18px;accent-color:var(--color-safe);flex:none;">
-                <span><span style="font-weight:700;font-size:14px;color:var(--color-navy-900);">Låt Falk handla åt mig</span><br><span style="font-size:12.5px;color:rgb(28 43 58 / .6);line-height:1.5;">Be Falk köpa saker (t.ex. mat) med dina sparade kort. Du godkänner alltid varje köp – med en säkerhetskoll – innan betalning.</span></span>
+                <span><span style="font-weight:700;font-size:14px;color:var(--color-navy-900);">Låt Krypto handla åt mig</span><br><span style="font-size:12.5px;color:rgb(28 43 58 / .6);line-height:1.5;">Be Krypto köpa saker (t.ex. mat) med dina sparade kort. Du godkänner alltid varje köp – med en säkerhetskoll – innan betalning.</span></span>
               </label>
             </div>
           </div>
@@ -1009,7 +1025,7 @@
 
           <div class="set-panel hidden" data-cat="sprak">
             <h2 class="set-h">Språk</h2>
-            <p class="set-lead mb-3">Språk för AdRazes gränssnitt.</p>
+            <p class="set-lead mb-3">Språk för Säkerkolls gränssnitt.</p>
             <div id="lang-list" class="flex flex-col gap-2"></div>
           </div>
 
@@ -1060,14 +1076,14 @@
           </style>
           <div class="set-panel hidden" data-cat="konto">
             <h2 class="set-h">Konto</h2>
-            <p class="set-lead mb-4">Ditt AdRaze-konto.</p>
+            <p class="set-lead mb-4">Ditt Säkerkoll-konto.</p>
             <div id="kn-signedin">
               <div class="kn-card">
                 <button class="kn-avatar" id="kn-avatar" type="button" title="Byt profilbild" style="border:0;padding:0;cursor:pointer;overflow:hidden;">?</button>
                 <div style="min-width:0;">
                   <div class="kn-name" id="kn-name">—</div>
                   <div class="kn-email" id="kn-email">—</div>
-                  <span class="kn-badge" id="kn-badge" translate="no" style="display:none;">AdRaze Pro</span>
+                  <span class="kn-badge" id="kn-badge" translate="no" style="display:none;">Säkerkoll Pro</span>
                 </div>
               </div>
               <input type="file" id="kn-avatar-file" accept="image/*" style="display:none;" />
@@ -1080,7 +1096,7 @@
               <div class="pro-box" id="pro-box" hidden>
                 <div class="pro-top">
                   <div class="min-w-0">
-                    <div class="pro-t" id="pro-title">AdRaze Pro</div>
+                    <div class="pro-t" id="pro-title">Säkerkoll Pro</div>
                     <div class="pro-d" id="pro-desc"></div>
                   </div>
                   <span class="set-chip" id="pro-chip"></span>
@@ -1113,7 +1129,7 @@
             <div class="set-row" id="kl-rad">
               <span class="set-ico"><svg class="ic ic-sm"><use href="#i-user" /></svg></span>
               <div class="set-txt"><div class="set-title">Eget konto i varje fönster</div><div class="set-desc">Logga in på olika konton i olika fönster. Varje konto har sina egna inloggningar på webbsidor, till exempel Google. Stänger du av det delar alla fönster samma konto.</div>
-                <div id="kl-omstart" style="display:none;margin-top:10px;align-items:center;gap:10px;flex-wrap:wrap;"><button id="kl-omstart-btn" class="pill" style="height:32px;">Starta om AdRaze</button><span class="set-desc" style="margin:0;">Ändringen gäller efter omstart.</span></div></div>
+                <div id="kl-omstart" style="display:none;margin-top:10px;align-items:center;gap:10px;flex-wrap:wrap;"><button id="kl-omstart-btn" class="pill" style="height:32px;">Starta om Säkerkoll</button><span class="set-desc" style="margin:0;">Ändringen gäller efter omstart.</span></div></div>
               <label class="switch"><input type="checkbox" id="kl-toggle" /><span class="track"></span></label>
             </div>
           </div>
@@ -1129,7 +1145,7 @@
 
           <div class="set-panel hidden" data-cat="uppdatering">
             <h2 class="set-h">Programuppdatering</h2>
-            <p class="set-lead">AdRaze hämtar nya versioner själv i bakgrunden.</p>
+            <p class="set-lead">Säkerkoll hämtar nya versioner själv i bakgrunden.</p>
             <div class="upd-card" id="upd-card" data-state="checking">
               <div class="upd-top">
                 <img src="adraze-mark.png" alt="" width="44" height="44" class="flex-none">
@@ -1163,12 +1179,12 @@
             <h2 class="set-h">Om</h2>
             <div class="flex items-center gap-3 mt-2">
               <img src="adraze-mark.png" alt="" width="48" height="48" class="flex-none">
-              <div><div class="text-[15px] font-extrabold text-navy-900">AdRaze</div><div class="text-[12.5px]" style="color:rgb(28 43 58 / .5);"><span id="om-version">Version</span> · byggd på Chromium (Electron)</div></div>
+              <div><div class="text-[15px] font-extrabold text-navy-900">Säkerkoll</div><div class="text-[12.5px]" style="color:rgb(28 43 58 / .5);"><span id="om-version">Version</span> · byggd på Chromium (Electron)</div></div>
             </div>
             <p class="set-lead mt-4" style="max-width:400px;">En trygg svensk webbläsare med inbyggt bluffskydd, annonsblockerare och privat läge.</p>
             <div class="set-row mt-4">
               <span class="set-ico" style="color:var(--color-navy-700);"><svg class="ic ic-sm"><use href="#i-globe" /></svg></span>
-              <div class="set-txt"><div class="set-title">Standardwebbläsare</div><div class="set-desc" id="defbrowser-desc">Öppna länkar från andra program i AdRaze.</div></div>
+              <div class="set-txt"><div class="set-title">Standardwebbläsare</div><div class="set-desc" id="defbrowser-desc">Öppna länkar från andra program i Säkerkoll.</div></div>
               <button id="defbrowser-btn" class="pill flex-none" style="height:34px;">Sätt som standard</button>
             </div>
             <div class="set-row">
@@ -1193,7 +1209,7 @@
       <div class="w-full max-w-[560px] bg-white rounded-[10px] px-7 py-6 shadow-[0_30px_80px_rgba(0,0,0,.45)] relative">
         <button id="bgpick-close" class="absolute top-3.5 right-3.5 icon-btn w-8 h-8" style="color:var(--color-navy-900);"><svg class="ic ic-sm"><use href="#i-close" /></svg></button>
         <h1 class="text-[20px] font-extrabold text-navy-900">Bakgrund</h1>
-        <p class="text-[13px] text-navy-900/50 mt-1 mb-4">Välj en av AdRazes bakgrunder eller ladda upp din egen.</p>
+        <p class="text-[13px] text-navy-900/50 mt-1 mb-4">Välj en av Säkerkolls bakgrunder eller ladda upp din egen.</p>
         <div id="bg-grid" class="grid grid-cols-4 gap-2.5"></div>
         <div class="flex gap-2.5 mt-5">
           <button id="bg-upload-btn" class="btn btn-safe flex-1" style="height:44px;padding:0 12px;font-size:14px;line-height:1.2;"><svg class="ic ic-sm"><use href="#i-upload" /></svg>Ladda upp egen</button>
@@ -1251,7 +1267,7 @@
   <script src="jul.js"></script>
   <script src="jul-pynt.js"></script>
   <script src="jul-kalender.js"></script>
-  <!-- Inställningar › Falk: av/på och Falks utseende (falk.* i Anpassa-butiken) -->
+  <!-- Inställningar › Krypto: av/på och Kryptos utseende (falk.* i Anpassa-butiken) -->
   <script src="falk-inst.js"></script>
   <script src="i18n.js"></script>
   <script src="worldmap.js"></script>

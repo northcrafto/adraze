@@ -3,7 +3,7 @@
 //    mer text – "yt", "ytkatter" och "katter yt" är vanliga sökningar som förut.
 //  • En egen sökmotor kan vara standard i stället för den inbyggda (Inställningar → Sökmotor eller → Anpassa).
 //  • Barnläge: inget av det här används. Barnet söker med den inbyggda sökmotorn precis som förut.
-//  • Privata flikar: snabbord fungerar (du väljer själv sajten), men standard är alltid AdRaze Search.
+//  • Privata flikar: snabbord fungerar (du väljer själv sajten), men standard är alltid Säkerkoll Sök.
 // Skalet frågar via window.AnpassaSok (krokar i shell.js: searchUrl, motorEtikett, localSug, renderSug, updateSug,
 // renderEngines). Laddas före shell.js; skalets tillstånd (famLocked, account …) läses först när någon söker.
 (function () {
