@@ -48,7 +48,7 @@ const sov = (ms) => new Promise((r) => setTimeout(r, ms));
 const SKYDD = [
   /\{[a-z]\w*\}/g,                                                                   // {platshållare}
   /\[\[[^\]]*\]\]/g,                                                                 // [[gör:…]]
-  /\b(?:https?|adraze|file):\/\/[^\s)]+/g,                                           // adresser
+  /\b(?:https?|adraze|säkerkoll|file):\/\/[^\s)]+/g,                                // adresser (även säkerkoll://)
   /\b[\w.-]+@[\w-]+\.[\w.]+\b/g,                                                     // mejl
   /\b(?:[a-z0-9-]+\.)+(?:se|com|app|net|org|io|nu|cc|de|uk)\b(?:\/[^\s)]*)?/g,       // domäner
   /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|#rrggbb\b/g,                                  // färger
