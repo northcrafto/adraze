@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6 (2026-12-12)
+
+- Pop-unders that fall back to other tricks when `window.open` is stopped are now stopped too: a hidden form submitted to a new tab, a link the script creates and clicks itself, and `window.open` borrowed from a freshly created empty frame. Found on flixer.gd, where every click opened an ad tab. A new tab on another site now only opens from something you clicked yourself (the form, the link) or for sign-in and payment. Downloads are untouched.
+- Two pop-under loaders the lists do not have yet are blocked (mapssufeism.com, hestherchiffer.com).
+- From 0.2.5, which never reached the store: the "gift box" ads on pirate streaming sites are stopped (asialogger and its rotating domains).
+
 ## 0.2.4 (2026-11-17)
 
 - Store name says what AdRaze is ("AdRaze: Ad Blocker"), and name and short description are translated to 26 languages.

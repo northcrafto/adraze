@@ -268,6 +268,74 @@
     return Reflect.apply(original, this, arguments);
   } }.open);
 
+  // ===== Reservvägarna (flixer.gd 2026-12-12) =====
+  // När window.open stoppas byter popunder-skripten väg: ett dolt formulär med target=_blank som skickas
+  // med form.submit(), en länk som skriptet själv skapar och "klickar" på, eller window.open lånad ur en
+  // nyskapad tom ram. Samma regel som i AdRaze Browser: en ny flik till en ANNAN sajt får bara öppnas av
+  // något användaren själv klickade på (formuläret, länken) eller mot inloggning/betalning.
+  const nyFlik = (t) => { t = String(t || "").toLowerCase(); return !!t && t !== "_self" && t !== "_top" && t !== "_parent"; };
+  const senasteKlick = () => { const nu = performance.now(); return klick && nu - klick.t < 5000 && klick.el instanceof Node ? klick.el : null; };
+  const synlig = (n) => { try { if (!n.isConnected) return false; const r = n.getBoundingClientRect(); const st = getComputedStyle(n); return r.width > 4 && r.height > 4 && st.visibility !== "hidden" && st.display !== "none" && Number(st.opacity) >= 0.1; } catch { return false; } };
+  // Formulär: stoppas bara när det öppnar en ny flik hos en annan sajt OCH användaren inte klickade i det
+  const formStoppas = (f, submitter) => {
+    try {
+      const mal = (submitter && submitter.getAttribute && submitter.getAttribute("formtarget")) || f.getAttribute("target") || "";
+      if (!nyFlik(mal)) return false;
+      const u = (submitter && submitter.getAttribute && submitter.getAttribute("formaction") && submitter.formAction) || f.action;
+      if (!u || !korsSajt(u) || arInlogg(u) || arInloggVag(u) || nyssLank(u)) return false;
+      const el = senasteKlick();
+      return !(el && f.isConnected && f.contains(el) && synlig(f));
+    } catch { return false; }
+  };
+  const origSubmit = HTMLFormElement.prototype.submit;
+  byt(HTMLFormElement.prototype, "submit", { submit() { "use strict"; if (this instanceof HTMLFormElement && formStoppas(this)) { signal(); return; } return Reflect.apply(origSubmit, this, arguments); } }.submit);
+  // requestSubmit() och skript-klick på en skicka-knapp går via submit-händelsen
+  Reflect.apply(origAdd, window, ["submit", (e) => {
+    const f = e.target;
+    if (f instanceof HTMLFormElement && formStoppas(f, e.submitter)) { e.preventDefault(); e.stopImmediatePropagation(); signal(); }
+  }, true]);
+  // Länk som skriptet "klickar" på själv (a.click() eller dispatchEvent): stoppas när den öppnar en ny flik
+  // hos en annan sajt och inte är länken användaren nyss klickade på. Nedladdningar och inloggning rörs inte.
+  const lankStoppas = (a) => {
+    try {
+      if (!(a instanceof HTMLAnchorElement) || !a.href || a.hasAttribute("download")) return false;
+      if (!(nyFlik(a.target) || !a.isConnected || !synlig(a))) return false;
+      const u = a.href;
+      if (!korsSajt(u) || arInlogg(u) || arInloggVag(u) || nyssLank(u)) return false;
+      const el = senasteKlick();
+      // Klickade användaren på en riktig knapp eller länk får den öppna en synlig länk som redan finns på sidan
+      // ("Öppna i ny flik"-knappar); en länk skriptet nyss skapat i smyg får det aldrig
+      if (el instanceof Element && a.isConnected && synlig(a) && (a.contains(el) || (el.closest(INTERAKTIV) && !arLock(el.closest(INTERAKTIV))))) return false;
+      return true;
+    } catch { return false; }
+  };
+  const origKlick = HTMLElement.prototype.click;
+  byt(HTMLElement.prototype, "click", { click() { "use strict"; if (lankStoppas(this)) { signal(); return; } return Reflect.apply(origKlick, this, arguments); } }.click);
+  const origDispatch = EventTarget.prototype.dispatchEvent;
+  byt(EventTarget.prototype, "dispatchEvent", { dispatchEvent(e) { "use strict"; if (e && e.type === "click" && lankStoppas(this)) { signal(); return true; } return Reflect.apply(origDispatch, this, arguments); } }.dispatchEvent);
+  // window.open lånad ur en tom ram som skriptet nyss skapat: ge ramen samma vaktade funktioner direkt
+  // (tilläggets eget skript hinner inte in i en ram som används i samma ögonblick som den skapas)
+  for (const namn of ["contentWindow", "contentDocument"]) {
+    const d = Object.getOwnPropertyDescriptor(HTMLIFrameElement.prototype, namn);
+    if (!d || !d.get || !d.configurable) continue;
+    const get = Object.getOwnPropertyDescriptor({ get [namn]() {
+      "use strict";
+      const v = Reflect.apply(d.get, this, arguments);
+      try {
+        const w = namn === "contentWindow" ? v : v && v.defaultView;
+        if (w && w !== window && !w.__adrazeVakt && w.location.href === "about:blank") {
+          Object.defineProperty(w, "__adrazeVakt", { value: true });
+          w.open = window.open;
+          w.HTMLFormElement.prototype.submit = HTMLFormElement.prototype.submit;
+          w.HTMLElement.prototype.click = HTMLElement.prototype.click;
+        }
+      } catch {} // ram från en annan sajt: där kör tilläggets vakt själv
+      return v;
+    } }, namn).get;
+    akta.set(get, d.get);
+    Object.defineProperty(HTMLIFrameElement.prototype, namn, { ...d, get });
+  }
+
   // Klick på osynliga helsideslänkar (target=_blank till annan sajt): stoppa och plocka bort locket
   addEventListener("click", (e) => {
     const a = (e.composedPath?.() || []).find((n) => n instanceof HTMLAnchorElement);

@@ -20,3 +20,8 @@
 /sbx/b/$third-party
 ! 7movies har en egen "Ads"-knapp som stänger av reklamen för besöket: slå på den åt besökaren
 7movies.*##+js(set-session-storage-item, cinrift_ad_free, true)
+
+! flixer.gd m.fl. (2026-12-12): två popunder-startare som listorna inte har. Skripten öppnar annonser i nya
+! flikar vid varje klick, och när window.open stoppas skickar de ett dolt formulär i stället (se content/guard.js).
+||mapssufeism.com^
+||hestherchiffer.com^
